@@ -303,7 +303,6 @@ void main() {
         'years': [2026],
         'totals': const <Object?>[],
         'own_contributions': const <Object?>[],
-        'contributions': const <Object?>[],
       }),
     });
 
