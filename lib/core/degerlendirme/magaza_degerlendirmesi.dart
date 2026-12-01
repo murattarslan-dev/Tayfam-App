@@ -5,7 +5,7 @@ import 'package:in_app_review/in_app_review.dart';
 /// App Store'daki uygulama kimliği (App Store Connect → Uygulama Bilgileri
 /// → Apple Kimliği; herkese açık bir sayıdır). Boşken iOS'ta profildeki
 /// "Bizi değerlendir" satırı görünmez (ADR-0016 ek, 2026-12-01).
-const String appStoreKimligi = '';
+const String appStoreKimligi = '6838638908';
 
 /// Mağazanın uygulama içi değerlendirme penceresi (ADR-0016 §4): Android'de
 /// Play In-App Review, iOS'ta `SKStoreReviewController`.

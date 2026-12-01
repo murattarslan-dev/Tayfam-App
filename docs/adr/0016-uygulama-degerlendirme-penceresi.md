@@ -63,6 +63,6 @@ değerlendir".
   sayfasını açar (`in_app_review` `openStoreListing`). Otomatik pencereden
   (§1–§3) ayrıdır; onun "bir kez" bayrağına dokunmaz ve önünde ön soru
   yoktur, mağaza kurallarına uygundur.
-- iOS'ta sayfa App Store kimliğiyle açılır (`appStoreKimligi`, herkese
-  açık bir sayı). Kimlik boşken iOS'ta satır görünmez.
+- iOS'ta sayfa App Store kimliğiyle açılır (`appStoreKimligi` =
+  `6838638908`, herkese açık bir sayı). Kimlik boşken iOS'ta satır görünmez.
 - Sunucuya hiçbir şey gönderilmez (§5 geçerli).
