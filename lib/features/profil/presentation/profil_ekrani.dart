@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:tayfam/core/api/gen/models.dart' hide Material;
 import 'package:tayfam/core/bilesenler/bilesenler.dart';
 import 'package:tayfam/core/bilesenler/eylem_icerigi.dart';
+import 'package:tayfam/core/degerlendirme/magaza_degerlendirmesi.dart';
 import 'package:tayfam/core/gezinme/adresler.dart';
 import 'package:tayfam/core/medya/fotograf_secici.dart';
 import 'package:tayfam/core/medya/fotograf_yukleme.dart';
@@ -36,7 +37,8 @@ import 'package:tayfam/l10n/app_localizations.dart';
 /// (ADR-0021) ve ad, mor referans kodu kartı, arkadaşlar (ADR-0018 §7),
 /// garaj, kendi rozetlerin ve kişisel istatistiklerin (issue #300), son
 /// katılımlar ve görünürlük çipi, Uygulama (bildirimler, tema,
-/// oturumlar), Gizlilik (profilleme ve "Beni önerme" — Tayfam-Api
+/// oturumlar), Tayfam'ı destekle (uygulamaya davet, bizi değerlendir),
+/// Gizlilik (profilleme ve "Beni önerme" — Tayfam-Api
 /// ADR-0030, verilerimi indir — ADR-0022, engellenenler, hukuki metinler),
 /// çıkış ve hesap silme.
 ///
@@ -77,6 +79,7 @@ class ProfilEkrani extends ConsumerWidget {
                 if (hesap != null) KendiBasarilarin(kendiId: hesap.userId),
                 if (hesap != null) _KatilimBolumu(hesap: hesap),
                 const _UygulamaBolumu(),
+                const _DestekBolumu(),
                 const _GizlilikBolumu(),
                 const SizedBox(height: TayfamSpacing.s32),
                 const _CikisVeSilme(),
@@ -716,6 +719,76 @@ class _UygulamaBolumu extends ConsumerWidget {
         const Padding(
           padding: EdgeInsets.symmetric(horizontal: TayfamSpacing.s16),
           child: CihazBaglamaGirisi(),
+        ),
+      ],
+    );
+  }
+}
+
+/// Tayfam'ı destekle: "Uygulamaya davet et" (referans linkiyle paylaşım)
+/// ve "Bizi değerlendir" (mağaza sayfası; ADR-0016 ek, 2026-12-01). Mağaza
+/// sayfası açılamayan platformda değerlendirme satırı görünmez. İleride
+/// geliştiriciye teşekkür paketi de bu karta gelir.
+class _DestekBolumu extends ConsumerWidget {
+  const _DestekBolumu();
+
+  Future<void> _magazayiAc(BuildContext context, WidgetRef ref) async {
+    final metinler = AppLocalizations.of(context);
+    final bildirim = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(magazaDegerlendirmesiProvider).sayfayiAc();
+    } on Exception {
+      profilBildirimi(bildirim, metinler.profil_magaza_acilamadi);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final m = AppLocalizations.of(context);
+    final magaza = ref.watch(magazaDegerlendirmesiProvider);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        BolumEtiketi(baslik: m.profil_destek_baslik),
+        ListeKarti(
+          children: [
+            Builder(
+              builder: (dugme) => MenuSatiri.kartta(
+                ikon: Icons.person_add_alt_1_outlined,
+                baslik: m.profil_uygulama_davet,
+                aciklama: m.profil_uygulama_davet_aciklama,
+                sag: ExcludeSemantics(
+                  child: Icon(
+                    Icons.share_outlined,
+                    size: TayfamSizes.ikon,
+                    color: context.renkler.metinIkincil,
+                  ),
+                ),
+                onTap: () => unawaited(
+                  kendiKodunuPaylas(
+                    dugme,
+                    ref,
+                    metinUret: (metinler, link) =>
+                        metinler.profil_uygulama_davet_metni(link),
+                  ),
+                ),
+              ),
+            ),
+            if (magaza.sayfaAcilabilir)
+              MenuSatiri.kartta(
+                ikon: Icons.star_outline,
+                baslik: m.profil_bizi_degerlendir,
+                aciklama: m.profil_bizi_degerlendir_aciklama,
+                sag: ExcludeSemantics(
+                  child: Icon(
+                    Icons.open_in_new,
+                    size: TayfamSizes.ikon,
+                    color: context.renkler.metinIkincil,
+                  ),
+                ),
+                onTap: () => unawaited(_magazayiAc(context, ref)),
+              ),
+          ],
         ),
       ],
     );

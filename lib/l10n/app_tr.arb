@@ -7297,6 +7297,40 @@
   "@profil_uygulama_baslik": {
     "description": "Profil sekmesinde bildirimler, tema ve oturumlar kartının bölüm başlığı."
   },
+  "profil_destek_baslik": "Tayfam'ı destekle",
+  "@profil_destek_baslik": {
+    "description": "Profil sekmesinde uygulamaya davet ve \"Bizi değerlendir\" satırlarının bulunduğu kartın bölüm başlığı."
+  },
+  "profil_uygulama_davet": "Uygulamaya davet et",
+  "@profil_uygulama_davet": {
+    "description": "Profil sekmesindeki satır: sistem paylaşım menüsüyle referans linkini içeren bir davet metni paylaşır."
+  },
+  "profil_uygulama_davet_aciklama": "Arkadaşların linkinle Tayfam'a gelsin",
+  "@profil_uygulama_davet_aciklama": {
+    "description": "Profildeki \"Uygulamaya davet et\" satırının açıklaması."
+  },
+  "profil_uygulama_davet_metni": "Tayfam'ı indir, etkinlikleri birlikte planlayalım: {link}",
+  "@profil_uygulama_davet_metni": {
+    "description": "Profildeki \"Uygulamaya davet et\" satırından sistem paylaşım menüsüne giden metin. {link} tayfam.app/r/<kod> adresidir; uygulama kurulu değilse mağazaya yönlenir.",
+    "placeholders": {
+      "link": {
+        "type": "String",
+        "example": "https://tayfam.app/r/TYF-8K2M4Q"
+      }
+    }
+  },
+  "profil_bizi_degerlendir": "Bizi değerlendir",
+  "@profil_bizi_degerlendir": {
+    "description": "Profil sekmesindeki satır: uygulamanın mağaza sayfasını (puan ve yorum) açar. Mağaza sayfası açılamayan platformda görünmez."
+  },
+  "profil_bizi_degerlendir_aciklama": "Mağazada puan ver, yorum yaz",
+  "@profil_bizi_degerlendir_aciklama": {
+    "description": "Profildeki \"Bizi değerlendir\" satırının açıklaması."
+  },
+  "profil_magaza_acilamadi": "Mağaza sayfası açılamadı.",
+  "@profil_magaza_acilamadi": {
+    "description": "Profildeki \"Bizi değerlendir\" satırına dokunulduğunda mağaza sayfası açılamazsa kısa bildirim."
+  },
   "profil_oturumlar_sayfa_aciklama": "Hesabının açık olduğu cihazlar. Tanımadığın bir cihaz görürsen oturumunu kapat.",
   "@profil_oturumlar_sayfa_aciklama": {
     "description": "Oturumlar ekranının üstündeki açıklama."

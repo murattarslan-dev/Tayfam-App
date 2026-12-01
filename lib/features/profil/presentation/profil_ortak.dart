@@ -29,9 +29,19 @@ void profilBildirimi(ScaffoldMessengerState bildirim, String metin) {
 
 /// Referans linkini sistem paylaşım menüsüyle paylaşır. [dugme], iPad'de
 /// menünün bağlanacağı düğmenin bağlamıdır. Paylaşılan metin loglanmaz.
-Future<void> referansiPaylas(BuildContext dugme, WidgetRef ref, String kod) {
-  final metin = AppLocalizations.of(dugme)
-      .profil_referans_paylasim_metni(referansLinki(kod).toString());
+///
+/// [metinUret] verilirse paylaşılan metni linkten o üretir (ör. profildeki
+/// "Uygulamaya davet et"); verilmezse referans kartının metni kullanılır.
+Future<void> referansiPaylas(
+  BuildContext dugme,
+  WidgetRef ref,
+  String kod, {
+  String Function(AppLocalizations m, String link)? metinUret,
+}) {
+  final m = AppLocalizations.of(dugme);
+  final link = referansLinki(kod).toString();
+  final metin =
+      metinUret?.call(m, link) ?? m.profil_referans_paylasim_metni(link);
   final kutu = dugme.findRenderObject();
   final konum = kutu is RenderBox && kutu.hasSize
       ? kutu.localToGlobal(Offset.zero) & kutu.size
@@ -42,7 +52,13 @@ Future<void> referansiPaylas(BuildContext dugme, WidgetRef ref, String kod) {
 /// Kendi referans kodunu linkiyle paylaşır (Arkadaşlar ekranındaki "Kodumu
 /// paylaş"; arkadaşlık paketinin `referansPaylasimiProvider` kancası).
 /// Hesap henüz okunmadıysa okunur; okunamazsa hata bildirilir.
-Future<void> kendiKodunuPaylas(BuildContext dugme, WidgetRef ref) async {
+///
+/// [metinUret] [referansiPaylas]'taki gibidir.
+Future<void> kendiKodunuPaylas(
+  BuildContext dugme,
+  WidgetRef ref, {
+  String Function(AppLocalizations m, String link)? metinUret,
+}) async {
   final bildirim = ScaffoldMessenger.of(dugme);
   final metinler = AppLocalizations.of(dugme);
   // Sağlayıcı okunurken bırakılmasın diye beklerken dinlenir.
@@ -50,7 +66,7 @@ Future<void> kendiKodunuPaylas(BuildContext dugme, WidgetRef ref) async {
   try {
     final hesap = await ref.read(hesapAyarlariProvider.future);
     if (!dugme.mounted) return;
-    await referansiPaylas(dugme, ref, hesap.referralCode);
+    await referansiPaylas(dugme, ref, hesap.referralCode, metinUret: metinUret);
   } on Exception catch (hata) {
     profilBildirimi(bildirim, profilHatasiMetni(metinler, hata));
   } finally {

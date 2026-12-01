@@ -5,6 +5,7 @@ import 'package:http/testing.dart';
 import 'package:tayfam/core/api/api_client.dart';
 import 'package:tayfam/core/api/http_tasima.dart';
 import 'package:tayfam/core/cihaz/cihaz_ayarlari.dart';
+import 'package:tayfam/core/degerlendirme/magaza_degerlendirmesi.dart';
 import 'package:tayfam/core/e2e/cihaz/e2e_cihaz.dart';
 import 'package:tayfam/core/oturum/oturum_durumu.dart';
 import 'package:tayfam/core/oturum/session_store.dart';
@@ -119,6 +120,29 @@ Map<String, Object?> profilJson({bool ben = true}) => {
   'activity_visible': true,
 };
 
+/// Profildeki "Bizi değerlendir" için sahte mağaza; sayfa açılışlarını
+/// sayar. [hatali] ise sayfa açılamaz (istisna atar).
+final class SahteProfilMagazasi implements MagazaDegerlendirmesi {
+  SahteProfilMagazasi({this.sayfaAcilabilir = true, this.hatali = false});
+
+  @override
+  final bool sayfaAcilabilir;
+  final bool hatali;
+  int sayfa = 0;
+
+  @override
+  Future<bool> kullanilabilirMi() async => false;
+
+  @override
+  Future<void> iste() async {}
+
+  @override
+  Future<void> sayfayiAc() async {
+    if (hatali) throw Exception('mağaza yok');
+    sayfa++;
+  }
+}
+
 /// Varsayılan yanıtlar; [ek] ile değiştirilir.
 Map<String, Object? Function()> profilYanitlari([
   Map<String, Object? Function()> ek = const {},
@@ -150,7 +174,12 @@ List<Override> profilOverridelari({
   SahteAcici? acici,
   BellekTemaTercihiDeposu? tema,
   CihazAyarlariDeposu? cihaz,
+  MagazaDegerlendirmesi? magaza,
 }) => [
+  // "Bizi değerlendir": gerçek mağaza kanalı yok.
+  magazaDegerlendirmesiProvider.overrideWithValue(
+    magaza ?? SahteProfilMagazasi(),
+  ),
   appleKimlikSaglayiciProvider.overrideWithValue(apple ?? SahteApple()),
   // Son girişin sağlayıcısı bellekte; gerçek güvenli depo yok.
   girisSaglayicisiHafizasiProvider.overrideWithValue(
