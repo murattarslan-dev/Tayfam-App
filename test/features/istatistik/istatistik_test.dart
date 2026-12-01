@@ -42,8 +42,9 @@ TayfaStat _stat(
 );
 
 /// `TayfaStats` JSON'u: dolu toplamlar ve çağıranın kendi katkısı.
-/// [eskiKatki] eski sunucunun deprecated `contributions` alanını başka bir
-/// üyenin katkısıyla doldurur (istemci okumamalı).
+/// [eskiKatki] sözleşmeden kalkan `contributions` alanını, geçişte eski
+/// sunucunun gönderebileceği gibi başka bir üyenin katkısıyla ekler
+/// (istemci yok saymalı; Tayfam-Api #377).
 Map<String, Object?> _istatistiklerJson({
   int? yil,
   bool bos = false,
@@ -67,16 +68,15 @@ Map<String, Object?> _istatistiklerJson({
       (bos
           ? const <Object?>[]
           : [_statJson('hike.distance', 12.5, kaynak: 'measure', etkinlik: 2)]),
-  'contributions': eskiKatki
-      ? [
-          {
-            'user_id': _uyeId,
-            'metric_key': 'hike.distance',
-            'value': 30,
-            'event_count': 3,
-          },
-        ]
-      : const <Object?>[],
+  if (eskiKatki)
+    'contributions': [
+      {
+        'user_id': _uyeId,
+        'metric_key': 'hike.distance',
+        'value': 30,
+        'event_count': 3,
+      },
+    ],
 };
 
 List<Override> _overridelar(SahteTayfaTasima tasima) => [
@@ -244,7 +244,9 @@ void main() {
       });
     }
 
-    testWidgets('eski contributions dolu gelse de okunmaz', (tester) async {
+    testWidgets('eski sunucunun contributions alanı yok sayılır', (
+      tester,
+    ) async {
       ekranBoyutu(tester);
       await _ekraniAc(
         tester,

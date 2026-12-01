@@ -161,9 +161,10 @@ class _Icerik extends StatelessWidget {
 /// "Senin katkın" (Tayfam-Api ADR-0026 §3, #322): çağıranın bu tayfadaki
 /// kendi ölçüm ve günlük katkısı (`TayfaStats.own_contributions`),
 /// sunucunun sırasıyla ve toplamlarla aynı satır biçiminde. Başka üyenin
-/// katkısı sunucudan gelmez; eski `contributions` alanı okunmaz. Sıra
-/// numarası ya da "en çok" vurgusu yoktur. Gösterilebilir satır yoksa
-/// (boş liste ya da katalogda karşılığı olmayan metrik) bölüm çizilmez.
+/// katkısı sunucudan gelmez (eski `contributions` alanı sözleşmeden
+/// kalktı). Sıra numarası ya da "en çok" vurgusu yoktur. Gösterilebilir
+/// satır yoksa (boş liste ya da katalogda karşılığı olmayan metrik) bölüm
+/// çizilmez.
 class KatkiBolumu extends StatelessWidget {
   const KatkiBolumu({super.key, required this.katkilar});
 
