@@ -24,6 +24,10 @@
   "@gezinme_sekme_profil": {
     "description": "Gezinme çubuğundaki dördüncü sekmenin etiketi; profil, arkadaşlar, oturumlar ve ayarlar. Sekme yer tutucu sayfasının başlığı olarak da görünür."
   },
+  "gezinme_cikis_uyarisi": "Çıkmak için bir kez daha geri tuşuna bas",
+  "@gezinme_cikis_uyarisi": {
+    "description": "Tayfa sekmesinin kökünde Android geri tuşuna ilk basışta 2 saniye görünen kısa bildirim; görünürken ikinci basış uygulamadan çıkar."
+  },
   "gezinme_rozet_sayi": "{sayi}",
   "@gezinme_rozet_sayi": {
     "description": "Sohbet sekmesinin ve bildirim zilinin ikonundaki okunmamış rozetinde görünen sayı (1–99).",

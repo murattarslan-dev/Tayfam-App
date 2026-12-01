@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -9,6 +12,13 @@ import 'package:tayfam/features/bildirim/bildirim.dart';
 import 'package:tayfam/features/tayfa/tayfa.dart';
 import 'package:tayfam/l10n/app_localizations.dart';
 import 'package:tayfam/shell/okunmamis.dart';
+
+/// Uygulamadan çıkış (Android geri tuşu, çift basış onayından sonra).
+/// Testlerde sahtesiyle değiştirilir.
+final uygulamadanCikProvider = Provider<Future<void> Function()>(
+  (ref) => SystemNavigator.pop,
+  name: 'uygulamadanCikProvider',
+);
 
 /// Dört sabit sekmeli uygulama kabuğu (ADR-0003, istemci ADR-0030):
 /// Tayfa, Sohbet, Keşfet, Profil. Bildirimler sekme değildir; Tayfa ve
@@ -22,11 +32,48 @@ import 'package:tayfam/shell/okunmamis.dart';
 /// izni açıklama kartı içeriğin altında görünür ([BildirimIzniAlani];
 /// istemci ADR-0019 §3). Bağlantı yok bandı ([BaglantiBandi]) bütün
 /// sekmelerin üstünde aynı yerde durur (issue #188).
-class KabukIskeleti extends ConsumerWidget {
+///
+/// Geri tuşu (ADR-0003 eki, 2026-12-01): önce açık sekmenin kendi
+/// yığınında geri gidilir (go_router). Sekmenin kökündeyken önceki
+/// sekmeye dönülür ([_gecmis]); önceki sekme yoksa Tayfa sekmesine
+/// dönülür. Tayfa sekmesinin kökünde ilk basış kısa bir uyarı gösterir;
+/// uyarı görünürken ikinci basış uygulamadan çıkar, uyarı kaybolduktan
+/// sonraki basış uyarıyı yeniden gösterir.
+class KabukIskeleti extends ConsumerStatefulWidget {
   const KabukIskeleti({super.key, required this.navigationShell});
 
   /// go_router'ın sekme dallarını tutan kabuğu.
   final StatefulNavigationShell navigationShell;
+
+  /// Çıkış uyarısının ekranda kalma süresi.
+  static const Duration cikisUyarisiSuresi = Duration(seconds: 2);
+
+  @override
+  ConsumerState<KabukIskeleti> createState() => _KabukIskeletiState();
+}
+
+class _KabukIskeletiState extends ConsumerState<KabukIskeleti> {
+  /// Ziyaret edilen sekmelerin sırası; son öğe açık sekmedir. Her sekme
+  /// en çok bir kez bulunur (yeniden açılan sekme sona taşınır).
+  late final List<int> _gecmis = [widget.navigationShell.currentIndex];
+
+  /// Çıkış uyarısı şu an ekranda mı.
+  bool _cikisUyarisiAcik = false;
+
+  StatefulNavigationShell get navigationShell => widget.navigationShell;
+
+  @override
+  void didUpdateWidget(KabukIskeleti eski) {
+    super.didUpdateWidget(eski);
+    // Sekme değişikliği dokunmayla, derin linkle ya da bildirimle
+    // olabilir; hepsi geçmişe yazılır.
+    final acik = navigationShell.currentIndex;
+    if (_gecmis.last != acik) {
+      _gecmis
+        ..remove(acik)
+        ..add(acik);
+    }
+  }
 
   void _sekmeyeGit(int index) {
     // Seçili sekmeye yeniden dokunmak o sekmenin köküne döndürür.
@@ -36,8 +83,55 @@ class KabukIskeleti extends ConsumerWidget {
     );
   }
 
+  /// Sekmenin kökünde geri tuşu: önceki sekme, yoksa Tayfa sekmesi, o da
+  /// açıksa çift basışla çıkış.
+  void _geri() {
+    if (_gecmis.length > 1) {
+      _gecmis.removeLast();
+      navigationShell.goBranch(_gecmis.last);
+      return;
+    }
+    if (navigationShell.currentIndex != 0) {
+      _gecmis
+        ..clear()
+        ..add(0);
+      navigationShell.goBranch(0);
+      return;
+    }
+    if (_cikisUyarisiAcik) {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      unawaited(ref.read(uygulamadanCikProvider)());
+      return;
+    }
+    _cikisUyarisiAcik = true;
+    final bildirim = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+    final denetci = bildirim.showSnackBar(
+      SnackBar(
+        content: Text(AppLocalizations.of(context).gezinme_cikis_uyarisi),
+        duration: KabukIskeleti.cikisUyarisiSuresi,
+      ),
+    );
+    unawaited(
+      denetci.closed.then((_) {
+        if (mounted) _cikisUyarisiAcik = false;
+      }),
+    );
+  }
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
+    // Sekme yığınları geri gidemeyince go_router geri tuşunu kabuğun
+    // sayfasına bırakır; kabuk hiçbir zaman kendiliğinden kapanmaz.
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (geriDonuldu, _) {
+        if (!geriDonuldu) _geri();
+      },
+      child: _iskelet(context),
+    );
+  }
+
+  Widget _iskelet(BuildContext context) {
     final metinler = AppLocalizations.of(context);
     final sohbet = ref.watch(okunmamisSohbetSayisiProvider);
 
