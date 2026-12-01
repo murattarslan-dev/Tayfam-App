@@ -2,6 +2,7 @@
 # `#` ile başlayan satırlar gitmez. Her main birleşmesinde bu dosyadaki metin
 # yeni sürümle birlikte gönderilir; kullanıcıya yönelik bir değişiklik olunca
 # güncelleyin. Kişisel veri, iç adres ya da teknik ayrıntı yazmayın.
-Tayfam 0.4.3
-• Aydınlatma Metni ve Kullanım Koşulları güncellendi: Apple ile giriş ve iPhone'da cihaz güvenliği kontrolü eklendi.
+Tayfam 0.5.0
+• Yeni: Profilde arkadaşlarını Tayfam'a davet edebilir ve bizi mağazada değerlendirebilirsin.
+• İyileştirme: Geri tuşu artık önceki sekmeye ya da ana sayfaya döner; çıkmak için iki kez basman gerekir.
 Geri bildirimini test grubuna iletebilirsin.
