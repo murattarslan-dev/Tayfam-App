@@ -6,6 +6,7 @@ Bu klasör, platform sahibiyle birlikte hazırlanan ekran tasarımlarının kayn
 - Renk, boşluk ve yarıçap değerlerini kodda `TayfamColors` / `TayfamSpacing` / `TayfamRadii` / `TayfamSizes` token'larıyla karşılayın (ADR-0004); HTML'deki hex değerleri yalnızca referanstır.
 - Metinler `app_tr.arb`'deki mevcut anahtarlarla eşleştirilir; HTML'deki metin örnek ise mevcut çeviri geçerlidir.
 - Her bölümün README'sindeki "Kararlar" platform sahibinin onayladığı kullanıcı deneyimi kararlarıdır; kod yazarken bağlayıcıdır. ADR ve proje dokümanlarıyla (`tayfam/`) çelişki görürseniz durun ve sorun.
+- 31–34 numaralı bölümler (Faz 3) çizimle değil, uygulamanın mevcut kodundan belgelenmiştir; bağlayıcı kararlar ADR-0024, ADR-0031 ve ADR-0033'tedir.
 - 08 ve 10 numaralı bölümler ile `Etkinlik-Sohbet` Tayfam-Api PR #188'deki sözleşmeye dayanır; PR birleşip istemci modelleri yeniden üretilmeden kodlanmaz.
 
 | Bölüm | Klasör | Ekran sayısı |
@@ -40,3 +41,7 @@ Bu klasör, platform sahibiyle birlikte hazırlanan ekran tasarımlarının kayn
 | Sohbette fotoğraf ve yer | [`28-sohbet-fotograf-yer/`](28-sohbet-fotograf-yer/README.md) | 11 |
 | Anlık (bireysel) etkinlik | [`29-anlik-etkinlik/`](29-anlik-etkinlik/README.md) | — (yalnızca metin; mevcut iskelet) |
 | Keşfet ve güvenlik ağı | [`30-kesfet-ve-guvenlik/`](30-kesfet-ve-guvenlik/README.md) | 8 |
+| Katalog bileşenleri (Faz 3) | [`31-katalog-bilesenleri/`](31-katalog-bilesenleri/README.md) | — (yalnızca metin; mevcut uygulamadan) |
+| Ortak kütüphane ("Ortak eşya") | [`32-ortak-kutuphane/`](32-ortak-kutuphane/README.md) | — (yalnızca metin; mevcut uygulamadan) |
+| Üye garajı | [`33-uye-garaji/`](33-uye-garaji/README.md) | — (yalnızca metin; mevcut uygulamadan) |
+| Rozetler | [`34-rozetler/`](34-rozetler/README.md) | — (yalnızca metin; mevcut uygulamadan) |
