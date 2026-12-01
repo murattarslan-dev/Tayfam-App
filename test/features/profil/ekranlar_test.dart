@@ -303,9 +303,7 @@ void main() {
       expect(o.magaza.sayfa, 1);
     });
 
-    testWidgets('mağaza açılamazsa kısa bildirim gösteriliyor', (
-      tester,
-    ) async {
+    testWidgets('mağaza açılamazsa kısa bildirim gösteriliyor', (tester) async {
       ekranBoyutu(tester);
       final o = _Ortam()..magaza = SahteProfilMagazasi(hatali: true);
       await o.ac(tester, const ProfilEkrani());

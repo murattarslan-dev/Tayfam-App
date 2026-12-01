@@ -66,12 +66,7 @@ Future<void> kendiKodunuPaylas(
   try {
     final hesap = await ref.read(hesapAyarlariProvider.future);
     if (!dugme.mounted) return;
-    await referansiPaylas(
-      dugme,
-      ref,
-      hesap.referralCode,
-      metinUret: metinUret,
-    );
+    await referansiPaylas(dugme, ref, hesap.referralCode, metinUret: metinUret);
   } on Exception catch (hata) {
     profilBildirimi(bildirim, profilHatasiMetni(metinler, hata));
   } finally {
