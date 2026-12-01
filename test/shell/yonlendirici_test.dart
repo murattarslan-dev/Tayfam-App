@@ -14,6 +14,7 @@ import 'package:tayfam/features/profil/data/profil_deposu.dart';
 import 'package:tayfam/features/profil/profil.dart';
 import 'package:tayfam/features/sohbet/data/kanal_deposu.dart';
 import 'package:tayfam/features/tayfa/tayfa.dart';
+import 'package:tayfam/shell/kabuk_iskeleti.dart';
 import 'package:tayfam/shell/okunmamis.dart';
 
 import '../features/arkadas/sahteler.dart' show arkadasTasimasi;
@@ -48,6 +49,36 @@ List<Override> _profilSahteleri() => [
   // Profil sekmesindeki arkadaşlar ve son katılımlar: boş listeler.
   arkadasDeposuProvider.overrideWithValue(ArkadasDeposu(arkadasTasimasi())),
 ];
+
+/// Geri tuşu testleri: Sohbet ve Profil sekmelerinin sahteleri ve
+/// sayılan çıkış.
+final class _GeriOrtami {
+  int cikis = 0;
+
+  List<Override> get overridelar => [
+    ..._profilSahteleri(),
+    kanalDeposuProvider.overrideWithValue(
+      KanalDeposu(
+        SahteTayfaTasima({
+          'GET /v1/tayfas/{tayfa_id}/channels': (_) => {
+            'channels': <Object?>[],
+          },
+        }),
+      ),
+    ),
+    uygulamadanCikProvider.overrideWithValue(() async {
+      cikis++;
+    }),
+  ];
+}
+
+Future<bool> _geriTusu(WidgetTester tester) async {
+  final islendi = await tester.binding.handlePopRoute();
+  await tester.pumpAndSettle();
+  return islendi;
+}
+
+final Finder _cikisUyarisi = find.text(arbMetni('gezinme_cikis_uyarisi'));
 
 void main() {
   testWidgets('tayfası yokken Tayfa sekmesi karşılamayı gösteriyor', (
@@ -170,6 +201,94 @@ void main() {
 
     expect(find.text(DenemeModulu.sayfaMetni), findsNothing);
     expect(find.byType(TayfaAnaSayfa), findsOneWidget);
+  });
+
+  group('geri tuşu sekmenin kökünde (ADR-0003 eki)', () {
+    testWidgets('Profil kökünde geri Tayfa sekmesine dönüyor', (tester) async {
+      ekranBoyutu(tester);
+      final o = _GeriOrtami();
+      await uygulamayiAc(tester, overrides: o.overridelar);
+      await _aktifTayfaSec(tester, ornekTayfaId);
+
+      await tester.tap(_sekme('gezinme_sekme_profil'));
+      await tester.pumpAndSettle();
+      expect(_yol(tester), '/profil');
+
+      expect(await _geriTusu(tester), isTrue);
+      expect(_yol(tester), '/t/$ornekTayfaId');
+      expect(find.byType(TayfaAnaSayfa), findsOneWidget);
+      expect(o.cikis, 0);
+    });
+
+    testWidgets('sekme geçmişi sırayla geri gidiyor', (tester) async {
+      ekranBoyutu(tester);
+      final o = _GeriOrtami();
+      await uygulamayiAc(tester, overrides: o.overridelar);
+      await _aktifTayfaSec(tester, ornekTayfaId);
+
+      await tester.tap(_sekme('gezinme_sekme_sohbet'));
+      await tester.pumpAndSettle();
+      final sohbetYolu = _yol(tester);
+      await tester.tap(_sekme('gezinme_sekme_profil'));
+      await tester.pumpAndSettle();
+
+      await _geriTusu(tester);
+      expect(_yol(tester), sohbetYolu);
+      await _geriTusu(tester);
+      expect(_yol(tester), '/t/$ornekTayfaId');
+      expect(o.cikis, 0);
+    });
+
+    testWidgets('doğrudan açılan Profil kökünde geri Tayfa sekmesine', (
+      tester,
+    ) async {
+      ekranBoyutu(tester);
+      final o = _GeriOrtami();
+      await uygulamayiAc(tester, overrides: o.overridelar);
+      await _aktifTayfaSec(tester, ornekTayfaId);
+      yonlendiriciyiAl(tester).go('/profil');
+      await tester.pumpAndSettle();
+
+      await _geriTusu(tester);
+      expect(_yol(tester), '/t/$ornekTayfaId');
+      expect(o.cikis, 0);
+    });
+
+    testWidgets('Tayfa kökünde ilk geri uyarı, uyarı görünürken çıkış', (
+      tester,
+    ) async {
+      ekranBoyutu(tester);
+      final o = _GeriOrtami();
+      await uygulamayiAc(tester, overrides: o.overridelar);
+      await _aktifTayfaSec(tester, ornekTayfaId);
+
+      expect(await _geriTusu(tester), isTrue);
+      expect(_cikisUyarisi, findsOneWidget);
+      expect(o.cikis, 0);
+
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      expect(o.cikis, 1);
+    });
+
+    testWidgets('uyarı kaybolunca geri yeniden uyarı gösteriyor', (
+      tester,
+    ) async {
+      ekranBoyutu(tester);
+      final o = _GeriOrtami();
+      await uygulamayiAc(tester, overrides: o.overridelar);
+      await _aktifTayfaSec(tester, ornekTayfaId);
+
+      await _geriTusu(tester);
+      expect(_cikisUyarisi, findsOneWidget);
+      await tester.pump(KabukIskeleti.cikisUyarisiSuresi);
+      await tester.pumpAndSettle();
+      expect(_cikisUyarisi, findsNothing);
+
+      await _geriTusu(tester);
+      expect(_cikisUyarisi, findsOneWidget);
+      expect(o.cikis, 0);
+    });
   });
 
   group('tayfa listesi ve adres (ADR-0014 §1)', () {
