@@ -1100,10 +1100,24 @@ final class SahteKonumServisi implements KonumServisi {
 
 /// Sahte mağaza değerlendirme penceresi: istekleri sayar (ADR-0016).
 final class SahteMagazaDegerlendirmesi implements MagazaDegerlendirmesi {
-  SahteMagazaDegerlendirmesi({this.kullanilabilir = true});
+  SahteMagazaDegerlendirmesi({
+    this.kullanilabilir = true,
+    this.sayfaAcilabilir = true,
+  });
 
   final bool kullanilabilir;
   int istek = 0;
+
+  /// Mağaza sayfasının kaç kez açıldığı (profildeki "Bizi değerlendir").
+  int sayfa = 0;
+
+  @override
+  final bool sayfaAcilabilir;
+
+  @override
+  Future<void> sayfayiAc() async {
+    sayfa++;
+  }
 
   @override
   Future<bool> kullanilabilirMi() async => kullanilabilir;

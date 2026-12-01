@@ -29,6 +29,7 @@ final class _Ortam {
   final SahteGoogle google = SahteGoogle(sonuc: ornekKimlik);
   final SahteAcici acici = SahteAcici();
   final SahtePaylasici paylasici = SahtePaylasici();
+  SahteProfilMagazasi magaza = SahteProfilMagazasi();
   final BellekTemaTercihiDeposu tema = BellekTemaTercihiDeposu();
 
   Future<void> ac(
@@ -51,6 +52,7 @@ final class _Ortam {
           google: google,
           acici: acici,
           tema: tema,
+          magaza: magaza,
         ),
         ...ek,
       ],
@@ -276,6 +278,55 @@ void main() {
       await tester.tap(_metin('profil_referans_paylas'));
       await tester.pumpAndSettle();
       expect(o.paylasici.paylasilan.single, contains('https://tayfam.app/r/'));
+    });
+
+    testWidgets('uygulamaya davet referans linkiyle paylaşılıyor', (
+      tester,
+    ) async {
+      ekranBoyutu(tester);
+      final o = _Ortam();
+      await o.ac(tester, const ProfilEkrani());
+
+      await _kaydirVeDokun(tester, _metin('profil_uygulama_davet'));
+      final metin = o.paylasici.paylasilan.single;
+      expect(metin, contains('https://tayfam.app/r/'));
+      final giris = arbMetni('profil_uygulama_davet_metni').split('{link}');
+      expect(metin, startsWith(giris.first));
+    });
+
+    testWidgets('bizi değerlendir mağaza sayfasını açıyor', (tester) async {
+      ekranBoyutu(tester);
+      final o = _Ortam();
+      await o.ac(tester, const ProfilEkrani());
+
+      await _kaydirVeDokun(tester, _metin('profil_bizi_degerlendir'));
+      expect(o.magaza.sayfa, 1);
+    });
+
+    testWidgets('mağaza açılamazsa kısa bildirim gösteriliyor', (
+      tester,
+    ) async {
+      ekranBoyutu(tester);
+      final o = _Ortam()..magaza = SahteProfilMagazasi(hatali: true);
+      await o.ac(tester, const ProfilEkrani());
+
+      await _kaydirVeDokun(tester, _metin('profil_bizi_degerlendir'));
+      expect(_metin('profil_magaza_acilamadi'), findsOneWidget);
+    });
+
+    testWidgets('mağaza sayfası açılamayan platformda satır yok', (
+      tester,
+    ) async {
+      ekranBoyutu(tester);
+      final o = _Ortam()..magaza = SahteProfilMagazasi(sayfaAcilabilir: false);
+      await o.ac(tester, const ProfilEkrani());
+
+      await tester.scrollUntilVisible(
+        _metin('profil_uygulama_davet'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(_metin('profil_bizi_degerlendir'), findsNothing);
     });
 
     testWidgets('görünürlük çipten alttan sayfayla değiştiriliyor', (
