@@ -103,7 +103,13 @@ class SahtePlay:
 
 class DahiliYukleTesti(unittest.TestCase):
     def calistir(
-        self, sahte: SahtePlay, *, durum="completed", notu="feat: x", kanal=None
+        self,
+        sahte: SahtePlay,
+        *,
+        durum="completed",
+        notu="feat: x",
+        notu_en="",
+        kanal=None,
     ):
         sunucu = ThreadingHTTPServer(("127.0.0.1", 0), sahte.isleyici())
         is_parcacigi = threading.Thread(target=sunucu.serve_forever, daemon=True)
@@ -117,6 +123,7 @@ class DahiliYukleTesti(unittest.TestCase):
             "PLAY_API_KOK": f"http://127.0.0.1:{sunucu.server_port}",
             "PLAY_ERISIM_TOKENI": TOKEN,
             "PLAY_SURUM_NOTU": notu,
+            "PLAY_SURUM_NOTU_EN": notu_en,
         }
         cikti = io.StringIO()
         eski = {k: os.environ.get(k) for k in ortam}
@@ -175,6 +182,33 @@ class DahiliYukleTesti(unittest.TestCase):
         )
         self.assertNotIn(TOKEN, cikti)
         self.assertNotIn(EDIT, cikti)
+
+    def test_iki_dilde_surum_notu(self):
+        sahte = SahtePlay()
+        kod, cikti = self.calistir(
+            sahte,
+            notu="# açıklama\nTayfam 0.6.0\n• Yeni: İngilizce",
+            notu_en="# comment\nTayfam 0.6.0\n• New: English",
+        )
+        self.assertEqual(kod, 0, cikti)
+        kanal = json.loads(sahte.istekler[2]["govde"].decode("utf-8"))
+        self.assertEqual(
+            kanal["releases"][0]["releaseNotes"],
+            [
+                {"language": "tr-TR", "text": "Tayfam 0.6.0\n• Yeni: İngilizce"},
+                {"language": "en-US", "text": "Tayfam 0.6.0\n• New: English"},
+            ],
+        )
+
+    def test_yalnizca_ingilizce_not(self):
+        sahte = SahtePlay()
+        kod, cikti = self.calistir(sahte, notu="", notu_en="Bug fixes.")
+        self.assertEqual(kod, 0, cikti)
+        kanal = json.loads(sahte.istekler[2]["govde"].decode("utf-8"))
+        self.assertEqual(
+            kanal["releases"][0]["releaseNotes"],
+            [{"language": "en-US", "text": "Bug fixes."}],
+        )
 
     def test_kapali_test_kanali(self):
         sahte = SahtePlay()

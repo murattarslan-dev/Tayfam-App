@@ -77,7 +77,8 @@ Platform sahibi 2026-11-16'da sohbette şunlara karar verdi:
 
 - **versionName = `pubspec.yaml`'daki `X.Y.Z`.** Her sürüm PR'ından önce
   `dev`'de bir PR ile artırılır (`chore(surum): X.Y.Z`); sürüm notu
-  (`play/surum-notu.tr-TR.txt`) aynı PR'da güncellenir.
+  (`play/surum-notu.tr-TR.txt` ve `play/surum-notu.en-US.txt`, ADR-0035)
+  aynı PR'da güncellenir.
   - Hangi hanenin artacağı: kullanıcıya görünen yeni özellik → `Y`;
     yalnızca düzeltme → `Z`; `X` 1.0'a (genel yayın) kadar `0`.
   - `ci.yml`'deki `surum-numarasi` işi, `main`'e açılan PR'da `vX.Y.Z`

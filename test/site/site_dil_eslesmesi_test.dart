@@ -14,6 +14,9 @@ import 'package:tayfam/features/hesap/data/hukuki_metinler.dart';
 
 const String _kok = 'site';
 
+/// Sitenin tam adresi; hreflang bağlantıları bununla yazılır (ADR-0036 §2).
+const String _site = 'https://tayfam.app';
+
 /// `site/` altındaki sayfa yolları (`/`, `/hesap-silme/`, ...).
 List<String> _sayfalar() {
   final sonuc = <String>[];
@@ -95,14 +98,22 @@ void main() {
       expect(trMetin, contains('<html lang="tr">'), reason: tr);
       expect(enMetin, contains('<html lang="en">'), reason: en);
       for (final (yol, metin) in [(tr, trMetin), (en, enMetin)]) {
+        // hreflang tam adresle yazılır (ADR-0036 §2).
         expect(
           metin,
-          contains('<link rel="alternate" hreflang="tr" href="$tr">'),
+          contains('<link rel="alternate" hreflang="tr" href="$_site$tr">'),
           reason: yol,
         );
         expect(
           metin,
-          contains('<link rel="alternate" hreflang="en" href="$en">'),
+          contains('<link rel="alternate" hreflang="en" href="$_site$en">'),
+          reason: yol,
+        );
+        expect(
+          metin,
+          contains(
+            '<link rel="alternate" hreflang="x-default" href="$_site$tr">',
+          ),
           reason: yol,
         );
         expect(metin, contains('<nav class="dil"'), reason: yol);

@@ -20,6 +20,11 @@ Girdiler:
                        erişim token'ı (Workload Identity Federation ile,
                        google-github-actions/auth). Komut satırına konmaz.
   PLAY_SURUM_NOTU      ortam değişkeni; tr-TR sürüm notu (isteğe bağlı, çok satırlı).
+  PLAY_SURUM_NOTU_EN   ortam değişkeni; en-US sürüm notu (isteğe bağlı, çok
+                       satırlı; Play'deki İngilizce mağaza sayfası için).
+                       Boş olan dil gönderilmez. Play her dil için ayrı
+                       "Yenilikler" metni tutar; hepsi aynı edits.tracks.update
+                       isteğinin releaseNotes listesinde gider.
   PLAY_API_KOK         yalnızca testler içindir; varsayılan Google'ın
                        adresi. Token başka bir yere gitmesin diye yalnızca
                        Google adresi ya da yerel (127.0.0.1/localhost)
@@ -44,7 +49,12 @@ import urllib.request
 VARSAYILAN_KOK = "https://androidpublisher.googleapis.com"
 DAHILI_KANAL = "internal"
 KANAL_DESENI = re.compile(r"^[a-z0-9][a-z0-9:_-]{0,63}$")
-SURUM_NOTU_DILI = "tr-TR"
+# Sürüm notu dilleri: Play dil kodu → notun okunduğu ortam değişkeni. Sıra
+# releaseNotes listesindeki sıradır.
+SURUM_NOTU_DILLERI = (
+    ("tr-TR", "PLAY_SURUM_NOTU"),
+    ("en-US", "PLAY_SURUM_NOTU_EN"),
+)
 # Play bir dil için en fazla 500 karakter kabul eder.
 SURUM_NOTU_SINIRI = 500
 DURUMLAR = ("completed", "draft")
@@ -196,11 +206,19 @@ class PlayIstemcisi:
             raise PlayHatasi("edits.bundles.upload: yanıtta versionCode yok") from None
 
     def kanali_guncelle(
-        self, edit: str, kanal: str, surum_kodu: int, durum: str, notu: str
+        self,
+        edit: str,
+        kanal: str,
+        surum_kodu: int,
+        durum: str,
+        notlar: list[tuple[str, str]],
     ):
         surum: dict = {"versionCodes": [str(surum_kodu)], "status": durum}
-        if notu:
-            surum["releaseNotes"] = [{"language": SURUM_NOTU_DILI, "text": notu}]
+        notlar = [(dil, metin) for dil, metin in notlar if metin]
+        if notlar:
+            surum["releaseNotes"] = [
+                {"language": dil, "text": metin} for dil, metin in notlar
+            ]
         govde = json.dumps(
             {"track": kanal, "releases": [surum]}, ensure_ascii=False
         ).encode("utf-8")
@@ -224,7 +242,7 @@ def yukle(
     aab: str,
     surum_kodu: int,
     durum: str,
-    notu: str,
+    notlar: list[tuple[str, str]],
     kanal: str = DAHILI_KANAL,
 ) -> None:
     edit = istemci.edit_ac()
@@ -235,7 +253,7 @@ def yukle(
             raise PlayHatasi(
                 f"Yüklenen paketin versionCode'u {yuklenen}, beklenen {surum_kodu}."
             )
-        istemci.kanali_guncelle(edit, kanal, surum_kodu, durum, notu)
+        istemci.kanali_guncelle(edit, kanal, surum_kodu, durum, notlar)
         istemci.edit_onayla(edit)
         onaylandi = True
     finally:
@@ -285,7 +303,10 @@ def main(argv: list[str] | None = None) -> int:
             args.aab,
             args.surum_kodu,
             args.durum,
-            surum_notu(os.environ.get("PLAY_SURUM_NOTU", "")),
+            [
+                (dil, surum_notu(os.environ.get(degisken, "")))
+                for dil, degisken in SURUM_NOTU_DILLERI
+            ],
             args.kanal,
         )
     except (PlayHatasi, Iptal) as hata:
