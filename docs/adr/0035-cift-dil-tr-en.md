@@ -111,7 +111,8 @@ sözlükteki ilk boş olmayan metni** gösterir (`katalogAdi`). Katalogdaki
   sistemi seçer: iOS'ta cihaz dili, Android 13+'ta sistemdeki uygulama
   dili (yoksa cihaz dili). Uygulama içindeki seçim bunu değiştirmez; dil
   seçicinin altında kısa bir not bunu söyler. Android bildirim kanallarının
-  adları açılıştaki arayüz diliyle kurulur.
+  adları da sistem ayarlarında göründüğü için push metinleri gibi cihaz
+  diliyle (`dilCoz`) kurulur.
 
 ### 7. Denetim (CI)
 

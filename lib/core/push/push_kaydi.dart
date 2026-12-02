@@ -1,8 +1,8 @@
 import 'dart:async';
+import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform;
-import 'package:flutter/widgets.dart' show WidgetsBinding;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:tayfam/core/api/api_client.dart';
@@ -213,13 +213,11 @@ final pushKaydiProvider = Provider<PushKaydi>((ref) {
     platform: ref.watch(pushPlatformuProvider),
     depo: ref.watch(pushTokenDeposuProvider),
     oturumAcik: () => ref.read(oturumDurumuProvider) == OturumDurumu.acik,
-    // Kanal adları açılıştaki arayüz diliyle kurulur; dil değişirse bir
-    // sonraki açılışta aynı kimlikle yeniden kurulup güncellenir (ADR-0035).
+    // Kanal adları sistem ayarlarında görünür; push metinleri gibi cihaz
+    // diliyle kurulur (ADR-0035 §6). Her açılışta aynı kimlikle yeniden
+    // kurulduğu için cihaz dili değişince adlar da güncellenir.
     metinler: lookupAppLocalizations(
-      etkinDil(
-        ref.read(dilTercihiProvider),
-        WidgetsBinding.instance.platformDispatcher.locales,
-      ),
+      dilCoz(PlatformDispatcher.instance.locales),
     ),
   );
   ref.onDispose(kayit.dispose);
