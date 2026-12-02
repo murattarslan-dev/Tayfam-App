@@ -2,8 +2,7 @@
 # `#` ile başlayan satırlar gitmez. Her main birleşmesinde bu dosyadaki metin
 # yeni sürümle birlikte gönderilir; kullanıcıya yönelik bir değişiklik olunca
 # güncelleyin. Kişisel veri, iç adres ya da teknik ayrıntı yazmayın.
-Tayfam 0.6.0
-• Yeni: Uygulama artık İngilizce de kullanılabilir. Telefonun dili İngilizceyse kendiliğinden açılır; Profil → Uygulama'dan dili değiştirebilirsin.
-• Etkinlik türleri ve ilgi alanları da seçtiğin dilde görünür.
-• tayfam.app ve yasal metinler artık İngilizce de okunabilir.
+Tayfam 0.6.1
+• Düzeltme: iPhone'da "Uygulamayı güncelle" artık App Store'u açar.
+• Aydınlatma Metni güncellendi (kötüye kullanımı önleme ve delillerin korunması). Uygulama yeni metni bir kez okutur.
 Geri bildirimini test grubuna iletebilirsin.
