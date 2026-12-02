@@ -1,8 +1,8 @@
 import 'dart:async';
+import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform;
-import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:tayfam/core/api/api_client.dart';
@@ -10,6 +10,7 @@ import 'package:tayfam/core/api/gen/apis/me_api.dart';
 import 'package:tayfam/core/api/gen/models.dart';
 import 'package:tayfam/core/api/gen/transport.dart';
 import 'package:tayfam/core/api/http_tasima.dart';
+import 'package:tayfam/core/ceviri/dil_tercihi.dart';
 import 'package:tayfam/core/oturum/oturum_durumu.dart';
 import 'package:tayfam/core/push/push_platformu.dart';
 import 'package:tayfam/l10n/app_localizations.dart';
@@ -212,7 +213,12 @@ final pushKaydiProvider = Provider<PushKaydi>((ref) {
     platform: ref.watch(pushPlatformuProvider),
     depo: ref.watch(pushTokenDeposuProvider),
     oturumAcik: () => ref.read(oturumDurumuProvider) == OturumDurumu.acik,
-    metinler: lookupAppLocalizations(const Locale('tr', 'TR')),
+    // Kanal adları sistem ayarlarında görünür; push metinleri gibi cihaz
+    // diliyle kurulur (ADR-0035 §6). Her açılışta aynı kimlikle yeniden
+    // kurulduğu için cihaz dili değişince adlar da güncellenir.
+    metinler: lookupAppLocalizations(
+      dilCoz(PlatformDispatcher.instance.locales),
+    ),
   );
   ref.onDispose(kayit.dispose);
   unawaited(kayit.baslat());

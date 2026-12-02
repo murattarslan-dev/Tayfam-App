@@ -44,13 +44,14 @@ List<String> etiketOnerileri(
   String yazilan,
   List<String> ekli,
 ) {
-  final aranan = turkceKucukHarf(yazilan.trim());
+  final aranan = aramaMetni(yazilan.trim());
   final ekliler = {for (final e in ekli) turkceKucukHarf(e)};
   final oneriler = <String>[];
   for (final etiket in tumu) {
-    final ad = turkceKucukHarf(etiket.name);
-    if (ekliler.contains(ad)) continue;
-    if (aranan.isNotEmpty && !ad.contains(aranan)) continue;
+    if (ekliler.contains(turkceKucukHarf(etiket.name))) continue;
+    if (aranan.isNotEmpty && !aramaMetni(etiket.name).contains(aranan)) {
+      continue;
+    }
     oneriler.add(etiket.name);
     if (oneriler.length == etiketOnerisiEnCok) break;
   }

@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:tayfam/core/api/gen/models.dart' hide Material;
 import 'package:tayfam/core/bilesenler/bilesenler.dart';
 import 'package:tayfam/core/bilesenler/eylem_icerigi.dart';
+import 'package:tayfam/core/ceviri/dil_tercihi.dart';
 import 'package:tayfam/core/degerlendirme/magaza_degerlendirmesi.dart';
 import 'package:tayfam/core/gezinme/adresler.dart';
 import 'package:tayfam/core/medya/fotograf_secici.dart';
@@ -706,6 +707,7 @@ class _UygulamaBolumu extends ConsumerWidget {
                 ],
               ),
             ),
+            const _DilSatiri(),
             MenuSatiri.kartta(
               ikon: Icons.devices_outlined,
               baslik: m.profil_oturumlar,
@@ -721,6 +723,71 @@ class _UygulamaBolumu extends ConsumerWidget {
           child: CihazBaglamaGirisi(),
         ),
       ],
+    );
+  }
+}
+
+/// Uygulama kartında dil seçici (ADR-0035): cihaz dili, Türkçe, English.
+/// Seçim yalnızca bu cihazda kullanıcı ayarı olarak saklanır; sunucuya
+/// gönderilmez.
+class _DilSatiri extends ConsumerWidget {
+  const _DilSatiri();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final m = AppLocalizations.of(context);
+    final r = context.renkler;
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: TayfamSpacing.s16,
+        vertical: TayfamSpacing.s12,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              ExcludeSemantics(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: r.tintMarka,
+                    borderRadius: TayfamRadii.dugmeKoseleri,
+                  ),
+                  child: SizedBox.square(
+                    dimension: TayfamSizes.menuIkonKutusu,
+                    child: Icon(
+                      Icons.translate,
+                      size: TayfamSizes.ikon,
+                      color: r.tintMarkaUstu,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: TayfamSpacing.s12),
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    m.profil_dil_baslik,
+                    style: context.yazi.titleMedium,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: TayfamSpacing.s12),
+          DilSecici(
+            secili: ref.watch(dilTercihiProvider),
+            onSec: (secim) =>
+                unawaited(ref.read(dilTercihiProvider.notifier).sec(secim)),
+          ),
+          const SizedBox(height: TayfamSpacing.s8),
+          Text(
+            m.profil_dil_bildirim_notu,
+            style: context.yazi.bodySmall?.copyWith(color: r.metinIkincil),
+          ),
+        ],
+      ),
     );
   }
 }

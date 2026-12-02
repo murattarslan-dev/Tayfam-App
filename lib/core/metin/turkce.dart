@@ -38,3 +38,18 @@ String ilgiEki(String ad) {
 }
 
 const Set<String> _unluler = {'a', 'e', 'ı', 'i', 'o', 'ö', 'u', 'ü'};
+
+/// [ad]'a gelecek iyelik eki, arayüz diline ([dil], `AppLocalizations
+/// .localeName`) göre: Türkçede [ilgiEki] ("Murat'ın"), İngilizcede "'s"
+/// ("Murat's"; ADR-0035). Çeviri dosyasındaki kalıp (`{ad}{ek} {tur}`) iki
+/// dilde aynıdır; yalnızca ek dile göre değişir.
+String iyelikEki(String ad, String dil) =>
+    dil.startsWith('tr') ? ilgiEki(ad) : "'s";
+
+/// Arama için katlanmış metin (ADR-0035 §5): [turkceKucukHarf], ardından
+/// "ı" → "i". Arayüz İngilizce olsa da içerik Türkçe olabilir (ya da
+/// tersi); böylece "Italian" "ital" ile, "Işık" "ışık" ile, "İstanbul"
+/// "istanbul" ile bulunur. Yalnızca "içeriyor mu"
+/// aramalarında kullanılır; tekillik ve Tayfam-Api'deki `name_normalized`
+/// eşdeğeri için [turkceKucukHarf] kullanılır.
+String aramaMetni(String metin) => turkceKucukHarf(metin).replaceAll('ı', 'i');

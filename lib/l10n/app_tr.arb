@@ -7101,6 +7101,26 @@
   "@profil_tema_koyu": {
     "description": "Tema seçeneği: her zaman koyu tema."
   },
+  "profil_dil_baslik": "Dil",
+  "@profil_dil_baslik": {
+    "description": "Profil > Uygulama kartındaki dil seçicinin başlığı (ADR-0035)."
+  },
+  "profil_dil_sistem": "Cihaz dili",
+  "@profil_dil_sistem": {
+    "description": "Dil seçicide cihazın dilini izleyen seçenek: cihaz Türkçeyse Türkçe, değilse İngilizce (ADR-0035)."
+  },
+  "profil_dil_tr": "Türkçe",
+  "@profil_dil_tr": {
+    "description": "Dil seçicide Türkçe seçeneği; her dilde kendi adıyla (Türkçe) yazılır."
+  },
+  "profil_dil_en": "English",
+  "@profil_dil_en": {
+    "description": "Dil seçicide İngilizce seçeneği; her dilde kendi adıyla (English) yazılır."
+  },
+  "profil_dil_bildirim_notu": "Uygulama kapalıyken gelen bildirimler cihazının diliyle gösterilir.",
+  "@profil_dil_bildirim_notu": {
+    "description": "Dil seçicinin altındaki kısa not: push bildirim metinlerini işletim sistemi cihaz diline göre seçer (ADR-0035 §6)."
+  },
   "profil_oturumlar": "Oturumlar",
   "@profil_oturumlar": {
     "description": "Profil sekmesinde açık oturumlar ekranını açan satır; o ekranın başlığı."

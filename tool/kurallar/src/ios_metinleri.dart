@@ -4,27 +4,30 @@
 // APNs yükündeki `title-loc-key` / `loc-key` adlarıyla (`push_<tür>_title`,
 // `push_<tür>_body`) uygulama paketindeki `Localizable.strings`'ten okunur
 // (Tayfam-Api ADR-0019 §4). Metinlerin tek kaynağı ARB'dir: Android'deki
-// gibi (`android_metinleri.dart`) bu anahtarlar
-// `ios/Runner/tr.lproj/Localizable.strings`'e buradaki üreticiyle yazılır
-// ve kural betiği dosyanın güncel olduğunu denetler.
+// gibi (`android_metinleri.dart`) bu anahtarlar her dilin ARB'sinden
+// `ios/Runner/<dil>.lproj/Localizable.strings`'e buradaki üreticiyle
+// yazılır ve kural betiği dosyaların güncel olduğunu denetler (ADR-0035).
 //
 //   dart run tool/kurallar/bin/ios_metinleri.dart
 
 import 'android_metinleri.dart';
+import 'arb_pubspec_kurallari.dart';
 import 'bulgu.dart';
 
-/// Üretilen iOS metin tablosu.
-const String iosMetinDosyasi = 'ios/Runner/tr.lproj/Localizable.strings';
+/// [dil] için üretilen iOS metin tablosu.
+String iosMetinDosyasi(String dil) =>
+    'ios/Runner/$dil.lproj/Localizable.strings';
 
-/// [arbMetni]'ndeki (kaynak ARB) push anahtarlarından `Localizable.strings`'i
-/// üretir. Anahtarlar Android'dekilerle aynıdır ([androidMetinleri]) ve ada
-/// göre sıralıdır; metinler `.strings` biçimine göre kaçırılır.
-String iosMetinleriniUret(String arbMetni) {
+/// [arbMetni]'ndeki ([kaynak] ARB'si) push anahtarlarından
+/// `Localizable.strings`'i üretir. Anahtarlar Android'dekilerle aynıdır
+/// ([androidMetinleri]) ve ada göre sıralıdır; metinler `.strings`
+/// biçimine göre kaçırılır.
+String iosMetinleriniUret(String arbMetni, {String kaynak = sablonArb}) {
   final metinler = androidMetinleri(arbMetni);
   final adlar = metinler.keys.toList()..sort();
   final b = StringBuffer()
     ..writeln(
-      '/* ÜRETİLMİŞ: lib/l10n/app_tr.arb\'den '
+      '/* ÜRETİLMİŞ: $kaynak\'den '
       'tool/kurallar/bin/ios_metinleri.dart yazar; elle düzenleme. */',
     )
     ..writeln(
@@ -52,30 +55,17 @@ String iosKacir(String metin) {
   return b.toString();
 }
 
-/// `Localizable.strings` ARB'den üretilenle aynı mı. [mevcut] dosyanın
-/// içeriğidir (yoksa `null`).
+/// Her dilin `Localizable.strings`'i o dilin ARB'sinden üretilenle aynı
+/// mı. [arbDosyalari] yol → ARB içeriği, [mevcut] yol → var olan tablonun
+/// içeriğidir.
 List<Bulgu> iosMetinKurallari({
-  required String arbMetni,
-  required String? mevcut,
-}) {
-  if (mevcut == null && androidMetinleri(arbMetni).isEmpty) {
-    return const [];
-  }
-  final beklenen = iosMetinleriniUret(arbMetni);
-  if (mevcut == beklenen) {
-    return const [];
-  }
-  return [
-    Bulgu(
-      kural: Kurallar.iosMetinleri,
-      yol: iosMetinDosyasi,
-      satir: 1,
-      mesaj: mevcut == null
-          ? 'Dosya yok; "dart run tool/kurallar/bin/ios_metinleri.dart" '
-                'ile üret.'
-          : 'ARB\'deki push metinleriyle aynı değil; '
-                '"dart run tool/kurallar/bin/ios_metinleri.dart" ile '
-                'yeniden üret.',
-    ),
-  ];
-}
+  required Map<String, String> arbDosyalari,
+  required Map<String, String> mevcut,
+}) => platformMetinKurallari(
+  arbDosyalari: arbDosyalari,
+  mevcut: mevcut,
+  kural: Kurallar.iosMetinleri,
+  dosya: iosMetinDosyasi,
+  uret: iosMetinleriniUret,
+  betik: 'ios_metinleri.dart',
+);

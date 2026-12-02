@@ -155,11 +155,10 @@ class _SimdiAliciSayfasiState extends ConsumerState<SimdiAliciSayfasi> {
         bugun,
         haric: {?widget.anahtar.davetli},
       );
-      final sorgu = turkceKucukHarf(_sorgu.trim());
+      final sorgu = aramaMetni(_sorgu.trim());
       final gorunen = [
         for (final a in sirali)
-          if (sorgu.isEmpty || turkceKucukHarf(a.displayName).contains(sorgu))
-            a,
+          if (sorgu.isEmpty || aramaMetni(a.displayName).contains(sorgu)) a,
       ];
       final daha = liste.dahaVar || liste.dahaYukleniyor;
       if (sirali.isEmpty) {

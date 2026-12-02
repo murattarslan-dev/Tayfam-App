@@ -34,12 +34,19 @@ String? katalogDuzMetni(String? ham, {int enCok = katalogMetniEnCok}) {
 }
 
 /// [adlar] (dil → metin) içinden [dil]'deki metin; yoksa `tr`
-/// (ADR-0024 §2). İkisi de yoksa ya da boşsa `null`. Sonuç
-/// [katalogDuzMetni]'nden geçer.
+/// (ADR-0024 §2), o da yoksa sözlükteki ilk boş olmayan metin
+/// (ADR-0035 §4). Hiçbiri yoksa `null`. Sonuç [katalogDuzMetni]'nden
+/// geçer.
 String? katalogAdi(Map<String, String>? adlar, String dil) {
   if (adlar == null) return null;
-  return katalogDuzMetni(adlar[dil]) ??
+  final secilen =
+      katalogDuzMetni(adlar[dil]) ??
       katalogDuzMetni(adlar[katalogVarsayilanDil]);
+  if (secilen != null) return secilen;
+  for (final metin in adlar.values) {
+    if (katalogDuzMetni(metin) case final ilk?) return ilk;
+  }
+  return null;
 }
 
 /// Uygulamanın yerel ayarının dil kodu (`tr`); katalog metni bununla

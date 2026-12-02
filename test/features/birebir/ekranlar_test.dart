@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:tayfam/app.dart';
 import 'package:tayfam/core/bilesenler/bilesenler.dart';
 import 'package:tayfam/core/api/api_hatalari.dart';
 import 'package:tayfam/core/api/gen/problem_type.dart';
@@ -716,7 +715,7 @@ void main() {
       addTearDown(yonlendirici.dispose);
       await tester.pumpWidget(
         MaterialApp.router(
-          locale: TayfamApp.yerelAyar,
+          locale: testDili,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           theme: TayfamTheme.acik(),

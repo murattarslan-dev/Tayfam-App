@@ -20,12 +20,12 @@ olarak anar.
 | [0005](0005-api-istemcisi.md) | API istemcisi, kod üretimi, token yenileme ve hata eşlemesi | Kabul edildi |
 | [0006](0006-onbellek-ve-cevrimdisi-kuyruk.md) | Önbellek ve çevrimdışı kuyruk: yalnızca bellekte | Kabul edildi |
 | [0007](0007-websocket.md) | WebSocket bağlantısı, abonelikler ve mesaj gönderimi | Kabul edildi |
-| [0008](0008-ceviri-ve-yerel-ayar.md) | Çeviri dosyaları, yerel ayar ve Türkçe metin işleme | Kabul edildi |
+| [0008](0008-ceviri-ve-yerel-ayar.md) | Çeviri dosyaları, yerel ayar ve Türkçe metin işleme | Kabul edildi; 0035 ile genişledi |
 | [0009](0009-test-ci-ve-ios.md) | Test stratejisi, CI ve iOS derlemesi | Kabul edildi |
 | [0010](0010-signal-kutuphanesi.md) | Uçtan uca şifreleme için Signal kütüphanesi | Kabul edildi |
 | [0011](0011-yalnizca-mobil.md) | Yalnızca mobil istemci; web yalnızca geliştirme derlemesi | Kabul edildi |
 | [0012](0012-giris-ve-kayit-akisi.md) | Açılış, giriş, kayıt ve yeniden onay akışı | Kabul edildi |
-| [0013](0013-tanitim-sitesi.md) | Tanıtım sitesi (tayfam.app) bu repoda, CI ile Cloudflare Pages'e | Kabul edildi |
+| [0013](0013-tanitim-sitesi.md) | Tanıtım sitesi (tayfam.app) bu repoda, CI ile Cloudflare Pages'e | Kabul edildi; 0036 ile genişledi |
 | [0014](0014-tayfa-listesi-katilim-ve-olusturma.md) | Tayfalarım, aktif tayfa, kodla katılım ve tayfa oluşturma | Kabul edildi |
 | [0015](0015-etkinlik-ve-duyuru-modulleri.md) | Etkinlik ve duyuru modülleri, tayfa ana sayfası | Kabul edildi |
 | [0016](0016-uygulama-degerlendirme-penceresi.md) | İlk etkinlikten sonra uygulama değerlendirme penceresi | Kabul edildi |
@@ -47,6 +47,8 @@ olarak anar.
 | [0032](0032-simdi-baslat-istemci.md) | Şimdi başlat (istemci, v3) | Kabul edildi |
 | [0033](0033-v3-moduller-rozetler-ve-gecis.md) | v3 modülleri, rozetler ve tek seferde geçiş (istemci) | Kabul edildi |
 | [0034](0034-ios-surumu.md) | iOS sürümü: Mac'siz derleme, TestFlight ve platform köprüleri | Kabul edildi |
+| [0035](0035-cift-dil-tr-en.md) | Çift dil (Türkçe + İngilizce) | Kabul edildi; §8 site maddesi 0036 ile kapandı |
+| [0036](0036-site-cift-dil.md) | Site çift dil (tayfam.app, Türkçe + İngilizce) | Kabul edildi |
 
 ## Şablon
 

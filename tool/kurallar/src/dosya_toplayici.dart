@@ -5,12 +5,14 @@ import 'dart:io';
 import 'package:yaml/yaml.dart';
 
 import 'android_metinleri.dart';
+import 'arb_pubspec_kurallari.dart';
 import 'denetci.dart';
 import 'ios_metinleri.dart';
 
 /// [kok] dizinindeki repodan denetim girdisini toplar: lib/ altındaki
 /// bütün .dart dosyaları, pubspec.yaml, lib/l10n/*.arb ve push
-/// bildirimlerinin Android string kaynağı ile iOS metin tablosu.
+/// bildirimlerinin her dil için Android string kaynağı ile iOS metin
+/// tablosu.
 DenetimGirdisi girdiyiTopla(Directory kok) {
   final kokYolu = kok.absolute.path;
   String goreli(String yol) =>
@@ -36,18 +38,20 @@ DenetimGirdisi girdiyiTopla(Directory kok) {
   final pubspec = pubspecDosyasi.existsSync()
       ? pubspecDosyasi.readAsStringSync()
       : null;
-  final androidDosyasi = File('$kokYolu/$androidMetinDosyasi');
-  final iosDosyasi = File('$kokYolu/$iosMetinDosyasi');
+  final platform = <String, String>{};
+  for (final yol in arb.keys) {
+    final dil = arbDili(yol);
+    if (dil == null) continue;
+    for (final hedef in [androidMetinDosyasi(dil), iosMetinDosyasi(dil)]) {
+      final dosya = File('$kokYolu/$hedef');
+      if (dosya.existsSync()) platform[hedef] = dosya.readAsStringSync();
+    }
+  }
   return DenetimGirdisi(
     dartDosyalari: dart,
     pubspec: pubspec,
     arbDosyalari: arb,
-    androidMetinleri: androidDosyasi.existsSync()
-        ? androidDosyasi.readAsStringSync()
-        : null,
-    iosMetinleri: iosDosyasi.existsSync()
-        ? iosDosyasi.readAsStringSync()
-        : null,
+    platformMetinleri: platform,
     paketAdi: _paketAdi(pubspec) ?? 'tayfam',
   );
 }

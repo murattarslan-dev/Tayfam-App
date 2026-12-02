@@ -100,10 +100,17 @@ void main() {
     test('hiç metin yoksa ya da boşsa null', () {
       expect(katalogAdi(null, 'tr'), isNull);
       expect(katalogAdi(const {}, 'tr'), isNull);
-      expect(katalogAdi(const {'en': 'Only'}, 'tr'), isNull);
       expect(katalogAdi(const {'tr': '   '}, 'tr'), isNull);
+      expect(katalogAdi(const {'tr': ' ', 'en': '\u200b'}, 'en'), isNull);
       // Seçilen dil boşsa tr'ye düşer.
       expect(katalogAdi(const {'en': ' ', 'tr': 'Kamp'}, 'en'), 'Kamp');
+    });
+
+    test('etkin dil ve tr yoksa ilk boş olmayan metin (ADR-0035 §4)', () {
+      expect(katalogAdi(const {'en': 'Only'}, 'tr'), 'Only');
+      expect(katalogAdi(const {'de': ' ', 'fr': 'Camping'}, 'en'), 'Camping');
+      // İngilizce arayüz, İngilizce metin girilmemiş: Türkçe gösterilir.
+      expect(katalogAdi(const {'de': 'Zelten', 'tr': 'Kamp'}, 'en'), 'Kamp');
     });
 
     test('uzunluk sınırıyla kırpılır', () {

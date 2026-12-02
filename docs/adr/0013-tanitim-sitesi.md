@@ -148,3 +148,10 @@ Platform sahibi site için ayrı bir repo istemiyor.
   kapsadığı `test/shell/derin_link/uygulama_linki_dosyalari_test.dart`
   ile sabitlenir. Uygulama kurulu değilken iOS'ta da şimdilik Play'e
   gidilir (yukarıdaki App Store ayrımı ayrı iş).
+- **2026-12-02 (platform sahibi; T-65, #378):** Site çift dilli: İngilizce
+  sayfalar aynı yolun `/en/` önekli hâlinde, kısa adresler `/en/privacy`,
+  `/en/terms`, `/en/account-deletion`, `/en/child-safety`; her sayfada
+  TR | EN bağlantısı ve `hreflang`, otomatik dil yönlendirmesi yok
+  (JavaScript ve Pages Function yok kuralı aynen). İngilizce yasal metinler
+  aynı sürümün çevirisidir, bağlayıcı metin Türkçedir. Ayrıntı:
+  [ADR-0036](0036-site-cift-dil.md).

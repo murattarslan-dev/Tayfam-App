@@ -1,6 +1,26 @@
 /gizlilik  /yasal/aydinlatma-metni/2026-11-27/  302
 /kullanim-kosullari  /yasal/kullanim-kosullari/2026-12-01/  302
 /kosullar  /yasal/kullanim-kosullari/2026-12-01/  302
+# İngilizce kısa adresler (ADR-0036). Yasal metinlerde güncel sürümün
+# İngilizce çevirisine gider; yeni sürümde Türkçe satırla birlikte değişir.
+/en/privacy  /en/yasal/aydinlatma-metni/2026-11-27/  302
+/en/terms  /en/yasal/kullanim-kosullari/2026-12-01/  302
+/en/account-deletion  /en/hesap-silme/  302
+/en/child-safety  /en/cocuk-guvenligi/  302
+# Çevirisi olmayan eski sürümler (ADR-0036 §4): uygulama İngilizce arayüzde
+# sürümlü adresi /en/ önekiyle açar; çevirisi olmayan sürüm Türkçe asıl
+# metne gider. Yalnızca çevirisi bulunmayan sürümler burada yer alır
+# (Pages'te yönlendirme var olan sayfayı gölgeler).
+/en/yasal/aydinlatma-metni/2026-11-08  /yasal/aydinlatma-metni/2026-11-08/  302
+/en/yasal/aydinlatma-metni/2026-11-08/  /yasal/aydinlatma-metni/2026-11-08/  302
+/en/yasal/aydinlatma-metni/2026-11-13  /yasal/aydinlatma-metni/2026-11-13/  302
+/en/yasal/aydinlatma-metni/2026-11-13/  /yasal/aydinlatma-metni/2026-11-13/  302
+/en/yasal/aydinlatma-metni/2026-11-23  /yasal/aydinlatma-metni/2026-11-23/  302
+/en/yasal/aydinlatma-metni/2026-11-23/  /yasal/aydinlatma-metni/2026-11-23/  302
+/en/yasal/kullanim-kosullari/2026-11-13  /yasal/kullanim-kosullari/2026-11-13/  302
+/en/yasal/kullanim-kosullari/2026-11-13/  /yasal/kullanim-kosullari/2026-11-13/  302
+/en/yasal/kullanim-kosullari/2026-11-27  /yasal/kullanim-kosullari/2026-11-27/  302
+/en/yasal/kullanim-kosullari/2026-11-27/  /yasal/kullanim-kosullari/2026-11-27/  302
 # Davet, QR ile katılım (App ADR-0032 §3) ve referans linkleri (ADR-0013
 # Notlar, ADR-0018 §6): uygulama
 # kuruluysa Android App Links ve iOS Universal Links bağlantıyı tarayıcıyı

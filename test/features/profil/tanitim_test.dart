@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:tayfam/app.dart';
 import 'package:tayfam/core/api/gen/models.dart';
 import 'package:tayfam/core/api/gen/problem_type.dart';
 import 'package:tayfam/core/gezinme/adresler.dart';
@@ -76,7 +75,7 @@ final class _Ortam {
         overrides: _overridelar,
         child: MaterialApp.router(
           routerConfig: yonlendirici,
-          locale: TayfamApp.yerelAyar,
+          locale: testDili,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           theme: TayfamTheme.acik(),

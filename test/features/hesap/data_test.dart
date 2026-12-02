@@ -89,6 +89,84 @@ void main() {
     });
   });
 
+  group('sitenin dildeki adresi (ADR-0036 §5)', () {
+    String en(String adres) =>
+        dildekiSiteAdresi(Uri.parse(adres), SiteDili.en).toString();
+
+    test('arayüz dilinden site dili', () {
+      expect(SiteDili.of(const Locale('en')), SiteDili.en);
+      expect(SiteDili.of(const Locale('en', 'GB')), SiteDili.en);
+      expect(SiteDili.of(const Locale('tr')), SiteDili.tr);
+      expect(SiteDili.of(const Locale('de')), SiteDili.tr);
+    });
+
+    test('Türkçede adres değişmiyor', () {
+      for (final metin in HukukiMetin.values) {
+        final adres = hukukiMetinAdresi(metin, '2026-11-27')!;
+        expect(dildekiSiteAdresi(adres, SiteDili.tr), adres);
+        final guncel = guncelHukukiMetinAdresi(metin);
+        expect(dildekiSiteAdresi(guncel, SiteDili.tr), guncel);
+      }
+    });
+
+    test('sürümlü yasal metin aynı sürümün çevirisine gidiyor', () {
+      expect(
+        dildekiSiteAdresi(
+          hukukiMetinAdresi(HukukiMetin.aydinlatma, '2026-11-27')!,
+          SiteDili.en,
+        ).toString(),
+        'https://tayfam.app/en/yasal/aydinlatma-metni/2026-11-27',
+      );
+      expect(
+        en('https://tayfam.app/yasal/kullanim-kosullari/2026-12-01/'),
+        'https://tayfam.app/en/yasal/kullanim-kosullari/2026-12-01/',
+      );
+    });
+
+    test('sabit adresler İngilizce kısa adreslere gidiyor', () {
+      expect(
+        dildekiSiteAdresi(
+          guncelHukukiMetinAdresi(HukukiMetin.aydinlatma),
+          SiteDili.en,
+        ).toString(),
+        'https://tayfam.app/en/privacy',
+      );
+      expect(
+        dildekiSiteAdresi(
+          guncelHukukiMetinAdresi(HukukiMetin.kosullar),
+          SiteDili.en,
+        ).toString(),
+        'https://tayfam.app/en/terms',
+      );
+      expect(en('https://tayfam.app/kosullar'), 'https://tayfam.app/en/terms');
+      expect(
+        en('https://tayfam.app/hesap-silme/'),
+        'https://tayfam.app/en/account-deletion',
+      );
+      expect(
+        en('https://tayfam.app/cocuk-guvenligi'),
+        'https://tayfam.app/en/child-safety',
+      );
+    });
+
+    test('başka adresler olduğu gibi kalıyor', () {
+      for (final adres in [
+        'https://tayfam.app/davet#sahte-token',
+        'https://tayfam.app/r/TYF-8K2M4Q',
+        'https://tayfam.app/q#sahte-token',
+        'https://tayfam.app/',
+        'https://tayfam.app/en/privacy',
+        'https://ornek.tayfam.app/gizlilik',
+        'https://tayfam.app.kotu.example/yasal/x',
+        'http://tayfam.app/gizlilik',
+        'https://tayfam.app:8443/gizlilik',
+        'https://example.com/yasal/aydinlatma-metni/1',
+      ]) {
+        expect(en(adres), adres, reason: adres);
+      }
+    });
+  });
+
   group('HesapDeposu', () {
     test('giriş: ID token, nonce ve platform gövdede', () async {
       final tasima = SahteTasima({

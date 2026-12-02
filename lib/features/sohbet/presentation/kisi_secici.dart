@@ -94,10 +94,10 @@ class _KisiSeciciState extends ConsumerState<KisiSecici> {
   }
 
   bool _uyuyor(Map<String, KullaniciAdi> adlar, String kisi) {
-    final sorgu = turkceKucukHarf(_sorgu.trim());
+    final sorgu = aramaMetni(_sorgu.trim());
     if (sorgu.isEmpty) return true;
     final ad = adlar[kisi]?.ad;
-    return ad != null && turkceKucukHarf(ad).contains(sorgu);
+    return ad != null && aramaMetni(ad).contains(sorgu);
   }
 
   @override

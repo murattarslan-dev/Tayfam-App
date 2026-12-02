@@ -3,9 +3,9 @@
 //
 //   dart run tool/kurallar/bin/ios_metinleri.dart [--kok <dizin>]
 //
-// lib/l10n/app_tr.arb'deki `push_<tür>_title|body` anahtarlarını
-// ios/Runner/tr.lproj/Localizable.strings'e yazar. Kural betiği
-// (`ios-metinleri`) dosyanın güncel olduğunu denetler.
+// lib/l10n/app_<dil>.arb dosyalarındaki `push_<tür>_title|body` anahtarlarını
+// ios/Runner/<dil>.lproj/Localizable.strings'e yazar (ADR-0035). Kural
+// betiği (`ios-metinleri`) dosyaların güncel olduğunu denetler.
 
 import 'dart:io';
 
@@ -23,11 +23,19 @@ void main(List<String> args) {
     exitCode = 64;
     return;
   }
-  final arb = File('${kok.path}/$sablonArb').readAsStringSync();
-  final hedef = File('${kok.path}/$iosMetinDosyasi');
-  hedef.parent.createSync(recursive: true);
-  hedef.writeAsStringSync(iosMetinleriniUret(arb));
-  stdout.writeln(
-    '$iosMetinDosyasi: ${androidMetinleri(arb).length} metin yazıldı.',
-  );
+  final l10n = Directory('${kok.path}/lib/l10n');
+  final arbler = l10n.listSync().whereType<File>().toList()
+    ..sort((a, b) => a.path.compareTo(b.path));
+  for (final dosya in arbler) {
+    final yol = 'lib/l10n/${dosya.uri.pathSegments.last}';
+    final dil = arbDili(yol);
+    if (dil == null) continue;
+    final arb = dosya.readAsStringSync();
+    final hedef = File('${kok.path}/${iosMetinDosyasi(dil)}');
+    hedef.parent.createSync(recursive: true);
+    hedef.writeAsStringSync(iosMetinleriniUret(arb, kaynak: yol));
+    stdout.writeln(
+      '${iosMetinDosyasi(dil)}: ${androidMetinleri(arb).length} metin yazıldı.',
+    );
+  }
 }
