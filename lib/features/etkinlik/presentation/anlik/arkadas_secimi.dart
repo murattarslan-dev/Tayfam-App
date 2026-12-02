@@ -117,11 +117,10 @@ class _ArkadasSecimiState extends ConsumerState<ArkadasSecimi> {
           ],
         );
       } else {
-        final sorgu = turkceKucukHarf(_sorgu.trim());
+        final sorgu = aramaMetni(_sorgu.trim());
         final gorunen = [
           for (final a in arkadaslar)
-            if (sorgu.isEmpty || turkceKucukHarf(a.displayName).contains(sorgu))
-              a,
+            if (sorgu.isEmpty || aramaMetni(a.displayName).contains(sorgu)) a,
         ];
         govde = Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

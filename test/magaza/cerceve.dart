@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'package:tayfam/app.dart';
 import 'package:tayfam/core/bilesenler/tayfam_logo.dart';
 import 'package:tayfam/core/tema/tayfam_colors.dart';
 import 'package:tayfam/core/tema/tayfam_theme.dart';
@@ -126,7 +125,7 @@ class MagazaCercevesi extends StatelessWidget {
     final tuval = hedef.tuval;
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      locale: TayfamApp.yerelAyar,
+      locale: const Locale('tr'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       theme: TayfamTheme.acik(),

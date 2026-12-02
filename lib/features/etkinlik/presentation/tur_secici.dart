@@ -21,12 +21,11 @@ List<CatalogEventType> turAra(
   String sorgu,
   String dil,
 ) {
-  final aranan = turkceKucukHarf(sorgu.trim());
+  final aranan = aramaMetni(sorgu.trim());
   if (aranan.isEmpty) return turler;
   return [
     for (final tur in turler)
-      if (turkceKucukHarf(katalogAdi(tur.labels, dil) ?? tur.key)
-          .contains(aranan))
+      if (aramaMetni(katalogAdi(tur.labels, dil) ?? tur.key).contains(aranan))
         tur,
   ];
 }

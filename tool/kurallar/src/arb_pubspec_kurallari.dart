@@ -7,9 +7,27 @@ import 'package:yaml/yaml.dart';
 
 import 'android_metinleri.dart';
 import 'bulgu.dart';
+import 'icu.dart';
 
 /// Kaynak (şablon) ARB dosyası (l10n.yaml: template-arb-file).
 const String sablonArb = 'lib/l10n/app_tr.arb';
+
+/// Şablonun dili.
+const String sablonDili = 'tr';
+
+/// Uygulamanın varsayılan (cihaz dili desteklenmiyorsa kullanılan) dili
+/// (ADR-0035).
+const String varsayilanDil = 'en';
+
+final RegExp _arbYolu = RegExp(
+  r'^lib/l10n/app_([a-z]{2,3}(?:_[A-Z]{2})?)\.arb$',
+);
+
+/// [yol] bir dil ARB'siyse dili (`app_en.arb` → `en`); değilse `null`.
+String? arbDili(String yol) => _arbYolu.firstMatch(yol)?.group(1);
+
+/// [dil]'in ARB yolu.
+String arbYolu(String dil) => 'lib/l10n/app_$dil.arb';
 
 final RegExp _snakeCase = RegExp(r'^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$');
 
@@ -88,6 +106,133 @@ List<Bulgu> arbKurallari({
     }
   }
   return bulgular;
+}
+
+/// Dil dosyalarının şablonla eşleşmesi (ADR-0035 "Denetim"): her anahtar
+/// her dilde var, fazlası yok, çeviride @açıklama yok; yer tutucular,
+/// plural/select argümanları ve select durumları aynı. Plural durumları
+/// dile göre değişebilir (İngilizcede `one`), ama `other` zorunludur.
+List<Bulgu> arbEslesmeKurallari(Map<String, String> arbDosyalari) {
+  final sablonMetni = arbDosyalari[sablonArb];
+  if (sablonMetni == null) {
+    return const [];
+  }
+  final sablon = _arbOku(sablonMetni);
+  if (sablon == null) {
+    return const [];
+  }
+  final bulgular = <Bulgu>[];
+  final yollar = arbDosyalari.keys.toList()..sort();
+  for (final yol in yollar) {
+    if (yol == sablonArb || arbDili(yol) == null) {
+      continue;
+    }
+    final metin = arbDosyalari[yol]!;
+    final ceviri = _arbOku(metin);
+    if (ceviri == null) {
+      continue; // JSON hatasını arb-aciklama zaten bildirir.
+    }
+    void ekle(String anahtar, String mesaj) => bulgular.add(
+      Bulgu(
+        kural: Kurallar.arbEslesme,
+        yol: yol,
+        satir: _anahtarSatiri(metin, anahtar),
+        mesaj: mesaj,
+      ),
+    );
+    for (final MapEntry(key: anahtar, value: deger) in sablon.entries) {
+      if (anahtar.startsWith('@')) {
+        continue;
+      }
+      final karsilik = ceviri[anahtar];
+      if (karsilik is! String) {
+        bulgular.add(
+          Bulgu(
+            kural: Kurallar.arbEslesme,
+            yol: yol,
+            satir: 1,
+            mesaj:
+                "'$anahtar' bu dilde yok; her yeni anahtar iki dosyaya "
+                'birden eklenir.',
+          ),
+        );
+        continue;
+      }
+      if (deger is! String) {
+        continue;
+      }
+      final fark = _icuFarki(deger, karsilik);
+      if (fark != null) {
+        ekle(anahtar, "'$anahtar': $fark");
+      }
+    }
+    for (final anahtar in ceviri.keys) {
+      if (anahtar.startsWith('@@')) {
+        continue;
+      }
+      if (anahtar.startsWith('@')) {
+        ekle(
+          anahtar,
+          "'$anahtar': açıklama yalnızca şablonda ($sablonArb) yazılır.",
+        );
+      } else if (!sablon.containsKey(anahtar)) {
+        ekle(anahtar, "'$anahtar' şablonda yok; önce $sablonArb'a ekle.");
+      }
+    }
+  }
+  return bulgular;
+}
+
+Map<String, Object?>? _arbOku(String metin) {
+  try {
+    final belge = jsonDecode(metin);
+    return belge is Map<String, Object?> ? belge : null;
+  } on FormatException {
+    return null;
+  }
+}
+
+/// İki metnin ICU yapısı arasındaki ilk fark; aynıysa `null`.
+String? _icuFarki(String sablon, String ceviri) {
+  final IcuOzeti a;
+  final IcuOzeti b;
+  try {
+    a = IcuOzeti.oku(sablon);
+  } on FormatException {
+    return null; // Şablon hatasını gen_l10n bildirir.
+  }
+  try {
+    b = IcuOzeti.oku(ceviri);
+  } on FormatException catch (e) {
+    return e.message;
+  }
+  final eksik = a.yerTutucular.difference(b.yerTutucular);
+  final fazla = b.yerTutucular.difference(a.yerTutucular);
+  if (eksik.isNotEmpty || fazla.isNotEmpty) {
+    return 'yer tutucular şablonla aynı değil (eksik: '
+        '${eksik.join(', ')}; fazla: ${fazla.join(', ')}).';
+  }
+  for (final MapEntry(key: ad, value: (tur, durumlar)) in a.secimler.entries) {
+    final karsi = b.secimler[ad];
+    if (karsi == null || karsi.$1 != tur) {
+      return '"$ad" şablonda $tur; çeviride de $tur olmalı.';
+    }
+    if (tur == 'select' &&
+        (durumlar.length != karsi.$2.length ||
+            !durumlar.containsAll(karsi.$2))) {
+      return '"$ad" select durumları şablonla aynı olmalı '
+          '(${durumlar.join(', ')}).';
+    }
+    if (tur == 'plural' && !karsi.$2.contains('other')) {
+      return '"$ad" plural\'ında other durumu yok.';
+    }
+  }
+  for (final ad in b.secimler.keys) {
+    if (!a.secimler.containsKey(ad)) {
+      return '"$ad" şablonda düz yer tutucu; çeviride de öyle olmalı.';
+    }
+  }
+  return null;
 }
 
 int _anahtarSatiri(String metin, String anahtar) {

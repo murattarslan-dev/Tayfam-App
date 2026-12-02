@@ -1,6 +1,7 @@
 # ADR-0008: Çeviri dosyaları, yerel ayar ve Türkçe metin işleme
 
-- **Durum:** Kabul edildi
+- **Durum:** Kabul edildi; [ADR-0035](0035-cift-dil-tr-en.md) ile genişledi
+  (2026-12-02: Türkçe + İngilizce, cihaz dili Türkçe değilse İngilizce)
 - **Tarih:** 2026-11-09
 - **Karar veren:** Murat Arslan
 - **İlgili:** [ADR-0004](0004-tema-ve-bilesen-dili.md), [ADR-0005](0005-api-istemcisi.md); Notion: Özellik Haritası (Dil), Tasarım Standartları
@@ -81,3 +82,13 @@ yapar, Türkçede yanlıştır.
   okur, tür güvenliği zayıf, ek bağımlılık.
 - **Metinleri sabit olarak kodda tutup sonra taşımak:** ikinci dil ve
   tutarlılık için sonradan pahalı.
+
+## Notlar
+
+- **2026-12-02 ([ADR-0035](0035-cift-dil-tr-en.md)):** ADR-0035 ile
+  genişledi. "Yerel ayar, tarih ve sayı" bölümündeki "şimdilik tek yerel
+  ayar `tr_TR`" maddesinin yerine: diller `tr` ve `en`; cihaz dili Türkçe
+  ise Türkçe, diğer her dilde İngilizce; Profil'de "Cihaz dili / Türkçe /
+  English" seçimi. Tarih, saat ve sayı biçimleri etkin dile göre. Her yeni
+  anahtar iki ARB'ye birden eklenir; açıklama yalnızca şablonda.
+  `turkceKucukHarf()` tekillikte kalır, aramada `aramaMetni()` kullanılır.

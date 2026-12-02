@@ -133,7 +133,7 @@ class _SimdiEkraniState extends ConsumerState<SimdiEkrani> {
     ref.read(kullaniciAdlariProvider.notifier).iste(ben);
     final ad = ref.watch(kullaniciAdlariProvider)[ben]?.ad?.trim();
     if (ad == null || ad.isEmpty) return turAdi;
-    return m.simdi_varsayilan_baslik(ad, ilgiEki(ad), turAdi);
+    return m.simdi_varsayilan_baslik(ad, iyelikEki(ad, m.localeName), turAdi);
   }
 
   @override

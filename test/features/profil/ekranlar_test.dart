@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:tayfam/core/api/gen/problem_type.dart';
+import 'package:tayfam/core/ceviri/dil_tercihi.dart';
 import 'package:tayfam/core/medya/jpeg.dart';
 import 'package:tayfam/core/tema/tema_tercihi.dart';
 import 'package:tayfam/features/profil/presentation/gorunurluk_satiri.dart';
@@ -31,18 +32,21 @@ final class _Ortam {
   final SahtePaylasici paylasici = SahtePaylasici();
   SahteProfilMagazasi magaza = SahteProfilMagazasi();
   final BellekTemaTercihiDeposu tema = BellekTemaTercihiDeposu();
+  final BellekDilTercihiDeposu dil = BellekDilTercihiDeposu();
 
   Future<void> ac(
     WidgetTester tester,
     Widget ekran, {
     ThemeMode themeMode = ThemeMode.light,
     List<Override> ek = const [],
+    Locale locale = testDili,
   }) async {
     await sahteOturum.store.oturumAc(oturum());
     await widgetAc(
       tester,
       ekran,
       themeMode: themeMode,
+      locale: locale,
       tayfa: [
         ...tayfaOverridelari(paylasici: paylasici),
         ...profilOverridelari(
@@ -52,6 +56,7 @@ final class _Ortam {
           google: google,
           acici: acici,
           tema: tema,
+          dil: dil,
           magaza: magaza,
         ),
         ...ek,
@@ -80,6 +85,53 @@ Future<void> _kaydirVeDokun(WidgetTester tester, Finder hedef) async {
 
 void main() {
   for (final mod in [ThemeMode.light, ThemeMode.dark]) {
+    group('İngilizce, ${mod.name} tema, 2× yazı, 320 dp (ADR-0035)', () {
+      Finder en(String anahtar) => find.text(arbMetni(anahtar, dil: 'en'));
+
+      testWidgets('profil ekranı taşmıyor, dil seçici İngilizce', (
+        tester,
+      ) async {
+        ekranBoyutu(tester, genislik: 320);
+        ikiKatYazi(tester);
+        await _Ortam().ac(
+          tester,
+          const ProfilEkrani(),
+          themeMode: mod,
+          locale: const Locale('en'),
+        );
+
+        expect(tester.takeException(), isNull);
+        await tester.scrollUntilVisible(
+          en('profil_dil_sistem'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+          maxScrolls: 100,
+        );
+        expect(en('profil_dil_baslik'), findsOneWidget);
+        expect(en('profil_dil_en'), findsOneWidget);
+        await tester.scrollUntilVisible(
+          en('profil_hesabi_sil'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+          maxScrolls: 100,
+        );
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('hesap silme ekranı taşmıyor', (tester) async {
+        ekranBoyutu(tester, genislik: 320);
+        ikiKatYazi(tester);
+        await _Ortam().ac(
+          tester,
+          const HesabiSilEkrani(),
+          themeMode: mod,
+          locale: const Locale('en'),
+        );
+        expect(tester.takeException(), isNull);
+        expect(en('profil_sil_baslik'), findsWidgets);
+      });
+    });
+
     group('${mod.name} tema, 2× yazı, 320 dp', () {
       testWidgets('profil ekranı taşmıyor', (tester) async {
         ekranBoyutu(tester, genislik: 320);
@@ -398,6 +450,18 @@ void main() {
 
       await _kaydirVeDokun(tester, _metin('profil_tema_koyu'));
       expect(o.tema.kayit, 'koyu');
+    });
+
+    testWidgets('dil seçimi kaydediliyor (ADR-0035)', (tester) async {
+      ekranBoyutu(tester);
+      final o = _Ortam();
+      await o.ac(tester, const ProfilEkrani());
+
+      await _kaydirVeDokun(tester, _metin('profil_dil_en'));
+      expect(o.dil.kayit, 'en');
+      await _kaydirVeDokun(tester, _metin('profil_dil_sistem'));
+      expect(o.dil.kayit, 'sistem');
+      expect(_metin('profil_dil_bildirim_notu'), findsOneWidget);
     });
 
     testWidgets('aydınlatma metni güncel sürümle açılıyor', (tester) async {

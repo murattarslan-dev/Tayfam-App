@@ -532,10 +532,10 @@ class _SecenekListesiState extends State<_SecenekListesi> {
   Widget build(BuildContext context) {
     final m = AppLocalizations.of(context);
     final aramali = widget.secenekler.length > _aramaEsigi;
-    final arama = turkceKucukHarf(_arama.text.trim());
+    final arama = aramaMetni(_arama.text.trim());
     final gorunen = [
       for (final s in widget.secenekler)
-        if (arama.isEmpty || turkceKucukHarf(s.ad).contains(arama)) s,
+        if (arama.isEmpty || aramaMetni(s.ad).contains(arama)) s,
     ];
     final bosEtiket = arama.isEmpty ? widget.bosEtiket : null;
     return ConstrainedBox(
