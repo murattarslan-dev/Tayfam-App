@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:tayfam/core/api/gen/models.dart' hide Material;
 import 'package:tayfam/core/bilesenler/bilesenler.dart';
+import 'package:tayfam/core/ceviri/dil_tercihi.dart';
 import 'package:tayfam/core/tema/tema.dart';
 import 'package:tayfam/core/tema/tema_tercihi.dart';
 import 'package:tayfam/l10n/app_localizations.dart';
@@ -180,6 +181,68 @@ class TemaSecici extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final m = AppLocalizations.of(context);
+    return _ParcaliSecici<TemaTercihi>(
+      secenekler: [
+        for (final t in TemaTercihi.values)
+          (
+            t,
+            switch (t) {
+              TemaTercihi.sistem => m.profil_tema_sistem,
+              TemaTercihi.acik => m.profil_tema_acik,
+              TemaTercihi.koyu => m.profil_tema_koyu,
+            },
+          ),
+      ],
+      secili: secili,
+      onSec: onSec,
+    );
+  }
+}
+
+/// Satır içi üç parçalı dil seçici (ADR-0035): cihaz dili, Türkçe,
+/// English. Tema seçiciyle aynı görünüm; dil adları her dilde kendi
+/// adlarıyla yazılır.
+class DilSecici extends StatelessWidget {
+  const DilSecici({super.key, required this.secili, required this.onSec});
+
+  final DilTercihi secili;
+  final ValueChanged<DilTercihi> onSec;
+
+  @override
+  Widget build(BuildContext context) {
+    final m = AppLocalizations.of(context);
+    return _ParcaliSecici<DilTercihi>(
+      secenekler: [
+        for (final d in DilTercihi.values)
+          (
+            d,
+            switch (d) {
+              DilTercihi.sistem => m.profil_dil_sistem,
+              DilTercihi.tr => m.profil_dil_tr,
+              DilTercihi.en => m.profil_dil_en,
+            },
+          ),
+      ],
+      secili: secili,
+      onSec: onSec,
+    );
+  }
+}
+
+/// Parçaları eşit genişlikte, birbirini dışlayan satır içi seçici.
+class _ParcaliSecici<T> extends StatelessWidget {
+  const _ParcaliSecici({
+    required this.secenekler,
+    required this.secili,
+    required this.onSec,
+  });
+
+  final List<(T, String)> secenekler;
+  final T secili;
+  final ValueChanged<T> onSec;
+
+  @override
+  Widget build(BuildContext context) {
     final r = context.renkler;
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -193,17 +256,13 @@ class TemaSecici extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final (sira, t) in TemaTercihi.values.indexed) ...[
+              for (final (sira, (deger, etiket)) in secenekler.indexed) ...[
                 if (sira > 0) const SizedBox(width: TayfamSpacing.s4),
                 Expanded(
                   child: _TemaParcasi(
-                    etiket: switch (t) {
-                      TemaTercihi.sistem => m.profil_tema_sistem,
-                      TemaTercihi.acik => m.profil_tema_acik,
-                      TemaTercihi.koyu => m.profil_tema_koyu,
-                    },
-                    secili: t == secili,
-                    onTap: () => onSec(t),
+                    etiket: etiket,
+                    secili: deger == secili,
+                    onTap: () => onSec(deger),
                   ),
                 ),
               ],

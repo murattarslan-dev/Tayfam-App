@@ -24,8 +24,7 @@ final class DenetimGirdisi {
     required this.dartDosyalari,
     this.pubspec,
     this.arbDosyalari = const {},
-    this.androidMetinleri,
-    this.iosMetinleri,
+    this.platformMetinleri = const {},
     this.paketAdi = 'tayfam',
   });
 
@@ -38,11 +37,9 @@ final class DenetimGirdisi {
   /// lib/l10n/ altındaki ARB dosyaları (yol → içerik).
   final Map<String, String> arbDosyalari;
 
-  /// [androidMetinDosyasi]'nın içeriği; yoksa `null`.
-  final String? androidMetinleri;
-
-  /// [iosMetinDosyasi]'nın içeriği; yoksa `null`.
-  final String? iosMetinleri;
+  /// Push metinlerinin var olan platform dosyaları (yol → içerik):
+  /// [androidMetinDosyasi] ve [iosMetinDosyasi] yolları.
+  final Map<String, String> platformMetinleri;
 
   /// pubspec.yaml'daki paket adı.
   final String paketAdi;
@@ -148,15 +145,19 @@ List<Bulgu> denetle(DenetimGirdisi girdi) {
       kullanilanAdlar: kullanilanAdlar,
     ),
   );
-  final sablon = girdi.arbDosyalari[sablonArb];
-  if (sablon != null) {
-    bulgular.addAll(
-      androidMetinKurallari(arbMetni: sablon, mevcut: girdi.androidMetinleri),
-    );
-    bulgular.addAll(
-      iosMetinKurallari(arbMetni: sablon, mevcut: girdi.iosMetinleri),
-    );
-  }
+  bulgular.addAll(arbEslesmeKurallari(girdi.arbDosyalari));
+  bulgular.addAll(
+    androidMetinKurallari(
+      arbDosyalari: girdi.arbDosyalari,
+      mevcut: girdi.platformMetinleri,
+    ),
+  );
+  bulgular.addAll(
+    iosMetinKurallari(
+      arbDosyalari: girdi.arbDosyalari,
+      mevcut: girdi.platformMetinleri,
+    ),
+  );
 
   final sonuc = <Bulgu>[];
   for (final b in bulgular) {

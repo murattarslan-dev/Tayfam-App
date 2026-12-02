@@ -209,24 +209,51 @@ void main() {
       }
     });
 
-    test('strings.xml ARB\'den üretilenle aynı', () {
-      final arbMetni = File('lib/l10n/app_tr.arb').readAsStringSync();
-      final mevcut = File(androidMetinDosyasi).readAsStringSync();
-      expect(mevcut, androidMetinleriniUret(arbMetni));
-    });
+    for (final dil in ['tr', 'en']) {
+      test('$dil: strings.xml ARB\'den üretilenle aynı', () {
+        final yol = arbYolu(dil);
+        final arbMetni = File(yol).readAsStringSync();
+        final mevcut = File(androidMetinDosyasi(dil)).readAsStringSync();
+        expect(mevcut, androidMetinleriniUret(arbMetni, kaynak: yol));
+      });
 
-    test('Localizable.strings ARB\'den üretilenle aynı', () {
-      final arbMetni = File('lib/l10n/app_tr.arb').readAsStringSync();
-      final mevcut = File(iosMetinDosyasi).readAsStringSync();
-      expect(mevcut, iosMetinleriniUret(arbMetni));
-    });
+      test('$dil: Localizable.strings ARB\'den üretilenle aynı', () {
+        final yol = arbYolu(dil);
+        final arbMetni = File(yol).readAsStringSync();
+        final mevcut = File(iosMetinDosyasi(dil)).readAsStringSync();
+        expect(mevcut, iosMetinleriniUret(arbMetni, kaynak: yol));
+      });
 
-    test('push metinlerinde % yok (iOS biçim belirteci sayar)', () {
-      for (final anahtar in arb.keys) {
-        if (!androidMetinAnahtari.hasMatch(anahtar)) continue;
-        expect(arb[anahtar], isNot(contains('%')), reason: anahtar);
-      }
-    });
+      test('$dil: push metinlerinde % ve argüman yok', () {
+        final metinler = androidMetinleri(
+          File(arbYolu(dil)).readAsStringSync(),
+        );
+        expect(metinler, hasLength(androidMetinleri(jsonEncode(arb)).length));
+        for (final MapEntry(key: anahtar, value: metin) in metinler.entries) {
+          // % iOS biçim belirteci sayılır; argüman yoktur (Api ADR-0019 §4).
+          expect(metin, isNot(contains('%')), reason: anahtar);
+          expect(metin, isNot(contains('{')), reason: anahtar);
+        }
+      });
+    }
+
+    test(
+      'varsayılan dil (values/) İngilizce, Türkçe values-tr/ (ADR-0035)',
+      () {
+        expect(
+          androidMetinDosyasi('en'),
+          'android/app/src/main/res/values/strings.xml',
+        );
+        expect(
+          androidMetinDosyasi('tr'),
+          'android/app/src/main/res/values-tr/strings.xml',
+        );
+        expect(
+          iosMetinDosyasi('en'),
+          'ios/Runner/en.lproj/Localizable.strings',
+        );
+      },
+    );
 
     test('Android kaçırması', () {
       expect(

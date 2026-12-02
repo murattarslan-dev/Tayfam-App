@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
+import 'package:tayfam/core/ceviri/dil_tercihi.dart';
 import 'package:tayfam/core/api/api_client.dart';
 import 'package:tayfam/core/api/http_tasima.dart';
 import 'package:tayfam/core/cihaz/cihaz_ayarlari.dart';
@@ -173,6 +174,7 @@ List<Override> profilOverridelari({
   SahteApple? apple,
   SahteAcici? acici,
   BellekTemaTercihiDeposu? tema,
+  BellekDilTercihiDeposu? dil,
   CihazAyarlariDeposu? cihaz,
   MagazaDegerlendirmesi? magaza,
 }) => [
@@ -201,6 +203,7 @@ List<Override> profilOverridelari({
   temaTercihiDeposuProvider.overrideWithValue(
     tema ?? BellekTemaTercihiDeposu(),
   ),
+  dilTercihiDeposuProvider.overrideWithValue(dil ?? BellekDilTercihiDeposu()),
   oturumDurumuProvider.overrideWith(() => SabitOturumDurumu(OturumDurumu.acik)),
   // Cihaz bağlama girişi E2'nin cihaz durumunu okur; profil testlerinde
   // uçtan uca şifreleme kapalı.

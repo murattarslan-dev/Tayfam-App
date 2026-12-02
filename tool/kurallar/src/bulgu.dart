@@ -233,19 +233,29 @@ abstract final class Kurallar {
     seviye: Seviye.uyari,
   );
 
+  static const arbEslesme = KuralTanimi(
+    ad: 'arb-eslesme',
+    dayanak: 'ADR-0035 "Denetim"',
+    aciklama:
+        'Her dil dosyası şablondaki her anahtarı taşır, fazladan anahtar ve '
+        '@açıklama taşımaz; yer tutucular, plural/select argümanları ve '
+        'select durumları şablonla aynıdır.',
+  );
+
   static const androidMetinleri = KuralTanimi(
     ad: 'android-metinleri',
     dayanak: 'ADR-0019 §4 (istemci); ADR-0008',
     aciklama:
-        'android/app/src/main/res/values/strings.xml, ARB\'deki '
-        'push_<tür>_title|body anahtarlarından üretilenle aynıdır.',
+        'android/app/src/main/res/values*/strings.xml, her dilin ARB\'sindeki '
+        'push_<tür>_title|body anahtarlarından üretilenle aynıdır '
+        '(values/ İngilizce varsayılan, values-tr/ Türkçe; ADR-0035).',
   );
 
   static const iosMetinleri = KuralTanimi(
     ad: 'ios-metinleri',
     dayanak: 'ADR-0019 iOS notu (istemci); ADR-0008',
     aciklama:
-        'ios/Runner/tr.lproj/Localizable.strings, ARB\'deki '
+        'ios/Runner/<dil>.lproj/Localizable.strings, her dilin ARB\'sindeki '
         'push_<tür>_title|body anahtarlarından üretilenle aynıdır.',
   );
 
@@ -289,6 +299,7 @@ abstract final class Kurallar {
     arbAciklama,
     arbAnahtarAdi,
     arbKullanilmayan,
+    arbEslesme,
     androidMetinleri,
     iosMetinleri,
     istisnaBicimi,

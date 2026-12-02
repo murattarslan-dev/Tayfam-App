@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:tayfam/app.dart';
+import 'package:tayfam/core/ceviri/dil_tercihi.dart';
 import 'package:tayfam/core/cihaz/cihaz_ayarlari.dart';
 import 'package:tayfam/core/gezinme/adresler.dart';
 import 'package:tayfam/core/gezinme/bildirim_zili.dart';
@@ -31,10 +32,11 @@ import 'features/tayfa/sahteler.dart';
 const String ornekTayfaId = '0b8f6a52-3c1d-4e7a-9f20-6d5b4c3a2e10';
 const String ikinciTayfaId = 'A3C9E1F0-7B2D-4C6E-8A1F-0E9D8C7B6A54';
 
-/// Çeviri kaynağındaki (lib/l10n/app_tr.arb) bir anahtarın metni. Test,
-/// ekrandaki metnin koda gömülü değil bu dosyadan geldiğini doğrular.
-String arbMetni(String anahtar) {
-  final kaynak = File('lib/l10n/app_tr.arb').readAsStringSync();
+/// Çeviri dosyasındaki (`lib/l10n/app_<dil>.arb`; varsayılan Türkçe şablon)
+/// bir anahtarın metni. Test, ekrandaki metnin koda gömülü değil bu
+/// dosyadan geldiğini doğrular.
+String arbMetni(String anahtar, {String dil = 'tr'}) {
+  final kaynak = File('lib/l10n/app_$dil.arb').readAsStringSync();
   final arb = jsonDecode(kaynak) as Map<String, Object?>;
   return arb[anahtar]! as String;
 }
@@ -122,10 +124,16 @@ Future<void> uygulamayiAc(
   GarajDeposu? garaj,
   Widget Function(Widget uygulama)? sarmala,
   List<ProviderObserver>? gozlemciler,
+  Locale? locale = testDili,
+  DilTercihiDeposu? dil,
 }) async {
   final uygulama = ProviderScope(
     observers: gozlemciler,
     overrides: [
+      // Dil seçimi yalnızca bellekte (gerçek güvenli depo yok; ADR-0035).
+      dilTercihiDeposuProvider.overrideWithValue(
+        dil ?? BellekDilTercihiDeposu(),
+      ),
       ...tayfa ?? tayfaOverridelari(),
       ...bildirim ?? bildirimOverridelari(),
       ...birebir ?? birebirOverridelari(),
@@ -167,11 +175,15 @@ Future<void> uygulamayiAc(
       ),
       ...overrides,
     ],
-    child: TayfamApp(themeMode: themeMode),
+    child: TayfamApp(themeMode: themeMode, locale: locale),
   );
   await tester.pumpWidget(sarmala?.call(uygulama) ?? uygulama);
   await tester.pumpAndSettle();
 }
+
+/// Testlerin varsayılan arayüz dili: Türkçe (şablon dil). İngilizce
+/// testler `locale: const Locale('en')` verir (ADR-0035).
+const Locale testDili = Locale('tr');
 
 /// Uygulamanın yönlendiricisi.
 GoRouter yonlendiriciyiAl(WidgetTester tester) =>
@@ -223,13 +235,14 @@ Future<void> widgetAc(
   bool dur = true,
   List<Override>? tayfa,
   bool yonlendirici = false,
+  Locale locale = testDili,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [...tayfa ?? tayfaOverridelari(), ...overrides],
       child: yonlendirici
           ? MaterialApp.router(
-              locale: TayfamApp.yerelAyar,
+              locale: locale,
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               theme: TayfamTheme.acik(),
@@ -265,7 +278,7 @@ Future<void> widgetAc(
               ),
             )
           : MaterialApp(
-              locale: TayfamApp.yerelAyar,
+              locale: locale,
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               theme: TayfamTheme.acik(),

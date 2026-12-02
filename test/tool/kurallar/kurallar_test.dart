@@ -110,6 +110,7 @@ void main() {
       Kurallar.arbAciklama.ad,
       Kurallar.arbAnahtarAdi.ad,
       Kurallar.arbKullanilmayan.ad,
+      Kurallar.arbEslesme.ad,
       Kurallar.androidMetinleri.ad,
       Kurallar.iosMetinleri.ad,
     };
@@ -191,15 +192,35 @@ void main() {
   "@push_event_created_body": {"description": "Push gövdesi."}
 }
 ''';
+      const arbEn = '''
+{
+  "@@locale": "en",
+  "etkinlik_baslik": "Events",
+  "push_event_created_title": "New event",
+  "push_event_created_body": "Your tayfa's got a new event"
+}
+''';
       const kodPush = 'String a(AppLocalizations m) => m.etkinlik_baslik;\n';
+      const enYolu = 'lib/l10n/app_en.arb';
+
+      Map<String, String> guncel({bool en = true}) => {
+        androidMetinDosyasi('tr'): androidMetinleriniUret(arb),
+        iosMetinDosyasi('tr'): iosMetinleriniUret(arb),
+        if (en) ...{
+          androidMetinDosyasi('en'): androidMetinleriniUret(
+            arbEn,
+            kaynak: enYolu,
+          ),
+          iosMetinDosyasi('en'): iosMetinleriniUret(arbEn, kaynak: enYolu),
+        },
+      };
 
       test('güncel dosyalar: bulgu yok, push anahtarı kullanılmış', () {
         final bulgular = denetle(
           DenetimGirdisi(
             dartDosyalari: {'lib/shell/ornek.dart': kodPush},
-            arbDosyalari: {sablonArb: arb},
-            androidMetinleri: androidMetinleriniUret(arb),
-            iosMetinleri: iosMetinleriniUret(arb),
+            arbDosyalari: {sablonArb: arb, enYolu: arbEn},
+            platformMetinleri: guncel(),
           ),
         );
         expect(bulgular, isEmpty, reason: _ozet(bulgular));
@@ -214,36 +235,59 @@ void main() {
           iosMetinleriniUret(arb),
           contains('"push_event_created_body" = "Tayfa\'nda & \\"yeni\\"";\n'),
         );
+        expect(
+          iosMetinleriniUret(arbEn, kaynak: enYolu),
+          startsWith('/* ÜRETİLMİŞ: lib/l10n/app_en.arb'),
+        );
       });
 
-      test('eski ya da eksik strings.xml hatadır', () {
-        for (final mevcut in [null, '<resources/>']) {
-          final bulgular = denetle(
-            DenetimGirdisi(
-              dartDosyalari: {'lib/shell/ornek.dart': kodPush},
-              arbDosyalari: {sablonArb: arb},
-              androidMetinleri: mevcut,
-              iosMetinleri: iosMetinleriniUret(arb),
-            ),
-          );
-          expect(_say(bulgular), {
-            'android-metinleri': 1,
-          }, reason: _ozet(bulgular));
+      test('eski ya da eksik strings.xml hatadır (her dil için)', () {
+        for (final dil in ['tr', 'en']) {
+          for (final mevcut in [null, '<resources/>']) {
+            final dosyalar = guncel()..remove(androidMetinDosyasi(dil));
+            if (mevcut != null) dosyalar[androidMetinDosyasi(dil)] = mevcut;
+            final bulgular = denetle(
+              DenetimGirdisi(
+                dartDosyalari: {'lib/shell/ornek.dart': kodPush},
+                arbDosyalari: {sablonArb: arb, enYolu: arbEn},
+                platformMetinleri: dosyalar,
+              ),
+            );
+            expect(_say(bulgular), {
+              'android-metinleri': 1,
+            }, reason: _ozet(bulgular));
+            expect(bulgular.single.yol, androidMetinDosyasi(dil));
+          }
         }
       });
 
-      test('eski ya da eksik Localizable.strings hatadır', () {
-        for (final mevcut in [null, '/* boş */\n']) {
-          final bulgular = denetle(
-            DenetimGirdisi(
-              dartDosyalari: {'lib/shell/ornek.dart': kodPush},
-              arbDosyalari: {sablonArb: arb},
-              androidMetinleri: androidMetinleriniUret(arb),
-              iosMetinleri: mevcut,
-            ),
-          );
-          expect(_say(bulgular), {'ios-metinleri': 1}, reason: _ozet(bulgular));
+      test('eski ya da eksik Localizable.strings hatadır (her dil için)', () {
+        for (final dil in ['tr', 'en']) {
+          for (final mevcut in [null, '/* boş */\n']) {
+            final dosyalar = guncel()..remove(iosMetinDosyasi(dil));
+            if (mevcut != null) dosyalar[iosMetinDosyasi(dil)] = mevcut;
+            final bulgular = denetle(
+              DenetimGirdisi(
+                dartDosyalari: {'lib/shell/ornek.dart': kodPush},
+                arbDosyalari: {sablonArb: arb, enYolu: arbEn},
+                platformMetinleri: dosyalar,
+              ),
+            );
+            expect(_say(bulgular), {
+              'ios-metinleri': 1,
+            }, reason: _ozet(bulgular));
+            expect(bulgular.single.yol, iosMetinDosyasi(dil));
+          }
         }
+      });
+
+      test('Türkçe values-tr/, İngilizce varsayılan values/', () {
+        expect(androidMetinDosyasi('tr'), endsWith('/values-tr/strings.xml'));
+        expect(androidMetinDosyasi('en'), endsWith('/res/values/strings.xml'));
+        expect(
+          iosMetinDosyasi('tr'),
+          'ios/Runner/tr.lproj/Localizable.strings',
+        );
       });
 
       test('push anahtarı yoksa dosya aranmaz', () {
@@ -258,6 +302,102 @@ void main() {
           ),
         );
         expect(bulgular, isEmpty, reason: _ozet(bulgular));
+      });
+    });
+
+    group('dil dosyası eşleşmesi (arb-eslesme, ADR-0035)', () {
+      const sablon = '''
+{
+  "@@locale": "tr",
+  "a_metin": "Merhaba {ad}",
+  "@a_metin": {"description": "A.", "placeholders": {"ad": {}}},
+  "b_sayi": "{sayi, plural, other{{sayi} üye}}",
+  "@b_sayi": {"description": "B.", "placeholders": {"sayi": {"type": "int"}}},
+  "c_secim": "{tur, select, gear{Malzeme} other{Madde}}",
+  "@c_secim": {"description": "C.", "placeholders": {"tur": {}}}
+}
+''';
+      const kod =
+          'String a(AppLocalizations m) => m.a_metin + m.b_sayi + m.c_secim;\n';
+      const enYolu = 'lib/l10n/app_en.arb';
+
+      List<Bulgu> denetleEn(String en) => denetle(
+        DenetimGirdisi(
+          dartDosyalari: {'lib/shell/ornek.dart': kod},
+          arbDosyalari: {sablonArb: sablon, enYolu: en},
+        ),
+      );
+
+      test('eksiksiz çeviri: bulgu yok; plural durumları dile göre', () {
+        final bulgular = denetleEn('''
+{
+  "@@locale": "en",
+  "a_metin": "Hi {ad}",
+  "b_sayi": "{sayi, plural, one{{sayi} member} other{{sayi} members}}",
+  "c_secim": "{tur, select, gear{Gear} other{Item}}"
+}
+''');
+        expect(bulgular, isEmpty, reason: _ozet(bulgular));
+      });
+
+      test('eksik anahtar, fazla anahtar ve açıklama hatadır', () {
+        final bulgular = denetleEn('''
+{
+  "a_metin": "Hi {ad}",
+  "@a_metin": {"description": "Çeviride açıklama olmaz."},
+  "b_sayi": "{sayi, plural, other{{sayi} members}}",
+  "fazla": "Extra"
+}
+''');
+        expect(_say(bulgular), {'arb-eslesme': 3}, reason: _ozet(bulgular));
+        expect(bulgular.every((b) => b.yol == enYolu), isTrue);
+      });
+
+      test('yer tutucu, plural/select türü ve select durumları', () {
+        final bulgular = denetleEn('''
+{
+  "a_metin": "Hi {isim}",
+  "b_sayi": "{sayi, select, one{member} other{members}}",
+  "c_secim": "{tur, select, task{Task} other{Item}}"
+}
+''');
+        expect(_say(bulgular), {'arb-eslesme': 3}, reason: _ozet(bulgular));
+      });
+
+      test('plural other durumu ve ICU bozukluğu', () {
+        final bulgular = denetleEn('''
+{
+  "a_metin": "Hi {ad",
+  "b_sayi": "{sayi, plural, one{{sayi} member}}",
+  "c_secim": "{tur, select, gear{Gear} other{Item}}"
+}
+''');
+        expect(_say(bulgular), {'arb-eslesme': 2}, reason: _ozet(bulgular));
+      });
+
+      test('repodaki dil dosyaları şablonla eşleşir', () {
+        final dosyalar = {
+          for (final dil in ['tr', 'en'])
+            arbYolu(dil): File(arbYolu(dil)).readAsStringSync(),
+        };
+        expect(arbEslesmeKurallari(dosyalar), isEmpty);
+      });
+    });
+
+    group('ICU özeti', () {
+      test('iç içe yer tutucular ve durumlar', () {
+        final o = IcuOzeti.oku(
+          "{ad} ve {sayi, plural, =0{kimse} other{{sayi} kişi}} · Ali'nin",
+        );
+        expect(o.yerTutucular, {'ad', 'sayi'});
+        expect(o.secimler['sayi']?.$1, 'plural');
+        expect(o.secimler['sayi']?.$2, {'=0', 'other'});
+      });
+
+      test('bozuk metin FormatException', () {
+        expect(() => IcuOzeti.oku('{a'), throwsFormatException);
+        expect(() => IcuOzeti.oku('a}'), throwsFormatException);
+        expect(() => IcuOzeti.oku('{a, number, x{y}}'), throwsFormatException);
       });
     });
 

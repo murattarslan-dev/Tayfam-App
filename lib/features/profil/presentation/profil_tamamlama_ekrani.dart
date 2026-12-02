@@ -734,11 +734,11 @@ class _DilAdimiState extends ConsumerState<_DilAdimi>
   @override
   Widget build(BuildContext context) {
     final m = AppLocalizations.of(context);
-    final aranan = turkceKucukHarf(_arama.text.trim());
+    final aranan = aramaMetni(_arama.text.trim());
     final liste = [
       for (final kod in dilKodlari)
         if (aranan.isEmpty ||
-            turkceKucukHarf(dilAdi(m, kod) ?? kod).contains(aranan))
+            aramaMetni(dilAdi(m, kod) ?? kod).contains(aranan))
           kod,
     ];
     final dolu = _secili.length >= dilEnCok;
