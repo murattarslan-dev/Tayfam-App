@@ -361,20 +361,28 @@ jobs:
       - name: Sürüm notu
         if: steps.kimlik.outputs.var == 'true'
         # Testçilerin Play'de gördüğü "Yenilikler" metni repodaki
-        # play/surum-notu.tr-TR.txt'den gelir (kullanıcıya yönelik Türkçe;
-        # commit başlığı kullanılmaz). Dosya yoksa ya da yalnızca açıklama
-        # satırı içeriyorsa genel bir not gider. Betik `#` satırlarını ve
-        # boş satırları atar, 500 karakterle sınırlar.
+        # play/surum-notu.<dil>.txt dosyalarından gelir (kullanıcıya yönelik;
+        # commit başlığı kullanılmaz): tr-TR Türkçe, en-US İngilizce mağaza
+        # sayfası içindir (Tayfam-App ADR-0035). Dosya yoksa ya da yalnızca
+        # açıklama satırı içeriyorsa o dilde genel bir not gider. Betik `#`
+        # satırlarını ve boş satırları atar, her dili 500 karakterle sınırlar;
+        # iki dil aynı edits.tracks.update isteğinde gider.
         env:
-          VARSAYILAN_NOT: Hata düzeltmeleri ve iyileştirmeler.
+          VARSAYILAN_NOT_TR: Hata düzeltmeleri ve iyileştirmeler.
+          VARSAYILAN_NOT_EN: Bug fixes and improvements.
         run: |
           set -euo pipefail
-          dosya=play/surum-notu.tr-TR.txt
-          if [ -f "$dosya" ] && grep -qv -e '^[[:space:]]*#' -e '^[[:space:]]*$' "$dosya"; then
-            cp "$dosya" "$RUNNER_TEMP/surum-notu.txt"
-          else
-            printf '%s\n' "$VARSAYILAN_NOT" > "$RUNNER_TEMP/surum-notu.txt"
-          fi
+          for dil in tr-TR en-US; do
+            dosya="play/surum-notu.$dil.txt"
+            hedef="$RUNNER_TEMP/surum-notu.$dil.txt"
+            if [ -f "$dosya" ] && grep -qv -e '^[[:space:]]*#' -e '^[[:space:]]*$' "$dosya"; then
+              cp "$dosya" "$hedef"
+            elif [ "$dil" = tr-TR ]; then
+              printf '%s\n' "$VARSAYILAN_NOT_TR" > "$hedef"
+            else
+              printf '%s\n' "$VARSAYILAN_NOT_EN" > "$hedef"
+            fi
+          done
       - name: Play test kanalına yükle
         if: steps.kimlik.outputs.var == 'true'
         env:
@@ -387,7 +395,8 @@ jobs:
           KANAL: ${{ vars.PLAY_KANALI || 'alpha' }}
         run: |
           set -euo pipefail
-          PLAY_SURUM_NOTU="$(cat "$RUNNER_TEMP/surum-notu.txt")" \
+          PLAY_SURUM_NOTU="$(cat "$RUNNER_TEMP/surum-notu.tr-TR.txt")" \
+          PLAY_SURUM_NOTU_EN="$(cat "$RUNNER_TEMP/surum-notu.en-US.txt")" \
             python3 -I tool/play/dahili_yukle.py \
               --paket "$PAKET" \
               --aab "$RUNNER_TEMP/aab/app-release.aab" \

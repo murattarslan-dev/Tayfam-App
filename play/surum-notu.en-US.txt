@@ -1,0 +1,10 @@
+# "What's new" text shown to testers on Play for the English store listing
+# (en-US, at most 500 characters). Lines starting with `#` are not sent.
+# Every merge to main sends this text with the new release, next to
+# surum-notu.tr-TR.txt; update both when something user-facing changes.
+# No personal data, internal addresses or technical details.
+Tayfam 0.6.0
+• New: The app is now available in English. It opens in English if your phone's language is English; you can change the language in Profile → App.
+• Event types and interests also appear in the language you choose.
+• tayfam.app and the legal texts can now be read in English too.
+You can send your feedback to the test group.

@@ -11,7 +11,10 @@ denetledikleri:
    adresleri (HTML ve SVG dosyalarında).
 2. Dış kaynak yalnızca Google Fonts: yüklenen kaynaklar (link, img, source,
    iframe, object, embed …) yalnızca site içinden ya da
-   fonts.googleapis.com / fonts.gstatic.com'dan gelir.
+   fonts.googleapis.com / fonts.gstatic.com'dan gelir. Tek istisna
+   <link rel="alternate|canonical"> öğesinin https://tayfam.app/… tam
+   adresidir (ADR-0036 §2: Google hreflang için tam adres önerir); bu öğe
+   bir şey yüklemez, adresin yolu iç bağlantı gibi denetlenir.
 3. İç bağlantılar: site içi her href/src bir dosyaya (ya da _redirects
    kaynağına) çıkar; #parça bağlantıları hedef sayfada bir id'ye çıkar.
 4. _redirects: her satır "kaynak hedef [durum]" biçiminde, durum geçerli,
@@ -32,6 +35,11 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 IZINLI_DIS_KAYNAK = {"fonts.googleapis.com", "fonts.gstatic.com"}
+# Sitenin kendi adresi: yalnızca <link rel="alternate|canonical"> öğesinde
+# tam adres olarak yazılabilir (ADR-0036 §2). Bu öğeler bir şey yüklemez,
+# arama motoruna sayfanın karşılığını söyler.
+SITE_KOKU = "tayfam.app"
+SITE_ADRESI_ILISKILERI = {"alternate", "canonical"}
 # Kaynak yükleyen (sayfanın parçası olan) öğe/öznitelikler. <a href> gezinme
 # bağlantısıdır, kaynak değildir; dış bağlantıya izin verilir.
 KAYNAK_OZNITELIKLERI = {
@@ -65,6 +73,8 @@ class Ayristirici(HTMLParser):
         self.kaynaklar: list[tuple[int, str, str]] = []  # (satır, öğe, adres)
         self.gezinme: list[tuple[int, str]] = []
         self.betik: list[tuple[int, str]] = []
+        # <link rel="alternate|canonical" href="https://tayfam.app/…">
+        self.site_adresleri: list[tuple[int, str]] = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         satir = self.getpos()[0]
@@ -79,6 +89,9 @@ class Ayristirici(HTMLParser):
             if ad in ("id", "name") and deger:
                 self.idler.add(deger)
         oz = dict(attrs)
+        if tag == "link" and site_adresi_mi(oz):
+            self.site_adresleri.append((satir, oz.get("href") or ""))
+            return
         for ad in KAYNAK_OZNITELIKLERI.get(tag, ()):
             deger = oz.get(ad)
             if not deger:
@@ -96,6 +109,16 @@ class Ayristirici(HTMLParser):
                 self.gezinme.append((satir, deger))
 
     handle_startendtag = handle_starttag
+
+
+def site_adresi_mi(oz: dict[str, str | None]) -> bool:
+    """<link rel="alternate|canonical"> https://tayfam.app/… adresini mi gösteriyor?"""
+    iliskiler = set((oz.get("rel") or "").lower().split())
+    if not iliskiler or not iliskiler <= SITE_ADRESI_ILISKILERI:
+        return False
+    u = urlsplit(oz.get("href") or "")
+    return (u.scheme == "https" and u.hostname == SITE_KOKU and u.port is None
+            and not u.username and not u.password)
 
 
 def ayristir(dosya: Path) -> Ayristirici:
@@ -170,6 +193,15 @@ def html_denetle(kok: Path, dosya: Path, yonlendirmeler: dict[str, str],
                       f"dış kaynak yalnızca Google Fonts olabilir (<{oge}>): {adres}")
             continue
         ic_baglanti(kok, dosya, satir, adres, yonlendirmeler, idler)
+
+    for satir, adres in a.site_adresleri:
+        u = urlsplit(adres)
+        if not u.path.startswith("/") or u.query:
+            sorun(f"{dosya}:{satir}",
+                  f"site adresi https://{SITE_KOKU}/… biçiminde, sorgusuz olmalı: {adres}")
+            continue
+        ic_baglanti(kok, dosya, satir, u.path + (f"#{u.fragment}" if u.fragment else ""),
+                    yonlendirmeler, idler)
 
     for satir, adres in a.gezinme:
         u = urlsplit(adres)
