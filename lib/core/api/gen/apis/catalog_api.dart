@@ -22,8 +22,8 @@ final class CatalogApi {
   /// etkinliğin tür sürümü için
   /// `GET /v1/catalog/event-types/{key}/versions/{version}`.
   ///
-  /// `labels` platform sahibinin yazdığı içeriktir (dil → metin; `tr` her
-  /// zaman vardır) ve düz metin olarak gösterilir. `icon` istemcinin sabit
+  /// `labels` platform sahibinin yazdığı içeriktir (dil → metin; `tr` ve
+  /// `en` her zaman vardır, ADR-0050) ve düz metin olarak gösterilir. `icon` istemcinin sabit
   /// ikon setinden bir anahtardır; bilinmeyen anahtar için ilgi alanının
   /// ikonu, o da yoksa genel ikon gösterilir.
   ///
