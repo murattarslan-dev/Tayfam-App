@@ -24,7 +24,13 @@ export 'package:tayfam/features/hesap/data/apple_kimligi.dart'
         AppleKimlikSaglayici,
         appleKimlikSaglayiciProvider;
 export 'package:tayfam/features/hesap/data/dis_baglanti.dart'
-    show DisBaglantiAcici, disBaglantiAciciProvider, playMagazaAdresi;
+    show
+        DisBaglantiAcici,
+        appStoreAdresi,
+        disBaglantiAciciProvider,
+        magazaSayfasi,
+        platformMagazaSayfasi,
+        playMagazaAdresi;
 export 'package:tayfam/features/hesap/data/giris_saglayicisi.dart'
     show
         GirisSaglayicisi,

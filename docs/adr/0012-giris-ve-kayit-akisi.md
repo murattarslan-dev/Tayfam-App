@@ -204,3 +204,10 @@ iskeleti (#14) main'de; oturum durumu henüz SessionStore'a bağlı değil.
   ekranına dönülür; hata, token ya da hesap bilgisi loglanmaz ve
   saklanmaz. Normal oturumdaki "Çıkış yap" bu karardan
   etkilenmez.
+- **2026-12-02 (#387, iOS mağaza bağlantısı):** Güncelleme gerekli
+  ekranının eylemi iOS'ta "App Store'da güncelle"dir ve App Store sayfasını
+  (`https://apps.apple.com/app/id<appStoreKimligi>`, "Bizi değerlendir" ile
+  aynı kimlik; ADR-0016) açar; Android'de "Google Play'de güncelle"
+  değişmedi. Web geliştirme derlemesinde ve diğer platformlarda eylem yoktur
+  (ADR-0011). Etkinlik detayındaki "Uygulamayı güncelle" kartı da aynı
+  kuralla (`magazaSayfasi`) çalışır.
