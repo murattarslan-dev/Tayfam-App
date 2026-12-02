@@ -114,7 +114,8 @@ Kayıtta olmayan bileşenlerin yerine, ilkinin sırasında **tek** kart
 (`TayfamKart`, üstte `s24`): `system_update_outlined` ikonu, başlık "Bu
 özelliği görmek için uygulamayı güncelle" (birden çoksa "Bu `n` özelliği
 …"), açıklama "Etkinliğin geri kalanını kullanmaya devam edebilirsin."
-Yalnızca Android'de altında "Google Play'de güncelle" bağlantısı.
+Altında mağaza bağlantısı: Android'de "Google Play'de güncelle", iOS'ta
+"App Store'da güncelle"; web geliştirme derlemesinde yok (#387).
 Bileşen içindeki tanınmayan parçalar (ön ayar, alan türü, kaynak) için de
 bileşenin kendi "… görmek için uygulamayı güncelle" metni vardır
 (`bilesen_<kind>_guncelle`).
@@ -412,8 +413,6 @@ Bu bölüm kod belgesidir; bağlayıcı kararlar
 [ADR-0033](../../adr/0033-v3-moduller-rozetler-ve-gecis.md)'tedir. Kod
 ile bu ADR'ler arasındaki farklar:
 
-- "Uygulamayı güncelle" kartındaki mağaza bağlantısı yalnızca Android'de
-  vardır (kodda "iOS bağlantısı iOS işiyle gelir" notu).
 - Ana sayfa gösterim kartları (`stats`, `goal`, `countdown`, `champions`,
   `log_summary`) ve ders/konu seçicisi (`DersKonuSecici`) bu bölümün
   dışındadır.

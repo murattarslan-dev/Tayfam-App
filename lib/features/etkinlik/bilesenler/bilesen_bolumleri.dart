@@ -14,7 +14,7 @@ import 'package:tayfam/features/etkinlik/bilesenler/bilesen_parametreleri.dart';
 import 'package:tayfam/features/etkinlik/bilesenler/etkinlik_bileseni.dart';
 import 'package:tayfam/features/etkinlik/data/dis_uygulamalar.dart';
 import 'package:tayfam/features/etkinlik/presentation/arac_ortak.dart';
-import 'package:tayfam/features/hesap/hesap.dart' show playMagazaAdresi;
+import 'package:tayfam/features/hesap/hesap.dart' show platformMagazaSayfasi;
 import 'package:tayfam/l10n/app_localizations.dart';
 
 /// Tür tanımındaki bir bileşen ve kayıttaki karşılığı ([bilesen] `null`:
@@ -164,17 +164,22 @@ class EtkinlikBilesenBolumleri extends ConsumerWidget {
 
 /// Uygulamanın bu sürümünün tanımadığı bileşenlerin yerindeki kart
 /// (ADR-0024 §3): "Bu özelliği görmek için uygulamayı güncelle". Android'de
-/// Google Play sayfasını açar (iOS bağlantısı iOS işiyle gelir).
+/// Google Play, iOS'ta App Store sayfasını açar; web geliştirme derlemesinde
+/// bağlantı yoktur.
 class BilesenGuncelleKarti extends ConsumerWidget {
   const BilesenGuncelleKarti({super.key, required this.sayi});
 
   /// Gösterilemeyen bileşen sayısı (en az 1).
   final int sayi;
 
-  Future<void> _magazayiAc(BuildContext context, WidgetRef ref) async {
+  Future<void> _magazayiAc(
+    BuildContext context,
+    WidgetRef ref,
+    Uri magaza,
+  ) async {
     final acildi = await ref
         .read(etkinlikBaglantiAciciProvider)
-        .baglantiAc(playMagazaAdresi);
+        .baglantiAc(magaza);
     if (!acildi && context.mounted) {
       aracBildir(
         context,
@@ -187,7 +192,8 @@ class BilesenGuncelleKarti extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final m = AppLocalizations.of(context);
     final r = context.renkler;
-    final android = !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+    final magaza = platformMagazaSayfasi();
+    final ios = defaultTargetPlatform == TargetPlatform.iOS;
     return Padding(
       padding: const EdgeInsets.only(top: TayfamSpacing.s24),
       child: TayfamKart(
@@ -224,11 +230,13 @@ class BilesenGuncelleKarti extends ConsumerWidget {
                 ),
               ],
             ),
-            if (android) ...[
+            if (magaza != null) ...[
               const SizedBox(height: TayfamSpacing.s8),
               BaglantiEylemi(
-                etiket: m.bilesen_guncelle_magaza,
-                onPressed: () => unawaited(_magazayiAc(context, ref)),
+                etiket: ios
+                    ? m.bilesen_guncelle_app_store
+                    : m.bilesen_guncelle_magaza,
+                onPressed: () => unawaited(_magazayiAc(context, ref, magaza)),
               ),
             ],
           ],

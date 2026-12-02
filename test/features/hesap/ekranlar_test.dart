@@ -610,17 +610,54 @@ void main() {
       });
     }
 
-    testWidgets('mağaza düğmesi Google Play sayfasını açıyor', (tester) async {
-      final k = _Kurulum();
-      await _ac(tester, const GuncellemeEkrani(), k);
+    // Zorunlu güncelleme ekranı: Android'de Play, iOS'ta App Store; iki
+    // dilde, açık/koyu temada, 2× yazıyla (T-54).
+    const magazalar = {
+      TargetPlatform.android: (
+        anahtar: 'hesap_guncelleme_magaza',
+        adres: 'https://play.google.com/store/apps/details?id=com.murattarslan.tayfam',
+      ),
+      TargetPlatform.iOS: (
+        anahtar: 'hesap_guncelleme_app_store',
+        adres: 'https://apps.apple.com/app/id6838638908',
+      ),
+    };
+    for (final MapEntry(key: platform, value: beklenen) in magazalar.entries) {
+      for (final dil in const ['tr', 'en']) {
+        for (final tema in _temalar) {
+          testWidgets(
+            'mağaza düğmesi ${platform.name} $dil ${tema.name} 2× doğru '
+            'sayfayı açıyor',
+            (tester) async {
+              ikiKatYazi(tester);
+              ekranBoyutu(tester);
+              final k = _Kurulum();
+              await widgetAc(
+                tester,
+                const GuncellemeEkrani(),
+                themeMode: tema,
+                overrides: k.overrides,
+                locale: Locale(dil),
+              );
 
-      await _dokun(tester, _metin('hesap_guncelleme_magaza'));
+              final dugme = find.text(arbMetni(beklenen.anahtar, dil: dil));
+              expect(dugme, findsOneWidget);
+              await _dokun(tester, dugme);
 
-      expect(k.acici.acilan, [playMagazaAdresi]);
-      expect(
-        playMagazaAdresi.toString(),
-        'https://play.google.com/store/apps/details?id=com.murattarslan.tayfam',
-      );
-    });
+              expect(k.acici.acilan.map((a) => a.toString()), [beklenen.adres]);
+              expect(tester.takeException(), isNull);
+            },
+            variant: TargetPlatformVariant.only(platform),
+          );
+        }
+      }
+    }
+
+    testWidgets('masaüstü platformda mağaza düğmesi yok', (tester) async {
+      await _ac(tester, const GuncellemeEkrani(), _Kurulum());
+
+      expect(_metin('hesap_guncelleme_baslik'), findsOneWidget);
+      expect(find.byType(BirincilEylem), findsNothing);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
   });
 }

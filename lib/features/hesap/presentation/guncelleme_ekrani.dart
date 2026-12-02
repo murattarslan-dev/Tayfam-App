@@ -11,9 +11,10 @@ import 'package:tayfam/l10n/app_localizations.dart';
 
 /// "Güncelleme gerekli" (ADR-0012 §1.1; tasarım Hesap-Guncelleme): sürüm
 /// platformun en düşük desteklenen sürümünün altında ya da bir istek
-/// `client-outdated` aldı. Mango ikon; başka bir şey yapılamaz. Android'de
-/// "Google Play'de güncelle" Play sayfasını açar (iOS'ta App Store metni ve
-/// bağlantısı iOS işiyle gelir).
+/// `client-outdated` aldı. Mango ikon; başka bir şey yapılamaz. Mağaza
+/// düğmesi Android'de "Google Play'de güncelle" ile Play sayfasını, iOS'ta
+/// "App Store'da güncelle" ile App Store sayfasını açar; web geliştirme
+/// derlemesinde düğme yoktur ([magazaSayfasi]).
 class GuncellemeEkrani extends ConsumerWidget {
   const GuncellemeEkrani({super.key});
 
@@ -21,7 +22,8 @@ class GuncellemeEkrani extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final m = AppLocalizations.of(context);
     final r = context.renkler;
-    final android = !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+    final magaza = platformMagazaSayfasi();
+    final ios = defaultTargetPlatform == TargetPlatform.iOS;
     return HesapDurumDuzeni(
       ikon: Icons.download_rounded,
       ikonZemini: r.tintMango,
@@ -29,10 +31,12 @@ class GuncellemeEkrani extends ConsumerWidget {
       baslik: m.hesap_guncelleme_baslik,
       aciklama: m.hesap_guncelleme_aciklama,
       eylemler: [
-        if (android)
+        if (magaza != null)
           BirincilEylem(
-            etiket: m.hesap_guncelleme_magaza,
-            onPressed: () => disBaglantiyiAc(context, ref, playMagazaAdresi),
+            etiket: ios
+                ? m.hesap_guncelleme_app_store
+                : m.hesap_guncelleme_magaza,
+            onPressed: () => disBaglantiyiAc(context, ref, magaza),
           ),
       ],
     );
