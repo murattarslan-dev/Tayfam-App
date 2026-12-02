@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Child safety standards – Tayfam</title>
+<meta name="description" content="Tayfam's standards against child sexual abuse and exploitation (CSAE), ways to report and contact information.">
+<meta name="theme-color" content="#5B2BE0">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="tr" href="/cocuk-guvenligi/">
+<link rel="alternate" hreflang="en" href="/en/cocuk-guvenligi/">
+<link rel="alternate" hreflang="x-default" href="/cocuk-guvenligi/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --turkuaz: #00C2A8;
+    --mercan: #FF3D68;
+    --mor: #5B2BE0;
+    --gece: #1B1036;
+    --safak: #FFB000;
+    --krem: #FAF8FF;
+    --lavanta: #5A5275;
+    --govde: #3F3758;
+    --cizgi: #E6E1F5;
+    --kart: #FFFFFF;
+    --mango-ton: #FFF0CC;
+    --bal: #7A5A1E;
+    --font: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --genislik: 1120px;
+    --metin: 44rem;
+    --kenar: clamp(16px, 5vw, 48px);
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--krem);
+    color: var(--gece);
+    font-family: var(--font);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    font-optical-sizing: auto;
+  }
+  img, svg { display: block; max-width: 100%; }
+  a { color: inherit; }
+  /* Odak: açık zeminde brand, mor/koyu zeminde mango (Tasarım Standartları). */
+  :focus-visible { outline: 3px solid var(--mor); outline-offset: 3px; border-radius: 6px; }
+  .ust :focus-visible, footer :focus-visible { outline-color: var(--safak); }
+
+  .kap { max-width: var(--genislik); margin: 0 auto; padding: 0 var(--kenar); }
+
+  h1, h2, h3 { line-height: 1.08; margin: 0; letter-spacing: -0.02em; }
+  h1 { font-size: clamp(2rem, 4.6vw, 3.2rem); font-weight: 750; }
+  h2 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; margin-top: 48px; margin-bottom: 14px; }
+  h3 { font-size: 1.1rem; font-weight: 700; letter-spacing: -0.01em; margin-top: 28px; margin-bottom: 10px; }
+  p { margin: 0 0 14px; }
+
+  .ust { background: var(--mor); color: var(--krem); }
+  .ust .kap { display: flex; align-items: center; justify-content: space-between; padding-top: 22px; padding-bottom: 22px; }
+  .marka { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 800; font-size: 1.45rem; letter-spacing: -0.03em; }
+  .marka svg { width: 36px; height: 36px; }
+
+  main { padding: clamp(40px, 7vw, 72px) 0 clamp(64px, 10vw, 120px); }
+  .yazi { max-width: var(--metin); color: var(--govde); }
+  .yazi h1, .yazi h2, .yazi h3, .yazi strong { color: var(--gece); }
+  .surum { color: var(--lavanta); font-size: .98rem; margin-top: 12px; margin-bottom: 28px; }
+  .yazi ul { margin: 0 0 14px; padding-left: 1.2em; }
+  .yazi li { margin: 6px 0; }
+
+
+  .tablo { overflow-x: auto; margin: 0 0 18px; border: 1px solid var(--cizgi); border-radius: 14px; background: var(--kart); }
+  table { width: 100%; border-collapse: collapse; font-size: .97rem; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 14px; border-top: 1px solid var(--cizgi); }
+  thead th { border-top: 0; color: var(--gece); font-weight: 700; background: #ECE4FF; }
+  tbody th { color: var(--gece); font-weight: 600; min-width: 9rem; }
+
+  footer { background: var(--gece); color: rgba(250,248,255,.75); padding: 32px 0; font-size: .95rem; }
+  footer .kap { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; align-items: center; }
+  footer .marka { color: var(--krem); font-size: 1.2rem; }
+  footer .marka svg { width: 28px; height: 28px; }
+
+  /* Dil seçimi (ADR-0036): yalnızca bağlantı, JavaScript yok. */
+  .dil { display: flex; align-items: center; gap: 2px; font-size: .95rem; font-weight: 700; }
+  .dil a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 10px; border-radius: 999px; text-underline-offset: 3px; }
+  .dil a[aria-current="page"] { text-decoration: none; background: rgba(250,248,255,.18); }
+  .dil span { opacity: .6; }
+  .ceviri { background: #FFF0CC; color: #1B1036; border-radius: 14px; padding: 14px 18px; margin-bottom: 28px; }
+</style>
+</head>
+<body>
+<!--email_off-->
+
+<header class="ust">
+  <div class="kap">
+    <a class="marka" href="/en/" aria-label="Tayfam home">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M16 14 H32 Q40 14 40 22 V26 Q40 32 34 32 H14 Q8 32 8 26 V22 Q8 14 16 14 Z" fill="#FFB000"/><path d="M60 14 H84 Q92 14 92 22 V26 Q92 32 86 32 H58 Q52 32 52 26 V22 Q52 14 60 14 Z" fill="#FF3D68"/><path d="M60 44 H84 Q92 44 92 52 V56 Q92 64 84 64 H64 Q52 64 52 52 Q52 44 60 44 Z" fill="#00C2A8"/><path d="M18 44 H30 Q40 44 40 54 V64 Q40 76 52 76 H84 Q92 76 92 84 Q92 92 84 92 H18 Q8 92 8 82 V54 Q8 44 18 44 Z" fill="#FAF8FF"/></svg>
+      tayfam
+    </a>
+    <nav class="dil" aria-label="Language"><a href="/cocuk-guvenligi/" hreflang="tr" lang="tr">TR</a><span aria-hidden="true">|</span><a href="/en/cocuk-guvenligi/" hreflang="en" lang="en" aria-current="page">EN</a></nav>
+  </div>
+</header>
+
+<main>
+  <article class="kap">
+    <div class="yazi">
+
+      <h1>Child safety standards</h1>
+      <p class="surum">Tayfam's standards against child sexual abuse and exploitation (CSAE) · Last updated: 27 November 2026</p>
+      <p class="ceviri">This is a translation provided for convenience. The Turkish version is the legally binding text; in case of conflict, the Turkish version prevails. <a href="/cocuk-guvenligi/" hreflang="tr">Read the Turkish original</a> (<span lang="tr">Türkçe asıl metin</span>).</p>
+
+      <p>Tayfam is a community application in which clubs and groups of friends organise their events. Tayfam applies a <strong>zero tolerance</strong> policy against the sexual abuse, sexualisation and any form of exploitation of children. This page explains the rules on this subject, the ways in which users can report, and how reports are handled.</p>
+
+      <h2 id="yasak">1. Prohibited content and conduct</h2>
+      <ul>
+        <li>Sharing, requesting, or directing others to the location of, any child sexual abuse material (CSAM) in the form of photos, text, links or any other form.</li>
+        <li>Any content or conduct that sexualises, exploits or endangers children.</li>
+        <li>Making romantic or sexual advances towards a user under 18, asking them to keep conversations secret, trying to separate them from their family or their tayfa (group), or offering them gifts or money (child grooming).</li>
+        <li>Meetups where alcohol or tobacco is offered to persons under 18, and any meetup for sexual purposes.</li>
+      </ul>
+      <p>These rules are part of the Community Guidelines in the <a href="/en/terms">Terms of Use</a> and are accepted by every user during registration.</p>
+
+      <h2 id="yas">2. Age limit</h2>
+      <p>Tayfam is made available to persons who have reached the age of 16. The date of birth is collected mandatorily during registration; persons who have not reached the age of 16 cannot register. Users cannot change their date of birth themselves after registration. The age of users under 18 is not shown to other users or to tayfa admins; this information is used only for prioritised review of reports concerning them and for limiting friend suggestions.</p>
+
+      <h2 id="bildirme">3. Reporting from within the Application</h2>
+      <ul>
+        <li>Every user can report any message, content, user and tayfa from within the Application. The reasons for reporting include <strong>"Child or teen safety"</strong> as a separate option.</li>
+        <li>Direct messages are end-to-end encrypted. A user who reports a direct message attaches the content of the message to the report from their own device, so that the content can be reviewed.</li>
+        <li>The identity of the person reporting is not disclosed to the person reported.</li>
+        <li>Users can block a person; the blocked person cannot send messages to these users.</li>
+      </ul>
+
+      <h2 id="inceleme">4. Handling of reports</h2>
+      <ul>
+        <li>Reports made for the reason "Child or teen safety" and reports concerning a user under 18 are forwarded <strong>immediately to Tayfam</strong> without waiting for the tayfa admins and are prioritised in the review queues of both the tayfa and Tayfam.</li>
+        <li>Content found to be in violation is removed. The account that committed the violation is permanently closed without warning; where necessary, the relevant tayfa is suspended.</li>
+        <li>Child sexual abuse material or information that a child is in danger is reported to the competent authorities:
+          <ul>
+            <li>In case of immediate danger: the <strong>112</strong> Emergency Call Centre</li>
+            <li>Illegal content on the internet: the BTK Internet Information and Reporting Centre (<a href="https://www.ihbarweb.org.tr">ihbarweb.org.tr</a>, Alo 141)</li>
+            <li>In case of a specific suspicion of a crime: a criminal complaint to the Chief Public Prosecutor's Office</li>
+          </ul>
+        </li>
+        <li>Written requests from the competent authorities are answered after the request has been verified and only with the data requested. Since the contents of direct messages are end-to-end encrypted, they are not present on Tayfam's servers.</li>
+      </ul>
+
+      <h2 id="uyumluluk">5. Compliance with legislation</h2>
+      <p>Tayfam acts in accordance with the legislation of the Republic of Türkiye on the protection of children, Google Play's Child Safety Standards Policy and the App Store Review Guidelines. The design of the Application (closed tayfas, direct messages not being possible without a shared tayfa or friendship, the message request model, blocking and reporting) limits strangers from reaching users on their own initiative.</p>
+
+      <h2 id="iletisim">6. Contact</h2>
+      <p>To report a concern about child safety or to obtain information about these standards: <a href="mailto:support@tayfam.app">support@tayfam.app</a>. Messages with "Child safety" in the subject line are handled with priority.</p>
+      <p>If a child is in immediate danger, <strong>112</strong> should be called first.</p>
+
+    </div>
+  </article>
+</main>
+
+<footer>
+  <div class="kap">
+    <a class="marka" href="/en/" aria-label="Tayfam home">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M16 14 H32 Q40 14 40 22 V26 Q40 32 34 32 H14 Q8 32 8 26 V22 Q8 14 16 14 Z" fill="#FFB000"/><path d="M60 14 H84 Q92 14 92 22 V26 Q92 32 86 32 H58 Q52 32 52 26 V22 Q52 14 60 14 Z" fill="#FF3D68"/><path d="M60 44 H84 Q92 44 92 52 V56 Q92 64 84 64 H64 Q52 64 52 52 Q52 44 60 44 Z" fill="#00C2A8"/><path d="M18 44 H30 Q40 44 40 54 V64 Q40 76 52 76 H84 Q92 76 92 84 Q92 92 84 92 H18 Q8 92 8 82 V54 Q8 44 18 44 Z" fill="#A98BFF"/></svg>
+      tayfam
+    </a>
+    <span>Child safety standards</span>
+    <span>© 2026 Tayfam</span>
+  </div>
+</footer>
+
+<!--/email_off-->
+</body>
+</html>

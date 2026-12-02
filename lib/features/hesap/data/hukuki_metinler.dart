@@ -1,3 +1,5 @@
+import 'dart:ui' show Locale;
+
 import 'package:flutter/foundation.dart';
 
 /// Onaylanan hukuki metinler (ADR-0012 §4).
@@ -27,7 +29,7 @@ Uri? hukukiMetinAdresi(HukukiMetin metin, String surum) {
   }
   return Uri(
     scheme: 'https',
-    host: 'tayfam.app',
+    host: _siteAlanAdi,
     pathSegments: ['yasal', metin._yol, surum],
   );
 }
@@ -87,7 +89,68 @@ final class OnaySurumleri {
 ///   `_redirects` güncel sürüme yönlendirir).
 /// - Kullanım koşulları: `https://tayfam.app/kullanim-kosullari`; metin
 ///   yayımlanınca sitenin `_redirects`'ine aynı biçimde eklenmelidir.
+///
+/// İngilizce arayüzde karşılığı [dildekiSiteAdresi] ile seçilir.
 Uri guncelHukukiMetinAdresi(HukukiMetin metin) => switch (metin) {
-  HukukiMetin.aydinlatma => Uri.https('tayfam.app', '/gizlilik'),
-  HukukiMetin.kosullar => Uri.https('tayfam.app', '/kullanim-kosullari'),
+  HukukiMetin.aydinlatma => Uri.https(_siteAlanAdi, '/gizlilik'),
+  HukukiMetin.kosullar => Uri.https(_siteAlanAdi, '/kullanim-kosullari'),
 };
+
+/// tayfam.app'in dilleri (ADR-0036): Türkçe sayfalar kökte, İngilizce
+/// karşılıkları `/en/` altındadır.
+enum SiteDili {
+  /// Türkçe (bağlayıcı metin).
+  tr,
+
+  /// İngilizce (yasal metinlerde kolaylık için çeviri).
+  en;
+
+  /// Etkin arayüz diline karşılık gelen site dili: İngilizce arayüzde
+  /// [en], diğer her durumda [tr] (ADR-0035 §1, ADR-0036 §5).
+  static SiteDili of(Locale dil) => dil.languageCode == 'en' ? en : tr;
+}
+
+/// tayfam.app'teki Türkçe [adres]'in [dil]'deki karşılığı (ADR-0036 §5).
+///
+/// Uygulamanın sitede açtığı sayfaların (yasal metinler, hesap silme,
+/// çocuk güvenliği) dile göre seçildiği tek yer. Adresler uygulamada
+/// Türkçe kurulur; İngilizce arayüzde dışarıda açılmadan hemen önce buradan
+/// geçer:
+///
+/// - `/yasal/<metin>/<sürüm>` → `/en/yasal/<metin>/<sürüm>` (çevirisi
+///   olmayan eski sürümü site `_redirects` ile Türkçe aslına gönderir),
+/// - `/gizlilik` → `/en/privacy`, `/kullanim-kosullari` ve `/kosullar` →
+///   `/en/terms`, `/hesap-silme` → `/en/account-deletion`,
+///   `/cocuk-guvenligi` → `/en/child-safety`.
+///
+/// Başka alan adı, şema ya da yol (davet, referans, QR linkleri vb.)
+/// olduğu gibi döner.
+Uri dildekiSiteAdresi(Uri adres, SiteDili dil) {
+  if (dil == SiteDili.tr ||
+      adres.scheme != 'https' ||
+      adres.host != _siteAlanAdi ||
+      adres.hasPort) {
+    return adres;
+  }
+  final yol = adres.path;
+  final kisa = _ingilizceKisaAdresler[_sondakiEgikCizgisiz(yol)];
+  if (kisa != null) return adres.replace(path: kisa);
+  if (yol.startsWith('/yasal/')) return adres.replace(path: '/en$yol');
+  return adres;
+}
+
+const String _siteAlanAdi = 'tayfam.app';
+
+/// Türkçe sabit adres → İngilizce kısa adres (sitenin `_redirects`'i ile
+/// aynı; `test/site/` denetler).
+const Map<String, String> _ingilizceKisaAdresler = {
+  '/gizlilik': '/en/privacy',
+  '/kullanim-kosullari': '/en/terms',
+  '/kosullar': '/en/terms',
+  '/hesap-silme': '/en/account-deletion',
+  '/cocuk-guvenligi': '/en/child-safety',
+};
+
+String _sondakiEgikCizgisiz(String yol) => yol.length > 1 && yol.endsWith('/')
+    ? yol.substring(0, yol.length - 1)
+    : yol;

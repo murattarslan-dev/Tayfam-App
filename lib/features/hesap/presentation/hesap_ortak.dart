@@ -7,6 +7,7 @@ import 'package:tayfam/core/tema/tema.dart';
 import 'package:tayfam/features/hesap/data/apple_kimligi.dart';
 import 'package:tayfam/features/hesap/data/dis_baglanti.dart';
 import 'package:tayfam/features/hesap/data/google_kimligi.dart';
+import 'package:tayfam/features/hesap/data/hukuki_metinler.dart';
 import 'package:tayfam/l10n/app_localizations.dart';
 
 /// [hata]'nın giriş, kayıt ve onay ekranlarındaki metni.
@@ -23,6 +24,9 @@ String hesapHatasiMetni(AppLocalizations m, Object hata) => switch (hata) {
 
 /// [adres]'i uygulamanın dışında açar; açılamazsa kısa bir bildirim
 /// gösterir. Adres log'a yazılmaz.
+///
+/// tayfam.app sayfaları etkin arayüz dilindeki karşılığıyla açılır
+/// ([dildekiSiteAdresi], ADR-0036 §5): İngilizce arayüzde `/en/...`.
 Future<void> disBaglantiyiAc(
   BuildContext context,
   WidgetRef ref,
@@ -30,7 +34,10 @@ Future<void> disBaglantiyiAc(
 ) async {
   final bildirim = ScaffoldMessenger.of(context);
   final metin = AppLocalizations.of(context).hesap_baglanti_acilamadi;
-  final acildi = await ref.read(disBaglantiAciciProvider).ac(adres);
+  final dil = SiteDili.of(Localizations.localeOf(context));
+  final acildi = await ref
+      .read(disBaglantiAciciProvider)
+      .ac(dildekiSiteAdresi(adres, dil));
   if (!acildi) bildirim.showSnackBar(SnackBar(content: Text(metin)));
 }
 
