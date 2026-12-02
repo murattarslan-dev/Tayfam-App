@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Uygulamanın gizlilik bildirimi (ADR-0034 §6, "Gizlilik bildirimi").
+
+  Bu dosya yalnızca UYGULAMANIN KENDİSİNİ (Runner ikilisi: ios/Runner Swift
+  köprüleri, ios/TayfamSignal ve ona statik bağlanan libsignal, Dart kodu)
+  beyan eder. Flutter motoru, Flutter eklentileri ve Firebase / Google ile
+  giriş / SDWebImage gibi SDK'lar kendi PrivacyInfo.xcprivacy dosyalarını
+  taşır; Xcode gizlilik raporunda hepsi birleştirilir.
+
+  Toplanan veri türleri, App Store Connect "Uygulama Gizliliği" formu ve
+  Play veri güvenliği formuyla aynı kaynaktan gelir: proje dokümanları
+  tayfam/12-magaza-ve-yayin.md ve tayfam/13-yasal-ve-kvkk.md, yayımlanan
+  hali site/yasal/aydinlatma-metni/. Biri değişirse diğerleri de aynı
+  değişiklikte güncellenir.
+-->
+<plist version="1.0">
+<dict>
+	<!-- İzleme yok: reklam yok, veri satılmaz, üçüncü taraf verisiyle birleştirme yok. -->
+	<key>NSPrivacyTracking</key>
+	<false/>
+	<key>NSPrivacyTrackingDomains</key>
+	<array/>
+	<!-- Gerekçe isteyen API: uygulamanın kendi kodunda (Swift köprüleri, Dart)
+	     UserDefaults, dosya zaman damgası, açılıştan beri geçen süre, disk alanı
+	     ve etkin klavye API'si kullanılmıyor (2026-12-01 taraması). Token ve
+	     anahtarlar Keychain'dedir; Keychain bu listede değildir. Yeni kullanım
+	     eklenirse buraya Apple'ın onaylı gerekçe koduyla yazılır. -->
+	<key>NSPrivacyAccessedAPITypes</key>
+	<array/>
+	<key>NSPrivacyCollectedDataTypes</key>
+	<array>
+		<!-- Görünen ad (Kimlik ve profil). -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeName</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<!-- Google veya Apple'dan gelen e-posta (Apple aktarma adresi dahil). -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeEmailAddress</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<!-- Hesap kimliği, giriş sağlayıcısındaki kullanıcı tanımlayıcısı, referans kodu. -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeUserID</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<!-- Bildirim adresi (APNs/FCM), cihaz kaydı ve birebir mesaj cihaz anahtarları,
+		     App Attest anahtar tanımlayıcısı (güvenlik). -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeDeviceID</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<!-- Profil, kapak, etkinlik albümü, sohbet eki ve not fotoğrafları
+		     (konum üst verisi cihazda silinir). -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypePhotosorVideos</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<!-- Tayfa kanal mesajları; birebir mesajların yalnızca üst verisi (gönderen,
+		     alıcı, zaman, okunma). Birebir içerik uçtan uca şifrelidir, okunamaz. -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeEmailsOrTextMessages</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<!-- Duyuru, etkinlik, soru-cevap, anket oyu, profil tanıtımı, kütüphane, garaj,
+		     araç/plaka, günlük ve av kayıtları, bilerek paylaşılan yer (buluşma
+		     noktası, av konumu, sohbette gönderilen yer), etkinlik ve katılım kayıtları. -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeOtherUserContent</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<!-- Sosyal çizge: arkadaşlar, tayfa üyelikleri, davet eden, engellenenler;
+		     arkadaş önerisi ("Profilleme" ayarından kapatılabilir). -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeContacts</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+				<string>NSPrivacyCollectedDataTypePurposeProductPersonalization</string>
+			</array>
+		</dict>
+		<!-- Katılım geçmişi, rozet ve istatistik, arkadaşlık puanı (öneri ve sıralama). -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeOtherUsageData</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+				<string>NSPrivacyCollectedDataTypePurposeProductPersonalization</string>
+			</array>
+		</dict>
+		<!-- Şikâyetler ve ekleri, KVKK başvuruları, veri dışa aktarma talepleri. -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeCustomerSupport</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<!-- Doğum tarihi (16 yaş sınırı), onay kayıtları, uygulama bütünlüğü
+		     sonucu (App Attest), cihaz platformu. -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeOtherDataTypes</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

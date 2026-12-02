@@ -129,3 +129,20 @@ mesajlar ve bildirimler tayfadan bağımsızdır.
   sayfalardır; alttan sayfalar yalnızca kısa işler içindir (Oluştur,
   tayfa menüsü, tayfa değiştirme, üye işlemleri, yeni davet linki).
   Ayrıntı: ADR-0015 Notlar 2026-11-13.
+
+## Ek (2026-12-01): sekme geçmişi ve çıkış onayı
+
+Platform sahibinin isteği: sekme kökünde geri tuşu uygulamayı kapatmamalı.
+
+- Geri tuşu önce açık sekmenin yığınında geri gider (değişmedi).
+- Sekmenin kökündeyken önceki ziyaret edilen sekmeye dönülür. Kabuk
+  ziyaret edilen sekmelerin sırasını tutar; her sekme bir kez bulunur,
+  yeniden açılan sona taşınır. Dokunma, derin link ve bildirimle açılan
+  sekmeler de geçmişe yazılır. Geçmiş yalnızca bellektedir.
+- Önceki sekme yoksa Tayfa sekmesine (ana sayfa) dönülür.
+- Tayfa sekmesinin kökünde ilk basış 2 saniyelik kısa bildirim gösterir
+  ("Çıkmak için bir kez daha geri tuşuna bas"). Bildirim görünürken ikinci
+  basış uygulamadan çıkar; bildirim kaybolduktan sonraki basış bildirimi
+  yeniden gösterir.
+- Uygulama: kabukta `PopScope(canPop: false)`; go_router sekme yığını geri
+  gidemeyince geri tuşunu kabuğun sayfasına bırakır.

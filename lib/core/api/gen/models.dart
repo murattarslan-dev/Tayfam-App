@@ -26218,65 +26218,6 @@ final class TayfaStat {
       Object.hashAll(<Object?>[metricKey, source, value, eventCount]);
 }
 
-/// Kullanılmıyor (#322): üye katkıları artık listelenmez. Yalnızca
-/// eski istemciler için `TayfaStats.contributions`'ın öğe türü olarak
-/// durur.
-final class TayfaStatContribution {
-  const TayfaStatContribution({
-    required this.userId,
-    required this.metricKey,
-    required this.value,
-    required this.eventCount,
-  });
-
-  /// JSON nesnesinden okur; tanınmayan alanlar yok sayılır.
-  /// Eksik ya da yanlış tipte zorunlu alan [FormatException]
-  /// fırlatır (mesajda değer değil, yalnızca alan adı vardır).
-  factory TayfaStatContribution.fromJson(Map<String, Object?> json) =>
-      TayfaStatContribution(
-        userId: _readString(json['user_id'], 'TayfaStatContribution.user_id'),
-        metricKey: _readString(
-          json['metric_key'],
-          'TayfaStatContribution.metric_key',
-        ),
-        value: _readDouble(json['value'], 'TayfaStatContribution.value'),
-        eventCount: _readInt(
-          json['event_count'],
-          'TayfaStatContribution.event_count',
-        ),
-      );
-
-  final String userId;
-
-  final String metricKey;
-
-  final double value;
-
-  /// Kısıtlar: minimum: 0.
-  final int eventCount;
-
-  /// JSON nesnesine yazar; `null` alanlar yazılmaz.
-  Map<String, Object?> toJson() => <String, Object?>{
-    'user_id': userId,
-    'metric_key': metricKey,
-    'value': value,
-    'event_count': eventCount,
-  };
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is TayfaStatContribution &&
-          userId == other.userId &&
-          metricKey == other.metricKey &&
-          value == other.value &&
-          eventCount == other.eventCount;
-
-  @override
-  int get hashCode =>
-      Object.hashAll(<Object?>[userId, metricKey, value, eventCount]);
-}
-
 enum TayfaStatSource {
   common('common'),
   measure('measure'),
@@ -26312,7 +26253,6 @@ final class TayfaStats {
     required this.years,
     required this.totals,
     required this.ownContributions,
-    required this.contributions,
     this.computedAt,
   });
 
@@ -26342,13 +26282,6 @@ final class TayfaStats {
             TayfaStat.fromJson(_readObject(e0, 'TayfaStats.own_contributions')),
       ),
     ),
-    contributions: List<TayfaStatContribution>.unmodifiable(
-      _readList(json['contributions'], 'TayfaStats.contributions').map(
-        (Object? e0) => TayfaStatContribution.fromJson(
-          _readObject(e0, 'TayfaStats.contributions'),
-        ),
-      ),
-    ),
     computedAt: switch (json['computed_at']) {
       null => null,
       final Object v => _readDateTime(v, 'TayfaStats.computed_at'),
@@ -26369,13 +26302,6 @@ final class TayfaStats {
   /// sırasıyla. Başka üyenin katkısı hiçbir zaman yoktur (#322).
   final List<TayfaStat> ownContributions;
 
-  /// Kullanılmıyor (#322): her zaman boş dizi. Yalnızca eski
-  /// istemciler bozulmasın diye durur; `own_contributions`'ı okuyun.
-  /// Sonraki bir sürümde kalkacak.
-  ///
-  /// Kısıtlar: maxItems: 0.
-  final List<TayfaStatContribution> contributions;
-
   /// Son hesaplama; henüz hesaplanmadıysa yoktur.
   final DateTime? computedAt;
 
@@ -26387,7 +26313,6 @@ final class TayfaStats {
     'own_contributions': <Object?>[
       for (final e0 in ownContributions) e0.toJson(),
     ],
-    'contributions': <Object?>[for (final e0 in contributions) e0.toJson()],
     if (computedAt case final value?)
       'computed_at': value.toUtc().toIso8601String(),
   };
@@ -26400,7 +26325,6 @@ final class TayfaStats {
           _deepEquals(years, other.years) &&
           _deepEquals(totals, other.totals) &&
           _deepEquals(ownContributions, other.ownContributions) &&
-          _deepEquals(contributions, other.contributions) &&
           computedAt == other.computedAt;
 
   @override
@@ -26409,7 +26333,6 @@ final class TayfaStats {
     _deepHash(years),
     _deepHash(totals),
     _deepHash(ownContributions),
-    _deepHash(contributions),
     computedAt,
   ]);
 }
