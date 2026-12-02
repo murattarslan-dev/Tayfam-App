@@ -173,7 +173,7 @@ lib/
     data/            API çağrıları ve dönüştürme
     application/     notifier'lar ve servisler
     presentation/    ekranlar ve widget'lar
-  l10n/app_tr.arb    çeviri kaynağı
+  l10n/app_tr.arb    çeviri şablonu (tr); app_en.arb İngilizce
 tool/              OpenAPI üreticisi, kural betiği
 test/              lib/ ile aynı yapı
 ```
@@ -209,10 +209,19 @@ test/              lib/ ile aynı yapı
   açıkken WebSocket'ten, değilse aynı `client_request_id` ile REST'ten;
   çerçeve içeriği loglanmaz.
 - **Metin (ADR-0008):** `gen_l10n` ve ARB; kodda sabit kullanıcı metni yok;
-  arayüzde `toUpperCase`/`toLowerCase` yok, arama ve tekillik için
-  `turkceKucukHarf()`.
+  arayüzde `toUpperCase`/`toLowerCase` yok; aramada `aramaMetni()`,
+  tekillikte `turkceKucukHarf()`.
   İstisna: katalogdaki tür, ilgi alanı ve alan adları sunucudan gelir ve
-  düz metin olarak gösterilir (ADR-0024 §2).
+  `labels` haritasından etkin dile göre (yoksa `tr`) gösterilir (ADR-0024 §2,
+  ADR-0035).
+- **Çift dil (ADR-0035):** Arayüz Türkçe ve İngilizcedir; **her geliştirme iki
+  dille yapılır.** Her yeni ARB anahtarı aynı PR'da hem `lib/l10n/app_tr.arb`'ye
+  (açıklamasıyla) hem `lib/l10n/app_en.arb`'ye (açıklamasız) eklenir; yer
+  tutucular ve plural/select yapısı iki dilde aynıdır (CI: `arb-eslesme`).
+  İngilizce metin ADR-0035'teki sözlüğe ve tona uyar ("tayfa" çevrilmez). Push
+  metni değişince `tool/kurallar/bin/android_metinleri.dart` ve
+  `ios_metinleri.dart` yeniden çalıştırılır. Sitedeki (`site/`) her sayfanın
+  İngilizce karşılığı da güncellenir; yasal metinlerde bağlayıcı olan Türkçedir.
 - **Bağımlılık:** her yeni paket PR'da gerekçelenir (kesin kural 8);
   ADR'lerde adı geçen paketler: `flutter_riverpod`, `go_router`, `http`,
   `flutter_secure_storage`, `web_socket_channel`, `flutter_localizations`,
