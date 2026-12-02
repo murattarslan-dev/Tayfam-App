@@ -7,6 +7,9 @@
 <meta name="description" content="Tayfam'ın çocukların cinsel istismarına ve çocuk istismarına (CSAE) karşı standartları, bildirme yolları ve iletişim bilgisi.">
 <meta name="theme-color" content="#5B2BE0">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="tr" href="/cocuk-guvenligi/">
+<link rel="alternate" hreflang="en" href="/en/cocuk-guvenligi/">
+<link rel="alternate" hreflang="x-default" href="/cocuk-guvenligi/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
@@ -78,6 +81,12 @@
   footer .kap { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; align-items: center; }
   footer .marka { color: var(--krem); font-size: 1.2rem; }
   footer .marka svg { width: 28px; height: 28px; }
+
+  /* Dil seçimi (ADR-0036): yalnızca bağlantı, JavaScript yok. */
+  .dil { display: flex; align-items: center; gap: 2px; font-size: .95rem; font-weight: 700; }
+  .dil a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 10px; border-radius: 999px; text-underline-offset: 3px; }
+  .dil a[aria-current="page"] { text-decoration: none; background: rgba(250,248,255,.18); }
+  .dil span { opacity: .6; }
 </style>
 </head>
 <body>
@@ -89,6 +98,7 @@
       <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M16 14 H32 Q40 14 40 22 V26 Q40 32 34 32 H14 Q8 32 8 26 V22 Q8 14 16 14 Z" fill="#FFB000"/><path d="M60 14 H84 Q92 14 92 22 V26 Q92 32 86 32 H58 Q52 32 52 26 V22 Q52 14 60 14 Z" fill="#FF3D68"/><path d="M60 44 H84 Q92 44 92 52 V56 Q92 64 84 64 H64 Q52 64 52 52 Q52 44 60 44 Z" fill="#00C2A8"/><path d="M18 44 H30 Q40 44 40 54 V64 Q40 76 52 76 H84 Q92 76 92 84 Q92 92 84 92 H18 Q8 92 8 82 V54 Q8 44 18 44 Z" fill="#FAF8FF"/></svg>
       tayfam
     </a>
+    <nav class="dil" aria-label="Dil"><a href="/cocuk-guvenligi/" hreflang="tr" lang="tr" aria-current="page">TR</a><span aria-hidden="true">|</span><a href="/en/cocuk-guvenligi/" hreflang="en" lang="en">EN</a></nav>
   </div>
 </header>
 

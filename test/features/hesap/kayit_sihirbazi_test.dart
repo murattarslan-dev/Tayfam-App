@@ -470,6 +470,37 @@ void main() {
         expect(kap.read(yasEngeliKosullariProvider), isNull);
       });
     }
+
+    testWidgets('İngilizce arayüzde koşulların İngilizcesi açılıyor', (
+      tester,
+    ) async {
+      final acici = SahteAcici();
+      await widgetAc(
+        tester,
+        const YasEngeliEkrani(),
+        locale: const Locale('en'),
+        overrides: [
+          disBaglantiAciciProvider.overrideWithValue(acici),
+          hesapEngeliProvider.overrideWith(_SabitEngel.new),
+          yasEngeliKosullariProvider.overrideWith(
+            () => _SabitKosullar(
+              Uri.parse(
+                'https://tayfam.app/yasal/kullanim-kosullari/2026-12-01',
+              ),
+            ),
+          ),
+        ],
+      );
+
+      await _dokun(
+        tester,
+        find.text(arbMetni('hesap_kayit_engel_kosullar', dil: 'en')),
+      );
+      // ADR-0036 §5: aynı sürümün çevirisi.
+      expect(acici.acilan, [
+        Uri.parse('https://tayfam.app/en/yasal/kullanim-kosullari/2026-12-01'),
+      ]);
+    });
   });
 }
 

@@ -129,6 +129,9 @@ denetler.
 - Yasal metinler (Aydınlatma Metni, Kullanım Koşulları) ve tanıtım sitesi
   (`site/`): Türkçe kalır; İngilizce arayüzden açılan bağlantılar Türkçe
   sayfayı gösterir. Ayrı iş.
+  **2026-12-02:** [ADR-0036](0036-site-cift-dil.md) ile kapandı; site
+  ve yasal metinlerin İngilizcesi var, İngilizce arayüz İngilizce sayfayı
+  açar (bağlayıcı metin Türkçe).
 - Mağaza sayfaları (Play/App Store listesi, ekran görüntüleri): ayrı iş.
 - Sunucudan gelen katalog metinlerinin İngilizcesi, panel formlarında iki
   dil, kullanıcı `locale` alanı: Tayfam-Api / panel işleri.

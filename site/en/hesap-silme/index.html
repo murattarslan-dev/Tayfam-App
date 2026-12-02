@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Account deletion – Tayfam</title>
+<meta name="description" content="How to delete your Tayfam account; what is deleted and what remains.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#5B2BE0">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="tr" href="/hesap-silme/">
+<link rel="alternate" hreflang="en" href="/en/hesap-silme/">
+<link rel="alternate" hreflang="x-default" href="/hesap-silme/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --turkuaz: #00C2A8;
+    --mercan: #FF3D68;
+    --mor: #5B2BE0;
+    --gece: #1B1036;
+    --safak: #FFB000;
+    --krem: #FAF8FF;
+    --lavanta: #5A5275;
+    --govde: #3F3758;
+    --cizgi: #E6E1F5;
+    --kart: #FFFFFF;
+    --mango-ton: #FFF0CC;
+    --bal: #7A5A1E;
+    --font: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --genislik: 1120px;
+    --metin: 44rem;
+    --kenar: clamp(16px, 5vw, 48px);
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--krem);
+    color: var(--gece);
+    font-family: var(--font);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    font-optical-sizing: auto;
+  }
+  img, svg { display: block; max-width: 100%; }
+  a { color: inherit; }
+  /* Odak: açık zeminde brand, mor/koyu zeminde mango (Tasarım Standartları). */
+  :focus-visible { outline: 3px solid var(--mor); outline-offset: 3px; border-radius: 6px; }
+  .ust :focus-visible, footer :focus-visible { outline-color: var(--safak); }
+
+  .kap { max-width: var(--genislik); margin: 0 auto; padding: 0 var(--kenar); }
+
+  h1, h2, h3 { line-height: 1.08; margin: 0; letter-spacing: -0.02em; }
+  h1 { font-size: clamp(2rem, 4.6vw, 3.2rem); font-weight: 750; }
+  h2 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; margin-top: 48px; margin-bottom: 14px; }
+  h3 { font-size: 1.1rem; font-weight: 700; letter-spacing: -0.01em; margin-top: 28px; margin-bottom: 10px; }
+  p { margin: 0 0 14px; }
+
+  .ust { background: var(--mor); color: var(--krem); }
+  .ust .kap { display: flex; align-items: center; justify-content: space-between; padding-top: 22px; padding-bottom: 22px; }
+  .marka { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 800; font-size: 1.45rem; letter-spacing: -0.03em; }
+  .marka svg { width: 36px; height: 36px; }
+
+  main { padding: clamp(40px, 7vw, 72px) 0 clamp(64px, 10vw, 120px); }
+  .yazi { max-width: var(--metin); color: var(--govde); }
+  .yazi h1, .yazi h2, .yazi h3, .yazi strong { color: var(--gece); }
+  .surum { color: var(--lavanta); font-size: .98rem; margin-top: 12px; margin-bottom: 28px; }
+  .yazi ul { margin: 0 0 14px; padding-left: 1.2em; }
+  .yazi li { margin: 6px 0; }
+
+
+  .tablo { overflow-x: auto; margin: 0 0 18px; border: 1px solid var(--cizgi); border-radius: 14px; background: var(--kart); }
+  table { width: 100%; border-collapse: collapse; font-size: .97rem; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 14px; border-top: 1px solid var(--cizgi); }
+  thead th { border-top: 0; color: var(--gece); font-weight: 700; background: #ECE4FF; }
+  tbody th { color: var(--gece); font-weight: 600; min-width: 9rem; }
+
+  footer { background: var(--gece); color: rgba(250,248,255,.75); padding: 32px 0; font-size: .95rem; }
+  footer .kap { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; align-items: center; }
+  footer .marka { color: var(--krem); font-size: 1.2rem; }
+  footer .marka svg { width: 28px; height: 28px; }
+
+  .dugmeler { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 8px; }
+  .dugme {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 48px;
+    padding: 12px 22px; border-radius: 999px; font-weight: 700; text-decoration: none;
+    border: 2px solid var(--mor);
+  }
+  .dugme.birincil { background: var(--mor); color: var(--krem); }
+  .dugme.ikincil { background: transparent; color: var(--mor); }
+  .not { color: var(--lavanta); font-size: .98rem; }
+  .yazi ol { margin: 0 0 14px; padding-left: 1.4em; }
+
+  /* Dil seçimi (ADR-0036): yalnızca bağlantı, JavaScript yok. */
+  .dil { display: flex; align-items: center; gap: 2px; font-size: .95rem; font-weight: 700; }
+  .dil a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 10px; border-radius: 999px; text-underline-offset: 3px; }
+  .dil a[aria-current="page"] { text-decoration: none; background: rgba(250,248,255,.18); }
+  .dil span { opacity: .6; }
+  .ceviri { background: #FFF0CC; color: #1B1036; border-radius: 14px; padding: 14px 18px; margin-bottom: 28px; }
+</style>
+</head>
+<body>
+<!--email_off-->
+
+<header class="ust">
+  <div class="kap">
+    <a class="marka" href="/en/" aria-label="Tayfam home">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M16 14 H32 Q40 14 40 22 V26 Q40 32 34 32 H14 Q8 32 8 26 V22 Q8 14 16 14 Z" fill="#FFB000"/><path d="M60 14 H84 Q92 14 92 22 V26 Q92 32 86 32 H58 Q52 32 52 26 V22 Q52 14 60 14 Z" fill="#FF3D68"/><path d="M60 44 H84 Q92 44 92 52 V56 Q92 64 84 64 H64 Q52 64 52 52 Q52 44 60 44 Z" fill="#00C2A8"/><path d="M18 44 H30 Q40 44 40 54 V64 Q40 76 52 76 H84 Q92 76 92 84 Q92 92 84 92 H18 Q8 92 8 82 V54 Q8 44 18 44 Z" fill="#FAF8FF"/></svg>
+      tayfam
+    </a>
+    <nav class="dil" aria-label="Language"><a href="/hesap-silme/" hreflang="tr" lang="tr">TR</a><span aria-hidden="true">|</span><a href="/en/hesap-silme/" hreflang="en" lang="en" aria-current="page">EN</a></nav>
+  </div>
+</header>
+
+<main>
+  <article class="kap">
+    <div class="yazi">
+
+      <h1>Deleting your Tayfam account</h1>
+      <p class="surum">You can delete your Tayfam account and your personal data from within the Application at any time. · Last updated: 27 November 2026</p>
+      <p class="ceviri">This is a translation provided for convenience. The Turkish version is the legally binding text; in case of conflict, the Turkish version prevails. <a href="/hesap-silme/" hreflang="tr">Read the Turkish original</a> (<span lang="tr">Türkçe asıl metin</span>).</p>
+
+      <h2 id="adimlar">Deleting through the Application</h2>
+      <ol>
+        <li>Open the Tayfam app and go to the <strong>Profile</strong> tab.</li>
+        <li>Tap <strong>Delete account</strong>; read the explanation about the data that will be deleted and the data that will be retained.</li>
+        <li>Confirm the deletion.</li>
+        <li>For your security, sign in again with the provider you created your account with (Google or Apple). Your account is deleted immediately after this sign-in. For accounts created with Apple, the authorisation you granted to Tayfam with Apple is revoked at the same time.</li>
+      </ol>
+
+      <h2 id="silinenler">Data that is deleted</h2>
+      <ul>
+        <li>Your name, email address, date of birth, profile information and referral code are deleted immediately.</li>
+        <li>Your sessions on all devices are ended; your device records and encryption keys are deleted.</li>
+        <li>Your account record is deleted completely within 30 days.</li>
+        <li>Only the following records are retained for a limited period, for legal obligations and for the purpose of proof in possible disputes: which version of the Terms of Use and the Privacy Notice you accepted on which date (for the relevant limitation period) and concluded report records (1 year). Details are set out in the <a href="/en/privacy">Privacy Notice</a>.</li>
+      </ul>
+
+      <h2 id="kalanlar">Content that is retained</h2>
+      <ul>
+        <li>The content you shared in tayfas (groups) (announcements, events, questions, answers, channel messages) is retained in anonymised form for the integrity of the tayfa's records; <strong>"Deleted user"</strong> is shown as the author instead of your name.</li>
+        <li>You can remove content you do not want to be retained from within the Application before deleting your account.</li>
+      </ul>
+      <p>If you sign in again with the same Google or Apple account, a new, empty account is created; a deleted account cannot be restored.</p>
+
+      <h2 id="destek">If you cannot access the Application</h2>
+      <p>If you lose your device or cannot open the Application, you can request the deletion of your account by writing to <a href="mailto:support@tayfam.app">support@tayfam.app</a> from the email address of the account with which you signed in to Tayfam. Your request is concluded within 30 days at the latest.</p>
+      <p class="not">Information on how your personal data are processed is set out in the <a href="/en/privacy">Privacy Notice</a>.</p>
+
+    </div>
+  </article>
+</main>
+
+<footer>
+  <div class="kap">
+    <a class="marka" href="/en/" aria-label="Tayfam home">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M16 14 H32 Q40 14 40 22 V26 Q40 32 34 32 H14 Q8 32 8 26 V22 Q8 14 16 14 Z" fill="#FFB000"/><path d="M60 14 H84 Q92 14 92 22 V26 Q92 32 86 32 H58 Q52 32 52 26 V22 Q52 14 60 14 Z" fill="#FF3D68"/><path d="M60 44 H84 Q92 44 92 52 V56 Q92 64 84 64 H64 Q52 64 52 52 Q52 44 60 44 Z" fill="#00C2A8"/><path d="M18 44 H30 Q40 44 40 54 V64 Q40 76 52 76 H84 Q92 76 92 84 Q92 92 84 92 H18 Q8 92 8 82 V54 Q8 44 18 44 Z" fill="#A98BFF"/></svg>
+      tayfam
+    </a>
+    <span>Account deletion</span>
+    <span>© 2026 Tayfam</span>
+  </div>
+</footer>
+
+<!--/email_off-->
+</body>
+</html>
