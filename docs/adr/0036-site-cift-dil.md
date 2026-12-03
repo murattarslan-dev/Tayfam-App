@@ -47,10 +47,14 @@ uygulama ve mağaza kayıtları mevcut Türkçe adreslere bağlıdır.
   `_redirects` dil koşulu desteklemez.
 - `<html lang="tr|en">`; her eşli sayfada
   `<link rel="alternate" hreflang="tr|en|x-default">` (x-default = Türkçe).
-  `href`'ler kök göreli yazılır, çünkü site denetimi (`denetle.py`)
-  `<link>` ile dış adrese yalnızca Google Fonts için izin verir. Google
-  hreflang için tam adres önerir; denetime `https://tayfam.app` istisnası
-  eklemek `.github/` değişikliğidir, platform sahibine bırakıldı.
+  `href`'ler tam adresle (`https://tayfam.app/…`) yazılır; Google hreflang
+  için tam adres önerir. Site denetimi (`denetle.py`) `<link>` ile dış
+  adrese yalnızca Google Fonts için izin verir; tek istisna
+  `<link rel="alternate|canonical">` öğesinde `https://tayfam.app`'tir (bu
+  öğe bir şey yüklemez) ve adresin yolu iç bağlantı gibi denetlenir.
+  *Not (T-66, #385, 2026-12-02):* İlk sürümde `href`'ler kök göreliydi, istisna
+  `.github/` değişikliği olduğu için platform sahibine bırakılmıştı;
+  platform sahibinin bu tur için verdiği yetkiyle eklendi.
 
 ### 3. Bağlayıcı metin Türkçedir
 

@@ -10,7 +10,9 @@ import 'package:tayfam/core/api/gen/problem_type.dart';
 import 'package:tayfam/core/butunluk/butunluk_baglama.dart';
 import 'package:tayfam/core/butunluk/butunluk_kaniti.dart';
 import 'package:tayfam/core/butunluk/butunluk_saglayici.dart';
+import 'package:tayfam/core/degerlendirme/magaza_degerlendirmesi.dart';
 import 'package:tayfam/features/hesap/data/apple_kimligi.dart';
+import 'package:tayfam/features/hesap/data/dis_baglanti.dart';
 import 'package:tayfam/features/hesap/data/google_kimligi.dart';
 import 'package:tayfam/features/hesap/data/hesap_deposu.dart';
 import 'package:tayfam/features/hesap/data/hukuki_metinler.dart';
@@ -21,6 +23,37 @@ import 'package:tayfam/l10n/app_localizations.dart';
 import 'sahteler.dart';
 
 void main() {
+  group('mağaza sayfası (T-54)', () {
+    test('Android Google Play, iOS App Store', () {
+      expect(
+        magazaSayfasi(web: false, platform: TargetPlatform.android).toString(),
+        'https://play.google.com/store/apps/details?id=com.murattarslan.tayfam',
+      );
+      expect(
+        magazaSayfasi(web: false, platform: TargetPlatform.iOS).toString(),
+        'https://apps.apple.com/app/id6838638908',
+      );
+    });
+
+    test('App Store adresi "Bizi değerlendir" ile aynı kimliği kullanır', () {
+      expect(appStoreAdresi.path, '/app/id$appStoreKimligi');
+    });
+
+    test('web geliştirme derlemesinde ve diğer platformlarda yok', () {
+      for (final platform in TargetPlatform.values) {
+        expect(magazaSayfasi(web: true, platform: platform), isNull);
+      }
+      for (final platform in [
+        TargetPlatform.linux,
+        TargetPlatform.macOS,
+        TargetPlatform.windows,
+        TargetPlatform.fuchsia,
+      ]) {
+        expect(magazaSayfasi(web: false, platform: platform), isNull);
+      }
+    });
+  });
+
   group('nonce', () {
     test('32 bayt, dolgusuz base64url (43 karakter)', () {
       final nonce = nonceUret();

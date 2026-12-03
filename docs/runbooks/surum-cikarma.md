@@ -21,9 +21,11 @@ gerekmez.
      - Kullanıcıya görünen yeni özellik → `Y` artar, `Z` sıfırlanır.
      - Yalnızca düzeltme → `Z` artar.
      - `X` genel yayına kadar `0`.
-   - `play/surum-notu.tr-TR.txt`: Play'deki "Yenilikler" metni (tr-TR, en
-     çok 500 karakter, `#` satırları gitmez; biçim:
-     [`docs/surum-notu-sablonu.md`](../surum-notu-sablonu.md)).
+   - `play/surum-notu.tr-TR.txt` ve `play/surum-notu.en-US.txt`: Play'deki
+     "Yenilikler" metni, Türkçe ve İngilizce mağaza sayfası için (dil başına
+     en çok 500 karakter, `#` satırları gitmez; biçim:
+     [`docs/surum-notu-sablonu.md`](../surum-notu-sablonu.md)). İkisi de
+     güncellenir; İngilizce dosya eksikse genel bir İngilizce not gider.
    - CI yeşil olunca `dev`'e squash ile birleşir.
 2. **Sürüm PR'ı (`dev` → `main`).**
    - Başlık: `release: X.Y.Z`. Açıklama: `dev`'de son sürümden bu yana

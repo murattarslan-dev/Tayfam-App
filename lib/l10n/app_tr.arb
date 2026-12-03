@@ -6315,6 +6315,10 @@
   "@hesap_guncelleme_magaza": {
     "description": "Güncelleme gerekli ekranında uygulamanın Google Play sayfasını açan düğme (yalnızca Android)."
   },
+  "hesap_guncelleme_app_store": "App Store'da güncelle",
+  "@hesap_guncelleme_app_store": {
+    "description": "Güncelleme gerekli ekranında uygulamanın App Store sayfasını açan düğme (yalnızca iOS)."
+  },
   "hesap_baglanti_acilamadi": "Sayfa açılamadı. Tekrar dene.",
   "@hesap_baglanti_acilamadi": {
     "description": "Hukuki metin veya mağaza sayfası tarayıcıda açılamadığında ekranın altında kısa süre görünen bildirim."
@@ -13301,6 +13305,10 @@
   "bilesen_guncelle_magaza": "Google Play'de güncelle",
   "@bilesen_guncelle_magaza": {
     "description": "\"Uygulamayı güncelle\" kartında uygulamanın Google Play sayfasını açan bağlantı (yalnızca Android)."
+  },
+  "bilesen_guncelle_app_store": "App Store'da güncelle",
+  "@bilesen_guncelle_app_store": {
+    "description": "\"Uygulamayı güncelle\" kartında uygulamanın App Store sayfasını açan bağlantı (yalnızca iOS)."
   },
   "bilesen_secim_kilitli": "Bu seçimler yalnızca etkinlik başlamadan önce değiştirilebilir; artık kilitli.",
   "@bilesen_secim_kilitli": {

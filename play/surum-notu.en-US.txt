@@ -1,0 +1,9 @@
+# "What's new" text shown to testers on Play for the English store listing
+# (en-US, at most 500 characters). Lines starting with `#` are not sent.
+# Every merge to main sends this text with the new release, next to
+# surum-notu.tr-TR.txt; update both when something user-facing changes.
+# No personal data, internal addresses or technical details.
+Tayfam 0.6.1
+• Fix: On iPhone, "Update the app" now opens the App Store.
+• Privacy Notice updated (abuse prevention and preserving evidence). The app will ask you to review it once.
+You can send your feedback to the test group.
