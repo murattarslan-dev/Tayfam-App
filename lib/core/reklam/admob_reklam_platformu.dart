@@ -24,8 +24,8 @@ RequestConfiguration reklamIstekYapilandirmasi() =>
 ///   manifestte kaldırılmıştır, iOS'ta ATT istenmez.
 /// - Bütün isteklerde en yüksek içerik derecesi **T** (genç, 13+)'dir;
 ///   MA (yetişkin) hiçbir zaman (bkz. [reklamIstekYapilandirmasi]).
-/// - Bağlam yalnızca [ReklamIstegi.anahtarKelimeler]'dir (katalog
-///   anahtarları); `contentUrl` ve komşu adresler gönderilmez.
+/// - Bağlam yalnızca [ReklamIstegi.anahtarKelimeler]'dir (katalogdaki
+///   tür ve ilgi alanı adları); `contentUrl` ve komşu adresler gönderilmez.
 /// - Görünüm yerel fabrikayla ([reklamFabrikasiKimligi]) çizilir.
 /// - Hata ayrıntısı loglanmaz; yüklenemeyen reklam `null` döner.
 final class AdMobReklamPlatformu implements ReklamPlatformu {

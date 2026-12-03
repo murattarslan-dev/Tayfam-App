@@ -3,7 +3,7 @@
 - **Durum:** Önerildi
 - **Tarih:** 2026-12-03
 - **Karar veren:** Murat Arslan
-- **İlgili:** [ADR-0001](0001-durum-yonetimi-riverpod.md), [ADR-0004](0004-tema-ve-bilesen-dili.md), [ADR-0006](0006-onbellek-ve-cevrimdisi-kuyruk.md), [ADR-0009](0009-test-ci-ve-ios.md), [ADR-0011](0011-yalnizca-mobil.md), [ADR-0019](0019-push-bildirimleri.md), [ADR-0034](0034-ios-surumu.md), [ADR-0035](0035-cift-dil-tr-en.md); proje dokümanı `tayfam/18-reklam.md` (platform sahibi, 2026-12-03); issue #394, #397 (G → T)
+- **İlgili:** [ADR-0001](0001-durum-yonetimi-riverpod.md), [ADR-0004](0004-tema-ve-bilesen-dili.md), [ADR-0006](0006-onbellek-ve-cevrimdisi-kuyruk.md), [ADR-0009](0009-test-ci-ve-ios.md), [ADR-0011](0011-yalnizca-mobil.md), [ADR-0019](0019-push-bildirimleri.md), [ADR-0034](0034-ios-surumu.md), [ADR-0035](0035-cift-dil-tr-en.md); proje dokümanı `tayfam/18-reklam.md` (platform sahibi, 2026-12-03); issue #394, #397 (G → T; bağlamda katalog adı)
 
 ## Bağlam
 
@@ -18,8 +18,9 @@ gösterilmesine karar verdi (`tayfam/18-reklam.md`). Ürün kararları:
 - İstek **kişiselleştirilmemiştir**; reklam kimliği ve izleme yok, iOS'ta
   App Tracking Transparency yok.
 - İstekle yalnızca genel bağlam gider: etkinlik türünün ve tayfa ilgi
-  alanlarının **katalog anahtarları**. Kullanıcı içeriği (başlık, açıklama,
-  mesaj, konum) gitmez.
+  alanlarının **katalogdaki adları** (`tr` ve `en` etiketleri; 2026-12-03
+  değişikliği, aşağıda). Kullanıcı içeriği (başlık, açıklama, mesaj,
+  tayfa/etkinlik adı, konum) gitmez.
 - En yüksek içerik derecesi **T** (genç, 13+); reklam her kullanıcıya
   gösterilir (2026-12-03 değişikliği; aşağıda).
 - Yerleşim: ana sayfa akışında en çok 1, etkinlik detayında en çok 1
@@ -109,10 +110,14 @@ platformda kendi görünümümüzdür. **Kendi fabrikamız** seçildi:
 - `RequestConfiguration(maxAdContentRating: T)` SDK başlatılırken bir kez
   (`reklamIstekYapilandirmasi()`; T olduğu ve MA olmadığı testle sabit).
 - **Bağlam** (`reklamBaglami`): etkinlik türü anahtarı ve tayfanın
-  `interests` anahtarları, yalnızca yüklü katalogda gerçekten tür / ilgi
-  alanı anahtarıysa ve `katalogAnahtariMi` biçimindeyse `keywords` olarak
-  gider; "Genel" (`general`) gönderilmez; en çok 10; katalog yüklü değilse
-  bağlam boştur. `contentUrl` ve `neighboringContentUrls` gönderilmez
+  `interests` anahtarları yalnızca süzgeç olarak kullanılır: anahtar yüklü
+  katalogda gerçekten bir tür / ilgi alanıysa ve `katalogAnahtariMi`
+  biçimindeyse, `keywords` olarak **o kaydın katalogdaki `labels` değeri**
+  gider, önce `tr` sonra `en` (ör. "Klasik otomobil", "Classic cars");
+  anahtarın kendisi gitmez. Sıra: önce tür, sonra ilgi alanları; boş, 80
+  karakterden uzun ya da satır sonu içeren etiket atlanır; tekrarlar
+  atılır; "Genel" (`general`) gönderilmez; toplam en çok 10; katalog
+  yüklü değilse bağlam boştur. `contentUrl` ve `neighboringContentUrls` gönderilmez
   (herkese açık içerik sayfamız yok; adres bir kimlik taşıyabilir).
   Bu süzgeç, kullanıcının yazdığı hiçbir metnin ağa ulaşamamasının
   garantisidir ve testle sabitlenir.
@@ -163,8 +168,9 @@ Testlerde gerçek ağ ve SDK yoktur (ADR-0009); `reklamPlatformuProvider`
 sahte platformla (`test/core/reklam/sahte_reklam.dart`) değiştirilir:
 
 - Birim: birim kimliği seçimi (test kimliğine düşme, bozuk değer, reklamsız
-  platform), bağlamın yalnızca katalog anahtarlarından oluşması (kullanıcı
-  metni, konum, e-posta, katalog dışı ve "Genel" süzülür).
+  platform), bağlamın yalnızca katalogdaki adlardan (`tr` + `en`)
+  oluşması (kullanıcı metni, konum, e-posta, katalog dışı ve "Genel"
+  süzülür; anahtar gitmez; tekrar yok; en çok 10).
 - Widget: kart görünür / yüklenemezse hiç yer kaplamaz / reklam kapalıyken
   ve oturum açık değilken istek yok / ağaçtan çıkınca bırakılır; açık ve
   koyu tema × Türkçe ve İngilizce × 2× yazıda etiket, renk token'ları ve
@@ -192,6 +198,20 @@ içerik derecesi G (genel) yerine **T** (genç, 13+) olur.
 - Aydınlatma Metni ve Kullanım Koşulları'nın 2026-12-03 sürümleri (henüz
   yayında değil) aynı anlamla güncellendi.
 
+## Değişiklik (2026-12-03): bağlam olarak katalogdaki ad
+
+**Karar (platform sahibi, sohbette 2026-12-03 22:09):** Reklam bağlamı
+(`keywords`) olarak teknik katalog anahtarı (ör. `classic_cars`) yerine
+kaydın katalogdaki adı gönderilir, hem `tr` hem `en` etiketi (ör.
+"Klasik otomobil", "Classic cars"). Anahtarlar reklam ağı için anlamsız
+olduğundan bağlam eşleşmesi zayıftı; etiketler platform sahibinin yazdığı
+içeriktir, kişisel veri taşımaz. Süzgeç değişmedi: yalnızca yüklü
+katalogda gerçekten bulunan tür / ilgi alanı kayıtlarının etiketleri
+gider; kullanıcı metni, tayfa/etkinlik adı ve konum hiçbir zaman gitmez.
+Toplam en çok 10, tekrarlar atılır (§4). Aydınlatma Metni zaten
+"katalogdaki adı" diyordu; 2026-12-03 sürümünde (tr + en) "Türkçe ve
+İngilizce adı" olarak netleştirildi.
+
 ## Gerekçe
 
 - **Yerel fabrika, şablon değil:** `NativeTemplateStyle` yalnızca iki sabit
@@ -202,9 +222,10 @@ içerik derecesi G (genel) yerine **T** (genç, 13+) olur.
   için tema değişikliği yerel koda dokunmayı gerektirmez, bakımı makuldür.
 - **Çerçeve Flutter'da:** kart kenarı ve yarıçapı diğer kartlarla aynı
   bileşenden gelir; platform view'i yuvarlak kırpmak gerekmez.
-- **Katalog süzgeci:** "yalnızca katalog anahtarı" kuralı biçim
+- **Katalog süzgeci:** "yalnızca katalogdaki kayıt" kuralı biçim
   denetiminden güçlüdür: anahtar biçimindeki rastgele bir değer bile
-  katalogda yoksa gitmez.
+  katalogda yoksa gitmez; giden metin istemciden değil, platform sahibinin
+  yazdığı katalog etiketinden gelir.
 
 ## Sonuçlar
 
@@ -218,7 +239,7 @@ içerik derecesi G (genel) yerine **T** (genç, 13+) olur.
 - **CLAUDE.md "Tutmadığın veri çalınamaz":** reklam ağına cihaz/uygulama
   bilgisi, IP (ağın kendisinden kaba konum) gider; bu, Aydınlatma
   Metni'nde ayrıca beyan edilir (T-69b). Bizim gönderdiğimiz bağlam
-  yalnızca katalog anahtarlarıdır.
+  yalnızca katalogdaki tür ve ilgi alanı adlarıdır.
 - Mağaza beyanları değişir: Play "Reklam içeriyor: Evet", reklam kimliği
   "Hayır", veri güvenliği formu; App Store App Privacy (izleme yok, üçüncü
   taraf reklam, kullanıcıya bağlı değil).
