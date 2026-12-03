@@ -3343,5 +3343,7 @@
   "garaj_sikayet_sorusu": "What's wrong with this vehicle?",
   "garaj_garajimdan_sec": "Pick from my garage",
   "garaj_ya_da_elle_yaz": "Or type it in below.",
-  "garaj_secim_notu": "Make, model, year and color come from your garage. Tap the vehicle again to deselect it."
+  "garaj_secim_notu": "Make, model, year and color come from your garage. Tap the vehicle again to deselect it.",
+  "reklam_etiketi": "Ad",
+  "reklam_karti_erisilebilirlik": "Advertisement"
 }

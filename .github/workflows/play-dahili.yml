@@ -171,6 +171,34 @@ jobs:
           fi
           echo "Google sunucu istemcisi: $ISTEMCI"
           echo "kimlik=$ISTEMCI" >> "$GITHUB_OUTPUT"
+      - name: AdMob kimlikleri (GitHub değişkenleri)
+        # İstemci ADR-0037 §6: uygulama ve native reklam birimi kimlikleri
+        # public değerlerdir; secret değil, depo değişkeni (vars) olarak
+        # okunur. Tanımlı değilse uygulama Google'ın test kimliklerini
+        # kullanır (test reklamı gösterir, gelir yok); uyarı verilir.
+        # Biçimi bozuk değer derlemeyi durdurur.
+        env:
+          UYGULAMA: ${{ vars.TAYFAM_ADMOB_APP_ID_ANDROID }}
+          ANA_SAYFA: ${{ vars.TAYFAM_ADMOB_NATIVE_HOME_ANDROID }}
+          ETKINLIK: ${{ vars.TAYFAM_ADMOB_NATIVE_EVENT_ANDROID }}
+        run: |
+          set -euo pipefail
+          if [ -z "$UYGULAMA" ] || [ -z "$ANA_SAYFA" ] || [ -z "$ETKINLIK" ]; then
+            echo "::warning title=AdMob değişkeni yok::TAYFAM_ADMOB_APP_ID_ANDROID, TAYFAM_ADMOB_NATIVE_HOME_ANDROID ya da TAYFAM_ADMOB_NATIVE_EVENT_ANDROID tanımlı değil; eksik olanlar için Google'ın test kimlikleri kullanılıyor."
+          fi
+          if [ -n "$UYGULAMA" ] && [[ ! "$UYGULAMA" =~ ^ca-app-pub-[0-9]{16}~[0-9]{10}$ ]]; then
+            echo "::error title=Değişken geçersiz::TAYFAM_ADMOB_APP_ID_ANDROID ca-app-pub-<16 hane>~<10 hane> biçiminde değil."; exit 1
+          fi
+          for birim in "$ANA_SAYFA" "$ETKINLIK"; do
+            if [ -n "$birim" ] && [[ ! "$birim" =~ ^ca-app-pub-[0-9]{16}/[0-9]{10}$ ]]; then
+              echo "::error title=Değişken geçersiz::TAYFAM_ADMOB_NATIVE_*_ANDROID ca-app-pub-<16 hane>/<10 hane> biçiminde değil."; exit 1
+            fi
+          done
+          {
+            [ -z "$UYGULAMA" ] || echo "TAYFAM_ADMOB_APP_ID_ANDROID=$UYGULAMA"
+            echo "ADMOB_ANA_SAYFA=$ANA_SAYFA"
+            echo "ADMOB_ETKINLIK=$ETKINLIK"
+          } >> "$GITHUB_ENV"
       - name: Yükleme anahtarı (geliştirme anahtarı)
         # Geliştirme anahtarı Play yükleme anahtarıdır (platform sahibi,
         # 2026-11-11). Dört secret da dolu olmalı; yoksa imzasız deneme
@@ -224,6 +252,8 @@ jobs:
             --build-number="$SURUM_KODU" \
             --dart-define=TAYFAM_API="$TAYFAM_API" \
             --dart-define=TAYFAM_GOOGLE_SUNUCU_ISTEMCI="$ISTEMCI" \
+            --dart-define=TAYFAM_ADMOB_NATIVE_HOME_ANDROID="$ADMOB_ANA_SAYFA" \
+            --dart-define=TAYFAM_ADMOB_NATIVE_EVENT_ANDROID="$ADMOB_ETKINLIK" \
             --dart-define=TAYFAM_SURUM="$SURUM_ADI+$SURUM_KODU"
       - name: İmzalı .apk (cihaza doğrudan kurulum)
         # Play dahili test kanalı hazır olana kadar cihaza elle kurmak için
@@ -244,6 +274,8 @@ jobs:
             --build-number="$SURUM_KODU" \
             --dart-define=TAYFAM_API="$TAYFAM_API" \
             --dart-define=TAYFAM_GOOGLE_SUNUCU_ISTEMCI="$ISTEMCI" \
+            --dart-define=TAYFAM_ADMOB_NATIVE_HOME_ANDROID="$ADMOB_ANA_SAYFA" \
+            --dart-define=TAYFAM_ADMOB_NATIVE_EVENT_ANDROID="$ADMOB_ETKINLIK" \
             --dart-define=TAYFAM_SURUM="$SURUM_ADI+$SURUM_KODU"
           ls -l build/app/outputs/flutter-apk/
       - name: Yükleme anahtarını sil

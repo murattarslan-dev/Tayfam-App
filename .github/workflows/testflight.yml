@@ -160,6 +160,35 @@ jobs:
           cache: false
       - name: Bağımlılıklar (pubspec.lock'a birebir)
         run: flutter pub get --enforce-lockfile
+      - name: AdMob kimlikleri (GitHub değişkenleri)
+        # İstemci ADR-0037 §6: play-dahili.yml ile aynı. Uygulama kimliği
+        # Info.plist'e ios/Flutter/Reklam.xcconfig ile (repoda yok) girer;
+        # reklam birimleri --dart-define ile. Tanımlı değilse Google'ın test
+        # kimlikleri (uyarı); biçimi bozuk değer derlemeyi durdurur.
+        env:
+          UYGULAMA: ${{ vars.TAYFAM_ADMOB_APP_ID_IOS }}
+          ANA_SAYFA: ${{ vars.TAYFAM_ADMOB_NATIVE_HOME_IOS }}
+          ETKINLIK: ${{ vars.TAYFAM_ADMOB_NATIVE_EVENT_IOS }}
+        run: |
+          set -euo pipefail
+          if [ -z "$UYGULAMA" ] || [ -z "$ANA_SAYFA" ] || [ -z "$ETKINLIK" ]; then
+            echo "::warning title=AdMob değişkeni yok::TAYFAM_ADMOB_APP_ID_IOS, TAYFAM_ADMOB_NATIVE_HOME_IOS ya da TAYFAM_ADMOB_NATIVE_EVENT_IOS tanımlı değil; eksik olanlar için Google'ın test kimlikleri kullanılıyor."
+          fi
+          if [ -n "$UYGULAMA" ]; then
+            if [[ ! "$UYGULAMA" =~ ^ca-app-pub-[0-9]{16}~[0-9]{10}$ ]]; then
+              echo "::error title=Değişken geçersiz::TAYFAM_ADMOB_APP_ID_IOS ca-app-pub-<16 hane>~<10 hane> biçiminde değil."; exit 1
+            fi
+            printf 'TAYFAM_ADMOB_APP_ID_IOS = %s\n' "$UYGULAMA" > ios/Flutter/Reklam.xcconfig
+          fi
+          for birim in "$ANA_SAYFA" "$ETKINLIK"; do
+            if [ -n "$birim" ] && [[ ! "$birim" =~ ^ca-app-pub-[0-9]{16}/[0-9]{10}$ ]]; then
+              echo "::error title=Değişken geçersiz::TAYFAM_ADMOB_NATIVE_*_IOS ca-app-pub-<16 hane>/<10 hane> biçiminde değil."; exit 1
+            fi
+          done
+          {
+            echo "ADMOB_ANA_SAYFA=$ANA_SAYFA"
+            echo "ADMOB_ETKINLIK=$ETKINLIK"
+          } >> "$GITHUB_ENV"
       - name: İmzasız arşiv
         env:
           ISTEMCI: ${{ steps.istemci.outputs.kimlik }}
@@ -170,6 +199,8 @@ jobs:
             --build-number="$SURUM_KODU" \
             --dart-define=TAYFAM_API="$TAYFAM_API" \
             --dart-define=TAYFAM_GOOGLE_SUNUCU_ISTEMCI="$ISTEMCI" \
+            --dart-define=TAYFAM_ADMOB_NATIVE_HOME_IOS="$ADMOB_ANA_SAYFA" \
+            --dart-define=TAYFAM_ADMOB_NATIVE_EVENT_IOS="$ADMOB_ETKINLIK" \
             --dart-define=TAYFAM_SURUM="$SURUM_ADI+$SURUM_KODU"
       - name: Arşiv denetimi
         # Yanlış uygulamayı ya da yanlış sürümü yüklememek için arşivin

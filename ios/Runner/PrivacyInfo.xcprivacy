@@ -17,7 +17,10 @@
 -->
 <plist version="1.0">
 <dict>
-	<!-- İzleme yok: reklam yok, veri satılmaz, üçüncü taraf verisiyle birleştirme yok. -->
+	<!-- İzleme yok: reklamlar kişiselleştirilmemiştir (istemci ADR-0037), IDFA
+	     ve App Tracking Transparency kullanılmaz; veri satılmaz, üçüncü taraf
+	     verisiyle birleştirme yok. Google Mobile Ads SDK kendi gizlilik
+	     bildirimini taşır; aşağıdaki iki reklam kaydı uygulamanın beyanıdır. -->
 	<key>NSPrivacyTracking</key>
 	<false/>
 	<key>NSPrivacyTrackingDomains</key>
@@ -181,6 +184,34 @@
 			<key>NSPrivacyCollectedDataTypePurposes</key>
 			<array>
 				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<!-- Native reklam (istemci ADR-0037): reklamın gösterimi ve tıklanması
+		     ile istekteki genel bağlam (etkinlik türü ve ilgi alanı katalog
+		     anahtarları) Google'a gider. Kullanıcıya bağlı değildir, izleme
+		     yapılmaz; kullanıcı içeriği gönderilmez. -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeProductInteraction</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeThirdPartyAdvertising</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeAdvertisingData</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeThirdPartyAdvertising</string>
 			</array>
 		</dict>
 	</array>

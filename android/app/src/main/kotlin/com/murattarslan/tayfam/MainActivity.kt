@@ -13,9 +13,11 @@ import android.provider.Settings
 import android.view.WindowManager
 import com.murattarslan.tayfam.butunluk.ButunlukKoprusu
 import com.murattarslan.tayfam.e2e.SignalKoprusu
+import com.murattarslan.tayfam.reklam.ReklamKartiFabrikasi
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import io.flutter.plugins.googlemobileads.GoogleMobileAdsPlugin
 
 /**
  * Platform kanalları:
@@ -31,6 +33,9 @@ import io.flutter.plugin.common.MethodChannel
  *   ekranı (istemci ADR-0032 §3) aynı kanalla ekranı açık tutar ve
  *   `parlaklik` ile bu pencerenin parlaklığını en yükseğe çıkarır (sistem
  *   ayarı değişmez, izin gerekmez).
+ *
+ * Native reklam kartı fabrikası (istemci ADR-0037 §3) motorla birlikte
+ * kaydedilir ve motor temizlenirken kaldırılır.
  */
 class MainActivity : FlutterActivity() {
     private var signalKoprusu: SignalKoprusu? = null
@@ -40,6 +45,11 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         signalKoprusu = SignalKoprusu.kur(flutterEngine.dartExecutor.binaryMessenger)
         butunlukKoprusu = ButunlukKoprusu.kur(flutterEngine.dartExecutor.binaryMessenger, this)
+        GoogleMobileAdsPlugin.registerNativeAdFactory(
+            flutterEngine,
+            ReklamKartiFabrikasi.KIMLIK,
+            ReklamKartiFabrikasi(this),
+        )
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "tayfam/bildirim")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -114,6 +124,7 @@ class MainActivity : FlutterActivity() {
         signalKoprusu = null
         butunlukKoprusu?.birak()
         butunlukKoprusu = null
+        GoogleMobileAdsPlugin.unregisterNativeAdFactory(flutterEngine, ReklamKartiFabrikasi.KIMLIK)
         super.cleanUpFlutterEngine(flutterEngine)
     }
 

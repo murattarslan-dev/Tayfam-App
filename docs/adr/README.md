@@ -49,6 +49,7 @@ olarak anar.
 | [0034](0034-ios-surumu.md) | iOS sürümü: Mac'siz derleme, TestFlight ve platform köprüleri | Kabul edildi |
 | [0035](0035-cift-dil-tr-en.md) | Çift dil (Türkçe + İngilizce) | Kabul edildi; §8 site maddesi 0036 ile kapandı |
 | [0036](0036-site-cift-dil.md) | Site çift dil (tayfam.app, Türkçe + İngilizce) | Kabul edildi |
+| [0037](0037-native-reklam-kartlari.md) | Native reklam kartları (AdMob, kişiselleştirilmemiş, katalog bağlamı) | Önerildi |
 
 ## Şablon
 
