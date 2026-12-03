@@ -56,7 +56,7 @@ abstract interface class ReklamPlatformu {
   bool get etkin;
 
   /// SDK'yı (bir kez) başlatır ve istek yapılandırmasını (en yüksek içerik
-  /// derecesi G) uygular. Hata fırlatmaz.
+  /// derecesi T) uygular. Hata fırlatmaz.
   Future<void> baslat();
 
   /// [istek] için bir native reklam yükler; yüklenemezse `null`. Hata

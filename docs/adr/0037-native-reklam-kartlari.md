@@ -3,7 +3,7 @@
 - **Durum:** Önerildi
 - **Tarih:** 2026-12-03
 - **Karar veren:** Murat Arslan
-- **İlgili:** [ADR-0001](0001-durum-yonetimi-riverpod.md), [ADR-0004](0004-tema-ve-bilesen-dili.md), [ADR-0006](0006-onbellek-ve-cevrimdisi-kuyruk.md), [ADR-0009](0009-test-ci-ve-ios.md), [ADR-0011](0011-yalnizca-mobil.md), [ADR-0019](0019-push-bildirimleri.md), [ADR-0034](0034-ios-surumu.md), [ADR-0035](0035-cift-dil-tr-en.md); proje dokümanı `tayfam/18-reklam.md` (platform sahibi, 2026-12-03); issue #394
+- **İlgili:** [ADR-0001](0001-durum-yonetimi-riverpod.md), [ADR-0004](0004-tema-ve-bilesen-dili.md), [ADR-0006](0006-onbellek-ve-cevrimdisi-kuyruk.md), [ADR-0009](0009-test-ci-ve-ios.md), [ADR-0011](0011-yalnizca-mobil.md), [ADR-0019](0019-push-bildirimleri.md), [ADR-0034](0034-ios-surumu.md), [ADR-0035](0035-cift-dil-tr-en.md); proje dokümanı `tayfam/18-reklam.md` (platform sahibi, 2026-12-03); issue #394, #397 (G → T)
 
 ## Bağlam
 
@@ -20,7 +20,8 @@ gösterilmesine karar verdi (`tayfam/18-reklam.md`). Ürün kararları:
 - İstekle yalnızca genel bağlam gider: etkinlik türünün ve tayfa ilgi
   alanlarının **katalog anahtarları**. Kullanıcı içeriği (başlık, açıklama,
   mesaj, konum) gitmez.
-- En yüksek içerik derecesi **G**; reklam her kullanıcıya gösterilir.
+- En yüksek içerik derecesi **T** (genç, 13+); reklam her kullanıcıya
+  gösterilir (2026-12-03 değişikliği; aşağıda).
 - Yerleşim: ana sayfa akışında en çok 1, etkinlik detayında en çok 1
   (alt kısım). Sohbet, birebir, kayıt/giriş, ayarlar, yasal ekranlar ve
   hesap silmede yok.
@@ -105,7 +106,8 @@ platformda kendi görünümümüzdür. **Kendi fabrikamız** seçildi:
 ### 4. Gizlilik ve bağlam
 
 - `AdRequest(nonPersonalizedAds: true)` → her istekte `npa=1`.
-- `RequestConfiguration(maxAdContentRating: G)` SDK başlatılırken bir kez.
+- `RequestConfiguration(maxAdContentRating: T)` SDK başlatılırken bir kez
+  (`reklamIstekYapilandirmasi()`; T olduğu ve MA olmadığı testle sabit).
 - **Bağlam** (`reklamBaglami`): etkinlik türü anahtarı ve tayfanın
   `interests` anahtarları, yalnızca yüklü katalogda gerçekten tür / ilgi
   alanı anahtarıysa ve `katalogAnahtariMi` biçimindeyse `keywords` olarak
@@ -175,6 +177,20 @@ sahte platformla (`test/core/reklam/sahte_reklam.dart`) değiştirilir:
   yok, `SKAdNetworkItems` var. Yerel görünümler Android ve iOS CI
   derlemelerinde derlenir; görsel doğrulama cihazda test reklamlarıyla
   yapılır.
+
+## Değişiklik (2026-12-03): içerik derecesi G → T
+
+**Karar (platform sahibi, sohbette 2026-12-03 21:59):** En yüksek reklam
+içerik derecesi G (genel) yerine **T** (genç, 13+) olur.
+
+- **Gerekçe:** G, envanterin yaklaşık %40'ını kesiyor. MA (yetişkin)
+  istenmiyor: 16–17 yaş kullanıcılar var ve Play'in reklam uygunluğu
+  politikası bunu gerektiriyor.
+- Hassas kategori engelleri (kumar ve bahis, alkol, tütün, flört,
+  cinsellik vb.) aynen sürer; reklam yaşa göre seçilmez.
+- AdMob konsolunda da en yüksek derece T seçilir (platform sahibi).
+- Aydınlatma Metni ve Kullanım Koşulları'nın 2026-12-03 sürümleri (henüz
+  yayında değil) aynı anlamla güncellendi.
 
 ## Gerekçe
 

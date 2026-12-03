@@ -10,12 +10,20 @@ import 'package:tayfam/core/reklam/reklam_platformu.dart';
 /// Reklam yüklemesinin üst süresi; dolarsa kart gösterilmez.
 const Duration _yuklemeSuresi = Duration(seconds: 30);
 
+/// SDK'ya bir kez uygulanan istek yapılandırması (ADR-0037 §4): en yüksek
+/// içerik derecesi **T** (genç, 13+). G envanteri gereksiz daraltır; MA
+/// (yetişkin) 16–17 yaş kullanıcılar ve Play reklam uygunluğu politikası
+/// nedeniyle seçilmez. Hassas kategoriler AdMob konsolunda engellenir.
+RequestConfiguration reklamIstekYapilandirmasi() =>
+    RequestConfiguration(maxAdContentRating: MaxAdContentRating.t);
+
 /// Google AdMob native reklamları (ADR-0037). Yalnızca Android ve iOS'ta
 /// `main.dart` tarafından kurulur.
 ///
 /// - İstek **kişiselleştirilmemiştir** (`npa=1`); reklam kimliği
 ///   manifestte kaldırılmıştır, iOS'ta ATT istenmez.
-/// - Bütün isteklerde en yüksek içerik derecesi **G**'dir.
+/// - Bütün isteklerde en yüksek içerik derecesi **T** (genç, 13+)'dir;
+///   MA (yetişkin) hiçbir zaman (bkz. [reklamIstekYapilandirmasi]).
 /// - Bağlam yalnızca [ReklamIstegi.anahtarKelimeler]'dir (katalog
 ///   anahtarları); `contentUrl` ve komşu adresler gönderilmez.
 /// - Görünüm yerel fabrikayla ([reklamFabrikasiKimligi]) çizilir.
@@ -34,7 +42,7 @@ final class AdMobReklamPlatformu implements ReklamPlatformu {
   Future<void> _baslat() async {
     try {
       await MobileAds.instance.updateRequestConfiguration(
-        RequestConfiguration(maxAdContentRating: MaxAdContentRating.g),
+        reklamIstekYapilandirmasi(),
       );
       await MobileAds.instance.initialize();
     } on Object {
