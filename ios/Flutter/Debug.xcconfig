@@ -1,1 +1,9 @@
 #include "Generated.xcconfig"
+
+// AdMob uygulama kimliği (istemci ADR-0037 §6); Info.plist'teki
+// GADApplicationIdentifier. Varsayılan Google'ın test uygulama kimliği. Yayın
+// derlemesinde CI, GitHub değişkeni TAYFAM_ADMOB_APP_ID_IOS'tan
+// Reklam.xcconfig dosyasını yazar (repoda yok, .gitignore'da) ve bu değeri
+// ezer. Public değerdir.
+TAYFAM_ADMOB_APP_ID_IOS = ca-app-pub-3940256099942544~1458002511
+#include? "Reklam.xcconfig"

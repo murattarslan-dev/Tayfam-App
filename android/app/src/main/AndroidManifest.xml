@@ -61,6 +61,25 @@
     <uses-permission
         android:name="android.permission.USE_FINGERPRINT"
         tools:node="remove"/>
+    <!-- Native reklam (istemci ADR-0037; tayfam/18-reklam.md): istekler
+         kişiselleştirilmemiştir, reklam kimliği ve izleme kullanılmaz.
+         Google Mobile Ads SDK'sının getirdiği reklam kimliği izni ve
+         Privacy Sandbox (ilgi alanı konuları, atıf, reklam kimliği)
+         izinleri kaldırılır. Play Console'da "Reklam kimliği
+         kullanılıyor mu?" sorusunun cevabı "Hayır"dır. CI birleştirilmiş
+         manifestte bu izinlerin olmadığını denetler. -->
+    <uses-permission
+        android:name="com.google.android.gms.permission.AD_ID"
+        tools:node="remove"/>
+    <uses-permission
+        android:name="android.permission.ACCESS_ADSERVICES_AD_ID"
+        tools:node="remove"/>
+    <uses-permission
+        android:name="android.permission.ACCESS_ADSERVICES_ATTRIBUTION"
+        tools:node="remove"/>
+    <uses-permission
+        android:name="android.permission.ACCESS_ADSERVICES_TOPICS"
+        tools:node="remove"/>
     <!-- Yedekleme ve cihaz aktarımı tamamen kapalı (ADR-0005, ADR-0006,
          ADR-0010, #12): token'lar ve anahtarlar ne buluta ne yeni cihaza
          gider. allowBackup="false" bulut yedeğini kapatır, ama hedef SDK
@@ -135,6 +154,13 @@
         <meta-data
             android:name="delivery_metrics_exported_to_big_query_enabled"
             android:value="false" />
+        <!-- AdMob uygulama kimliği (istemci ADR-0037 §6): derleme ortamından
+             (TAYFAM_ADMOB_APP_ID_ANDROID, yayında GitHub değişkeni);
+             tanımlı değilse Google'ın test uygulama kimliği
+             (android/app/build.gradle.kts). Public değerdir. -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="${admobUygulamaKimligi}"/>
         <!-- Sunucu kanal belirtmezse ya da kanal henüz kurulmadıysa;
              monokrom simge ve marka rengi (Tayfam-Api ADR-0019 §4). -->
         <meta-data

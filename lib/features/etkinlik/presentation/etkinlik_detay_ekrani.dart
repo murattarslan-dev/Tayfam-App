@@ -20,6 +20,8 @@ import 'package:tayfam/core/kullanici/kullanici_adlari.dart';
 import 'package:tayfam/core/medya/medya_gorseli.dart';
 import 'package:tayfam/core/medya/medya_onbellegi.dart';
 import 'package:tayfam/core/moduller/kesfet_yuvalari.dart';
+import 'package:tayfam/core/reklam/reklam_ayarlari.dart';
+import 'package:tayfam/core/reklam/reklam_karti.dart';
 import 'package:tayfam/core/tema/tema.dart';
 import 'package:tayfam/core/zaman/goreli_zaman.dart';
 import 'package:tayfam/features/anket/anket.dart';
@@ -287,6 +289,19 @@ class _Detay extends ConsumerWidget {
                     ),
                   ),
                 ],
+                // Sayfanın altında tek native reklam kartı (ADR-0037 §5);
+                // bağlam yalnızca tür ve tayfa ilgi alanı anahtarları.
+                ReklamKarti(
+                  yer: ReklamYeri.etkinlikDetayi,
+                  turAnahtari: etkinlik.type,
+                  ilgiAlanlari:
+                      ref
+                          .watch(tayfaOzetiProvider(anahtar.tayfaId))
+                          .tayfa
+                          ?.interests ??
+                      const <String>[],
+                  ustBosluk: TayfamSpacing.s24,
+                ),
                 const SizedBox(height: TayfamSpacing.s24),
               ],
             ),

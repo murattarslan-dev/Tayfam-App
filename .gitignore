@@ -48,3 +48,4 @@ __pycache__/
 
 # gen_l10n çıktısı (ADR-0008); `flutter pub get` / `flutter gen-l10n` üretir
 /lib/l10n/app_localizations*.dart
+**/ios/Flutter/Reklam.xcconfig

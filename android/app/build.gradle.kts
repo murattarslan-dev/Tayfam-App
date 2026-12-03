@@ -93,6 +93,17 @@ val yuklemeImzasiHatasi: String? =
         null
     }
 
+// AdMob uygulama kimliği (istemci ADR-0037 §6). Google'ın test kimliği
+// (developers.google.com/admob/android/quick-start) ortam değişkeni
+// yokken kullanılır; test reklamları gelir, hesaba sayılmaz.
+val admobTestUygulamaKimligi = "ca-app-pub-3940256099942544~3347511713"
+val admobUygulamaKimligi: String =
+    (ortamDegeri("TAYFAM_ADMOB_APP_ID_ANDROID")?.trim() ?: admobTestUygulamaKimligi).also {
+        check(Regex("^ca-app-pub-[0-9]{16}~[0-9]{10}$").matches(it)) {
+            "TAYFAM_ADMOB_APP_ID_ANDROID ca-app-pub-<16 hane>~<10 hane> biçiminde değil."
+        }
+    }
+
 // Sürüm imzası yoksa sürüm görevleri, derleme başlamadan durur.
 val surumGorevleri = setOf("assembleRelease", "bundleRelease", "packageRelease", "signReleaseBundle")
 gradle.taskGraph.whenReady {
@@ -149,6 +160,13 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+
+        // AdMob uygulama kimliği (istemci ADR-0037 §6) manifestteki
+        // ${admobUygulamaKimligi} yerine yazılır. Kaynak:
+        // TAYFAM_ADMOB_APP_ID_ANDROID ortam değişkeni (yayın iş akışında
+        // GitHub değişkeni; public değer, secret değil). Tanımlı değilse
+        // Google'ın test uygulama kimliği. Biçimi bozuksa derleme durur.
+        manifestPlaceholders["admobUygulamaKimligi"] = admobUygulamaKimligi
 
         // Yalnızca gerçek cihazların ve emülatörün ABI'leri (ADR-0010):
         // libsignal-android 32 bit x86 kütüphanesini de getirir; Flutter

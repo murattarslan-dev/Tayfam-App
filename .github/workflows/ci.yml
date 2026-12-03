@@ -305,6 +305,34 @@ jobs:
             android.permission.WAKE_LOCK)
           echo "Bulunan:"; echo "$izinler"
           test "$izinler" = "$beklenen"
+      - name: Reklam kimliği ve izleme izinleri yok, AdMob uygulama kimliği
+        # İstemci ADR-0037: native reklamlar kişiselleştirilmemiştir. Google
+        # Mobile Ads SDK'sının getirdiği reklam kimliği (AD_ID) ve Privacy
+        # Sandbox izinleri ana manifestte tools:node="remove" ile
+        # kaldırılır; gelirlerse iş kırılır. AdMob uygulama kimliği
+        # manifest yer tutucusundan gelir; CI'da Google'ın test kimliğidir.
+        run: |
+          set -euo pipefail
+          aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -n 1)
+          apk=build/app/outputs/flutter-apk/app-debug.apk
+          if grep -E "AD_ID|ADSERVICES" "$RUNNER_TEMP/izinler.txt"; then
+            echo "::error title=Reklam kimliği izni::Birleştirilmiş manifestte reklam kimliği ya da Privacy Sandbox izni var."
+            exit 1
+          fi
+          "$aapt2" dump xmltree --file AndroidManifest.xml "$apk" > "$RUNNER_TEMP/manifest.txt"
+          python3 - "$RUNNER_TEMP/manifest.txt" <<'PY'
+          import re, sys
+          metin = open(sys.argv[1], encoding="utf-8").read()
+          ad = 'com.google.android.gms.ads.APPLICATION_ID'
+          i = metin.find('"' + ad + '"')
+          if i < 0:
+              print("::error title=AdMob::APPLICATION_ID meta-data yok."); sys.exit(1)
+          deger = re.search(r'android:value\([^)]*\)="([^"]*)"', metin[i:i + 400])
+          beklenen = "ca-app-pub-3940256099942544~3347511713"
+          print("AdMob uygulama kimliği:", deger and deger.group(1))
+          if not deger or deger.group(1) != beklenen:
+              print("::error title=AdMob::Uygulama kimliği test kimliği değil."); sys.exit(1)
+          PY
       - name: ML Kit yok
         # ADR-0020 §7 (#115): QR, ZXing'in saf Dart portuyla (zxing2)
         # çözülür; Google ML Kit (ve gömülü modeli) APK'ya girmez. ML Kit
@@ -630,6 +658,22 @@ jobs:
           PY
       - name: iOS simülatör derlemesi (imzasız)
         run: flutter build ios --simulator --debug --dart-define=TAYFAM_SURUM="$TAYFAM_SURUM"
+      - name: AdMob uygulama kimliği ve izleme beyanı
+        # İstemci ADR-0037 §6: Info.plist'teki GADApplicationIdentifier
+        # xcconfig'ten açılır (CI'da Google'ın test kimliği); izleme
+        # olmadığı için NSUserTrackingUsageDescription bulunmaz.
+        run: |
+          set -euo pipefail
+          plist=build/ios/iphonesimulator/Runner.app/Info.plist
+          kimlik=$(/usr/libexec/PlistBuddy -c 'Print :GADApplicationIdentifier' "$plist")
+          echo "AdMob uygulama kimliği: $kimlik"
+          test "$kimlik" = "ca-app-pub-3940256099942544~1458002511"
+          if /usr/libexec/PlistBuddy -c 'Print :NSUserTrackingUsageDescription' "$plist" >/dev/null 2>&1; then
+            echo "::error title=İzleme::NSUserTrackingUsageDescription olmamalı."; exit 1
+          fi
+          sayi=$(/usr/libexec/PlistBuddy -c 'Print :SKAdNetworkItems' "$plist" | grep -c 'skadnetwork')
+          echo "SKAdNetwork kimliği: $sayi"
+          test "$sayi" -ge 1
       - name: Yetkiler arşive işlenebiliyor mu
         # testflight.yml'deki `arsiv` işi uygulamayı sertifikasız (ad-hoc)
         # imzalayıp Runner.entitlements'ı arşive işler. O iş yalnızca main'de
