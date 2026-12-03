@@ -3,8 +3,7 @@
 # Every merge to main sends this text with the new release, next to
 # surum-notu.tr-TR.txt; update both when something user-facing changes.
 # No personal data, internal addresses or technical details.
-Tayfam 0.6.0
-• New: The app is now available in English. It opens in English if your phone's language is English; you can change the language in Profile → App.
-• Event types and interests also appear in the language you choose.
-• tayfam.app and the legal texts can now be read in English too.
+Tayfam 0.6.1
+• Fix: On iPhone, "Update the app" now opens the App Store.
+• Privacy Notice updated (abuse prevention and preserving evidence). The app will ask you to review it once.
 You can send your feedback to the test group.
