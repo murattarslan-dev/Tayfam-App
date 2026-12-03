@@ -89,7 +89,7 @@ dependencies:
   # Mobile Ads SDK'sının resmî Flutter eklentisi, yayıncı google.dev
   # (doğrulanmış), Apache-2.0. Android play-services-ads, iOS
   # Google-Mobile-Ads-SDK (SPM). Yalnızca NativeAd + yerel fabrika; istek
-  # kişiselleştirilmemiş, içerik derecesi G. Getirdiği AD_ID ve Privacy
+  # kişiselleştirilmemiş, içerik derecesi T. Getirdiği AD_ID ve Privacy
   # Sandbox izinleri manifestte kaldırılır; webview_flutter'ı geçişli getirir.
   google_mobile_ads: ^9.2.0
 

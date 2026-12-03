@@ -7,7 +7,7 @@ import 'package:tayfam/core/reklam/reklam_gorunumu.dart';
 
 /// Reklam ağına giden bir native reklam isteği (ADR-0037 §4).
 ///
-/// Yalnızca yer, katalog anahtarlarından bağlam ([anahtarKelimeler];
+/// Yalnızca yer, katalogdaki adlardan bağlam ([anahtarKelimeler];
 /// bkz. `reklamBaglami`) ve görünüm ayarı taşır. Kullanıcı kimliği,
 /// kullanıcının yazdığı metin ya da konum hiçbir zaman bu nesneye girmez.
 @immutable
@@ -20,7 +20,7 @@ final class ReklamIstegi {
 
   final ReklamYeri yer;
 
-  /// Katalog anahtarları (etkinlik türü, tayfa ilgi alanları).
+  /// Katalogdaki adlar, `tr` ve `en` (etkinlik türü, tayfa ilgi alanları).
   final List<String> anahtarKelimeler;
 
   final ReklamGorunumAyari gorunum;
@@ -56,7 +56,7 @@ abstract interface class ReklamPlatformu {
   bool get etkin;
 
   /// SDK'yı (bir kez) başlatır ve istek yapılandırmasını (en yüksek içerik
-  /// derecesi G) uygular. Hata fırlatmaz.
+  /// derecesi T) uygular. Hata fırlatmaz.
   Future<void> baslat();
 
   /// [istek] için bir native reklam yükler; yüklenemezse `null`. Hata
