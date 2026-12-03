@@ -523,8 +523,11 @@ void main() {
         expect(platform.istekler, hasLength(1));
         final istek = platform.istekler.single;
         expect(istek.yer, ReklamYeri.anaSayfa);
-        // Bağlam: yalnızca tayfanın katalogdaki ilgi alanları.
-        expect(istek.anahtarKelimeler, ['automotive']);
+        // Bağlam: yalnızca tayfanın ilgi alanlarının katalogdaki adları.
+        expect(istek.anahtarKelimeler, [
+          'Otomobil ve motor',
+          'Cars and motorbikes',
+        ]);
         // İki bölümden (etkinlikler, duyurular) sonra.
         expect(
           tester.getTopLeft(find.byType(SahteReklamGorunumu)).dy,

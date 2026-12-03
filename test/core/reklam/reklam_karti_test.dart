@@ -56,8 +56,8 @@ void main() {
     expect(find.byType(SahteReklamGorunumu), findsOneWidget);
     expect(find.text(arbMetni('reklam_etiketi')), findsOneWidget);
     expect(platform.istekler, hasLength(1));
-    // Bağlam yalnızca katalog anahtarları: kullanıcı metni gitmez.
-    expect(platform.istekler.single.anahtarKelimeler, ['camp', 'nature']);
+    // Bağlam yalnızca katalogdaki adlar: kullanıcı metni gitmez.
+    expect(platform.istekler.single.anahtarKelimeler, ['Kamp', 'Doğa']);
     expect(platform.istekler.single.yer, ReklamYeri.etkinlikDetayi);
   });
 

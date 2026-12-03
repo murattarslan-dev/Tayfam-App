@@ -13,8 +13,8 @@ import 'package:tayfam/core/reklam/reklam_gorunumu.dart';
 import 'package:tayfam/core/reklam/reklam_platformu.dart';
 import 'package:tayfam/l10n/app_localizations.dart';
 
-/// Bir reklam kartının kimliği: yer, ham bağlam (katalog anahtarına
-/// süzülmeden önce) ve görünüm ayarı.
+/// Bir reklam kartının kimliği: yer, ham bağlam (katalog süzgecinden
+/// geçip etikete çevrilmeden önceki anahtarlar) ve görünüm ayarı.
 @immutable
 final class ReklamTalebi {
   const ReklamTalebi({
