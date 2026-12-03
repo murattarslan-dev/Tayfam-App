@@ -1,6 +1,7 @@
 import AudioToolbox
 import Flutter
 import UIKit
+import google_mobile_ads
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -27,6 +28,11 @@ import UIKit
     appleGiris = AppleGirisKoprusu.kur(engineBridge.pluginRegistry)
     signal = SignalKoprusu.kur(engineBridge.pluginRegistry)
     butunluk = ButunlukKoprusu.kur(engineBridge.pluginRegistry)
+    // Native reklam kartının yerel görünümü (istemci ADR-0037 §3).
+    FLTGoogleMobileAdsPlugin.registerNativeAdFactory(
+      engineBridge.pluginRegistry,
+      factoryId: ReklamKartiFabrikasi.kimlik,
+      nativeAdFactory: ReklamKartiFabrikasi())
   }
 
   /// `tayfam/kronometre` (istemci ADR-0031 §3): kronometre ekranı açıkken

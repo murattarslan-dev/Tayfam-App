@@ -12,6 +12,8 @@ import 'package:tayfam/core/gezinme/bildirim_zili.dart';
 import 'package:tayfam/core/moduller/ana_sayfa_bileseni.dart';
 import 'package:tayfam/core/moduller/tayfa_module.dart';
 import 'package:tayfam/core/moduller/tayfa_ust_menusu.dart';
+import 'package:tayfam/core/reklam/reklam_ayarlari.dart';
+import 'package:tayfam/core/reklam/reklam_karti.dart';
 import 'package:tayfam/core/tema/tema.dart';
 import 'package:tayfam/features/rozet/rozet.dart';
 import 'package:tayfam/features/tayfa/application/kurulum.dart';
@@ -202,6 +204,16 @@ class TayfaAnaSayfa extends ConsumerWidget {
                               key: ValueKey(veri.key),
                               child: bilesen.kart(context, tayfaId, veri),
                             ),
+                            // Akışta tek native reklam kartı (ADR-0037 §5):
+                            // ilk iki bileşenden sonra, daha azsa sonda.
+                            // Yüklenmezse hiç yer kaplamaz.
+                            if (sira == reklamSirasi(bilesenler.length))
+                              ReklamKarti(
+                                yer: ReklamYeri.anaSayfa,
+                                ilgiAlanlari:
+                                    tayfa?.interests ?? const <String>[],
+                                ustBosluk: TayfamSpacing.s32,
+                              ),
                           ],
                         ],
                       ),
@@ -1204,3 +1216,9 @@ List<(AnaSayfaBileseni, HomeWidget)> gosterilecekBilesenler(
             (bilesen, veri),
   ];
 }
+
+/// Ana sayfa akışındaki tek reklam kartının hangi bileşenden sonra geldiği
+/// (ADR-0037 §5): ilk iki bileşenden sonra; daha az bileşen varsa sonda.
+/// Bileşen yoksa `-1` (akış yok, reklam yok).
+int reklamSirasi(int bilesenSayisi) =>
+    bilesenSayisi == 0 ? -1 : (bilesenSayisi < 2 ? bilesenSayisi - 1 : 1);

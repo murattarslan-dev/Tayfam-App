@@ -6,6 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tayfam/core/api/api_hatalari.dart';
 import 'package:tayfam/core/bilesenler/bilesenler.dart';
 import 'package:tayfam/core/moduller/tayfa_module.dart';
+import 'package:tayfam/core/reklam/reklam_ayarlari.dart';
+import 'package:tayfam/core/reklam/reklam_karti.dart';
+import 'package:tayfam/core/reklam/reklam_platformu.dart';
 import 'package:tayfam/core/tayfa/aktif_tayfa.dart';
 import 'package:tayfam/features/duyuru/duyuru.dart';
 import 'package:tayfam/features/duyuru/presentation/duyuru_ekrani.dart';
@@ -16,6 +19,7 @@ import 'package:tayfam/features/etkinlik/etkinlik.dart';
 import 'package:tayfam/features/etkinlik/presentation/siradaki_etkinlik_karti.dart';
 import 'package:tayfam/features/tayfa/tayfa.dart';
 
+import '../../core/reklam/sahte_reklam.dart';
 import '../../yardimcilar.dart';
 import '../duyuru/sahteler.dart';
 import '../etkinlik/sahteler.dart' show katilimYolu;
@@ -490,6 +494,70 @@ void main() {
       await tester.tap(find.text(arbMetni('etkinlik_cevap_going')));
       await tester.pumpAndSettle();
       expect(find.text(arbMetni('hata_baglanti_yok')), findsOneWidget);
+    });
+  });
+
+  group('native reklam kartı (ADR-0037 §5)', () {
+    for (final mod in [ThemeMode.light, ThemeMode.dark]) {
+      testWidgets('akışta tek kart, bölümlerden sonra (${mod.name}, 2× yazı)', (
+        tester,
+      ) async {
+        ekranBoyutu(tester, yukseklik: 4000);
+        ikiKatYazi(tester);
+        final platform = SahteReklamPlatformu();
+        await widgetAc(
+          tester,
+          const TayfaAnaSayfa(tayfaId: ornekTayfaId),
+          themeMode: mod,
+          tayfa: modulOverridelari(_doluTasima()),
+          overrides: [
+            ..._kayit(_moduller),
+            reklamPlatformuProvider.overrideWithValue(platform),
+          ],
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+
+        expect(find.byType(ReklamKarti), findsOneWidget);
+        expect(find.byType(SahteReklamGorunumu), findsOneWidget);
+        expect(platform.istekler, hasLength(1));
+        final istek = platform.istekler.single;
+        expect(istek.yer, ReklamYeri.anaSayfa);
+        // Bağlam: yalnızca tayfanın ilgi alanlarının katalogdaki adları.
+        expect(istek.anahtarKelimeler, [
+          'Otomobil ve motor',
+          'Cars and motorbikes',
+        ]);
+        // İki bölümden (etkinlikler, duyurular) sonra.
+        expect(
+          tester.getTopLeft(find.byType(SahteReklamGorunumu)).dy,
+          greaterThan(tester.getTopLeft(_duyuruBasligi).dy),
+        );
+      });
+    }
+
+    testWidgets('reklam yüklenemezse ana sayfada iz yok', (tester) async {
+      ekranBoyutu(tester, yukseklik: 2400);
+      final platform = SahteReklamPlatformu(dolu: false);
+      await widgetAc(
+        tester,
+        const TayfaAnaSayfa(tayfaId: ornekTayfaId),
+        tayfa: modulOverridelari(_doluTasima()),
+        overrides: [
+          ..._kayit(_moduller),
+          reklamPlatformuProvider.overrideWithValue(platform),
+        ],
+      );
+      await tester.pumpAndSettle();
+      expect(platform.istekler, hasLength(1));
+      expect(tester.getSize(find.byType(ReklamKarti)).height, 0);
+    });
+
+    test('kartın akıştaki yeri', () {
+      expect(reklamSirasi(0), -1);
+      expect(reklamSirasi(1), 0);
+      expect(reklamSirasi(2), 1);
+      expect(reklamSirasi(5), 1);
     });
   });
 }
