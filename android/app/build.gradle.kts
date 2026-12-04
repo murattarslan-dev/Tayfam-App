@@ -207,6 +207,13 @@ android {
             if (yuklemeImzasiHatasi == null) {
                 signingConfig = signingConfigs.getByName("yukleme")
             }
+            // Uygulamanın R8 kuralları (Room/WorkManager kurucusu; 0.7.0
+            // açılış çökmesi). Flutter eklentisi de aynı dosyayı ekler;
+            // burada açıkça yazıldı ki kaldırılması fark edilsin.
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
     }
 }
