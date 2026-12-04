@@ -62,7 +62,14 @@ final class E2eGonderici {
     final duz = zarfIcerigiKodla(icerik);
     var tazele = false;
     for (var deneme = 0; ; deneme++) {
-      final alicilar = await oturumlar.cihazlar(aliciId, tazele: tazele);
+      var alicilar = await oturumlar.cihazlar(aliciId, tazele: tazele);
+      if (alicilar.isEmpty && !tazele) {
+        // Önbellekteki boş liste eskimiş olabilir: alıcı cihazını sonradan
+        // kaydetmiş olabilir (ör. uygulamayı yeni kurdu). Hata vermeden önce
+        // sunucudan bir kez tazelenir; yoksa "Tekrar dene" uygulama yeniden
+        // açılana kadar hep aynı hatayı verir (T-73).
+        alicilar = await oturumlar.cihazlar(aliciId, tazele: true);
+      }
       if (alicilar.isEmpty) {
         throw const ApiProblem(
           type: ProblemType.e2eRecipientUnavailable,
