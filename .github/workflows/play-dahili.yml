@@ -278,6 +278,32 @@ jobs:
             --dart-define=TAYFAM_ADMOB_NATIVE_EVENT_ANDROID="$ADMOB_ETKINLIK" \
             --dart-define=TAYFAM_SURUM="$SURUM_ADI+$SURUM_KODU"
           ls -l build/app/outputs/flutter-apk/
+      - name: R8 denetimi (Room veritabanı kurucusu)
+        # 0.7.0 açılışta çöktü: R8 WorkManager'ın WorkDatabase_Impl
+        # kurucusunu sildi (android/app/proguard-rules.pro). Sürüm APK'sının
+        # dex'inde kurucu yoksa yükleme yapılmaz.
+        run: |
+          set -euo pipefail
+          dexdump=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n 1)dexdump
+          d="$RUNNER_TEMP/dex"
+          rm -rf "$d"; mkdir -p "$d"
+          unzip -q -o build/app/outputs/flutter-apk/app-release.apk 'classes*.dex' -d "$d"
+          sinif="Landroidx/work/impl/WorkDatabase_Impl;"
+          bulundu=0
+          for f in "$d"/classes*.dex; do
+            if "$dexdump" "$f" | awk -v s="Class descriptor  : '$sinif'" '
+                index($0, s) { icinde = 1; next }
+                icinde && /^Class #/ { exit }
+                icinde && /name *: .<init>./ { bulundu = 1 }
+                END { exit bulundu ? 0 : 1 }'; then
+              bulundu=1
+            fi
+          done
+          if [ "$bulundu" -ne 1 ]; then
+            echo "::error title=R8 denetimi::$sinif kurucusu sürüm APK'sında yok; uygulama açılışta çöker (proguard-rules.pro)."
+            exit 1
+          fi
+          echo "WorkDatabase_Impl kurucusu var."
       - name: Yükleme anahtarını sil
         if: always()
         run: rm -f "$RUNNER_TEMP/tayfam-yukleme.jks"
