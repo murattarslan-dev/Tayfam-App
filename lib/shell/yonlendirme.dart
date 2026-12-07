@@ -11,6 +11,9 @@ const Set<String> _oturumAdresleri = {
   Adresler.acilis,
   Adresler.guncelleme,
   Adresler.hosGeldin,
+  // Kayıt hoş geldini bayraksız kalınacak bir yer değildir; sekmesi
+  // olmayan bu ekranda kullanıcı mahsur kalmasın (T-72).
+  Adresler.tanismaTamam,
 };
 
 /// Yönlendiricinin her gezinmede çağırdığı koruma (ADR-0003).
@@ -38,12 +41,14 @@ const Set<String> _oturumAdresleri = {
 /// 1a. Kayıt az önce tamamlandıysa ([kayitKarsilamasi]) hoş geldin
 ///    ekranına gidilir; bekleyen davet de orada, mevcut davet akışıyla
 ///    işlenir. Ekrandan çıkılırken bayrak kapanır; bayraksız bu adreste
-///    kalınabilir (ekran kendisi yönlendirir).
+///    kalınmaz, kural 2'deki gibi ana adrese (tayfasız kullanıcıda Tayfa
+///    sekmesindeki karşılama) gidilir (ADR-0012 Notlar, 2026-12-07).
 /// 1b. Bekleyen davet varsa davet ekranına, yoksa bekleyen QR linki varsa
 ///    QR ile katılım ekranına (`/q`) gidilir; ekran token'ı kutudan alınca
 ///    bu kural kalkar (App ADR-0032 §3).
-/// 2. Kök, oturum ekranları, açılış ve karşılama, kullanıcının ana
-///    adresine çevrilir: aktif tayfa varsa `/t/<tayfaId>`; yoksa tayfa
+/// 2. Kök, oturum ekranları, açılış, kayıt hoş geldini ve karşılama,
+///    kullanıcının ana adresine çevrilir: aktif tayfa varsa
+///    `/t/<tayfaId>`; yoksa tayfa
 ///    listesi ilk kez okunurken ([tayfalarBekleniyor]) açılış ekranı,
 ///    okunduktan sonra karşılama.
 /// 3. `/t/<tayfaId>/…` adresindeki kimlik girdi kabul edilir: UUID

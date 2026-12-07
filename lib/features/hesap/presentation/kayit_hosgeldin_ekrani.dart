@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,15 +8,16 @@ import 'package:tayfam/core/gezinme/adresler.dart';
 import 'package:tayfam/core/tema/tema.dart';
 import 'package:tayfam/features/hesap/application/kayit_karsilamasi.dart';
 import 'package:tayfam/features/hesap/presentation/kayit_ogeleri.dart';
-import 'package:tayfam/features/tayfa/tayfa.dart';
 import 'package:tayfam/l10n/app_localizations.dart';
 
 /// Kayıt bitince bir kez gösterilen hoş geldin ekranı (ADR-0012 §3;
 /// tasarım Kayit-Hosgeldin ve Kayit-Hosgeldin-Davet): mor zemin,
 /// tamamlanmış logo, "Hoş geldin, {ad}!".
 ///
-/// - Linksiz gelen: "Tayfa kodum var" (kodla katılım sayfası) ve "Kendi
-///   tayfamı kur" (oluşturma sihirbazı; ADR-0014 §3–§4).
+/// - Linksiz gelen: tek eylem "Başlayalım"; sekmeli kabuğa (Tayfa
+///   sekmesindeki karşılama) geçer. Kodla katılım ve tayfa kurma orada,
+///   karşılamada önerilir; bu ekran kullanıcıyı bir seçime zorlamaz
+///   (ADR-0012 Notlar, 2026-12-07; T-72).
 /// - Davet linkiyle gelen: bekleyen davet mevcut davet akışıyla
 ///   ([kayitDavetProvider]) işlenir; tayfa adı davet önizlemesinden
 ///   (sözleşme: `InvitePreview.name`) gelir. Onaylı tayfada "Onay bekliyor"
@@ -27,7 +26,10 @@ import 'package:tayfam/l10n/app_localizations.dart';
 ///   gönderilir.
 ///
 /// Ekrandan çıkılırken hoş geldin bayrağı kapanır
-/// ([KayitKarsilamasiNotifier.bitir]); yönlendirici artık buraya getirmez.
+/// ([KayitKarsilamasiNotifier.bitir]); yönlendirici artık buraya getirmez
+/// ve bayraksız bu adreste kalınmaz. Android geri tuşu uygulamayı kapatmaz:
+/// davet işlenirken yok sayılır, diğer durumlarda kök adrese (kabuğa ya da
+/// bekleyen davetin ekranına) gidilir.
 class KayitHosGeldinEkrani extends ConsumerStatefulWidget {
   const KayitHosGeldinEkrani({super.key});
 
@@ -45,11 +47,6 @@ class _KayitHosGeldinEkraniState extends ConsumerState<KayitHosGeldinEkrani> {
   void _git(String adres) {
     _bitir();
     context.go(adres);
-  }
-
-  Future<void> _kodlaKatil() async {
-    _bitir();
-    await kodlaKatilmaSayfasiniAc(context);
   }
 
   @override
@@ -89,15 +86,9 @@ class _KayitHosGeldinEkraniState extends ConsumerState<KayitHosGeldinEkrani> {
       aciklama = m.hesap_kayit_hosgeldin_aciklama;
       eylemler = [
         BirincilEylem(
-          etiket: m.hesap_kayit_tayfa_kodum_var,
+          etiket: m.hesap_kayit_basla,
           markaYuzeyinde: true,
-          onPressed: () => unawaited(_kodlaKatil()),
-        ),
-        const SizedBox(height: TayfamSpacing.s12),
-        CerceveliEylem(
-          etiket: m.hesap_kayit_tayfa_kur,
-          markaYuzeyinde: true,
-          onPressed: () => _git(Adresler.tayfaOlustur),
+          onPressed: () => _git(Adresler.kok),
         ),
       ];
     } else {
@@ -143,84 +134,92 @@ class _KayitHosGeldinEkraniState extends ConsumerState<KayitHosGeldinEkrani> {
       }
     }
 
-    return Scaffold(
-      body: MarkaYuzeyi(
-        child: SafeArea(
-          child: Align(
-            alignment: Alignment.topCenter,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: TayfamSizes.okumaGenisligi,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(
-                        TayfamSpacing.s24,
-                        TayfamSpacing.s64,
-                        TayfamSpacing.s24,
-                        TayfamSpacing.s24,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Mor zeminde L parçası #FAF8FF (TayfamLogo).
-                          TayfamLogo(
-                            boyut: davetle
-                                ? TayfamSizes.hosGeldinDavetLogosu
-                                : TayfamSizes.hosGeldinLogosu,
-                            zemin: r.markaYuzey,
-                          ),
-                          const SizedBox(height: TayfamSpacing.s32),
-                          Semantics(
-                            header: true,
-                            child: Text(
-                              _ad.isEmpty
-                                  ? m.hesap_kayit_hosgeldin_adsiz
-                                  : m.hesap_kayit_hosgeldin(_ad),
-                              style: baslikStili,
-                            ),
-                          ),
-                          const SizedBox(height: TayfamSpacing.s16),
-                          if (aciklama != null)
-                            Semantics(
-                              liveRegion: true,
-                              child: Text(aciklama, style: govdeStili),
-                            )
-                          else
-                            TayfamYukleniyor(
+    // Ekranın altında sayfa yok; geri tuşu uygulamayı kapatmasın (T-72).
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (geriDonuldu, _) {
+        if (geriDonuldu || davet.isLoading) return;
+        _git(Adresler.kok);
+      },
+      child: Scaffold(
+        body: MarkaYuzeyi(
+          child: SafeArea(
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: TayfamSizes.okumaGenisligi,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(
+                          TayfamSpacing.s24,
+                          TayfamSpacing.s64,
+                          TayfamSpacing.s24,
+                          TayfamSpacing.s24,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Mor zeminde L parçası #FAF8FF (TayfamLogo).
+                            TayfamLogo(
+                              boyut: davetle
+                                  ? TayfamSizes.hosGeldinDavetLogosu
+                                  : TayfamSizes.hosGeldinLogosu,
                               zemin: r.markaYuzey,
-                              etiket: m.hesap_kayit_davet_yukleniyor,
                             ),
-                          if (sonuc != null) ...[
-                            const SizedBox(height: TayfamSpacing.s24),
-                            _TayfaKarti(
-                              ad: sonuc.tayfaAdi,
-                              bekliyor:
-                                  sonuc.durum == KayitDavetDurumu.bekliyor,
+                            const SizedBox(height: TayfamSpacing.s32),
+                            Semantics(
+                              header: true,
+                              child: Text(
+                                _ad.isEmpty
+                                    ? m.hesap_kayit_hosgeldin_adsiz
+                                    : m.hesap_kayit_hosgeldin(_ad),
+                                style: baslikStili,
+                              ),
                             ),
+                            const SizedBox(height: TayfamSpacing.s16),
+                            if (aciklama != null)
+                              Semantics(
+                                liveRegion: true,
+                                child: Text(aciklama, style: govdeStili),
+                              )
+                            else
+                              TayfamYukleniyor(
+                                zemin: r.markaYuzey,
+                                etiket: m.hesap_kayit_davet_yukleniyor,
+                              ),
+                            if (sonuc != null) ...[
+                              const SizedBox(height: TayfamSpacing.s24),
+                              _TayfaKarti(
+                                ad: sonuc.tayfaAdi,
+                                bekliyor:
+                                    sonuc.durum == KayitDavetDurumu.bekliyor,
+                              ),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
                     ),
-                  ),
-                  if (eylemler.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        TayfamSpacing.s24,
-                        0,
-                        TayfamSpacing.s24,
-                        TayfamSpacing.s24,
+                    if (eylemler.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          TayfamSpacing.s24,
+                          0,
+                          TayfamSpacing.s24,
+                          TayfamSpacing.s24,
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: eylemler,
+                        ),
                       ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: eylemler,
-                      ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

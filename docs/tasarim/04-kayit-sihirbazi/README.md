@@ -20,3 +20,5 @@
 ## Kararlar ve notlar
 
 Her adım tek soru; Tayfam rozet avatarıyla sohbet balonunda soruyor, kullanıcının önceki cevabı giden balon olarak üstte kalıyor. Üstteki ilerleme göstergesi logonun dört bloğu: her adımda bir blok renklenir (mango → nar → turkuaz → mor L), kayıt bitince logo tamamlanır; yanında ekran okuyucu için 'Adım 2 / 4'. Gönderim son adımda tek istekle yapılır (POST /v1/registration); tarih teyidi gönderimden önce, ADR-0012'deki gibi yaş sınırından söz etmeden.
+
+**2026-12-07 (T-72):** Linksiz hoş geldin (`Kayit-Hosgeldin`) artık tek düğmelidir: "Başlayalım" sekmeli ana sayfaya (Tayfa sekmesindeki karşılama) geçer; "Tayfa kodum var" ve "Kendi tayfamı kur" seçimleri karşılamada önerilir. Geri tuşu da ana sayfaya götürür. Ayrıntı: ADR-0012 Notlar.
