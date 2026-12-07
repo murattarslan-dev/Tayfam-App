@@ -123,3 +123,10 @@ kararlarını onayladı (Tayfam-Api #323). Bu ADR'nin kararını değiştirmez.
   `GET /v1/users/{kendi id}/profile`'dan, "Başkaları nasıl görüyor" ile
   aynı provider'la ve yalnızca bellekte. Yanıt `self: false` ise hiçbir şey
   çizilmez.
+- **Rozet bildirim kartı (PS kararı 2026-12-07):** §3'teki "bildirim
+  listesinde rozet kartı" maddesi uygulandı: `badge_earned` ortak satır
+  yerine `RozetBildirimKarti` ile çizilir (mango iç kart, büyük madalya
+  ikonu, "Yeni rozet!" başlığı, kişisel/tayfa açıklaması, "Profilinde gör" /
+  "Tayfada gör" eylemi). Rozet adlandırılmaz (kesin kural 7); okundu durumu,
+  dokunma alanı, ekran okuyucu ve hedef ortak satırla aynıdır; hareket ve
+  push yoktur. Sunucu sözleşmesi değişmedi. Bu ADR'nin kararını değiştirmez.

@@ -72,6 +72,8 @@ List<_Cift> _ciftler(TayfamColors r) {
     ),
     _Cift('tintMarkaUstu / tintMarka', r.tintMarkaUstu, r.tintMarka, _metin),
     _Cift('tintMangoUstu / tintMango', r.tintMangoUstu, r.tintMango, _metin),
+    // Rozet bildirim kartı ve kutlama kartı (PS kararı 2026-12-07).
+    _Cift('metin / tintMango', r.metin, r.tintMango, _metin),
     _Cift('tintTealUstu / tintTeal', r.tintTealUstu, r.tintTeal, _metin),
     // Yıkıcı işlemler (ADR-0004 Notlar, 2026-11-13).
     _Cift('narMetin / tintNar', r.narMetin, r.tintNar, _metin),

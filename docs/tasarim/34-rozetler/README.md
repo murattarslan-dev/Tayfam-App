@@ -75,11 +75,36 @@ dene".
 
 ## 3. Bildirim
 
-`badge_earned` uygulama içi bildirimi: bildirim listesinde ortak satır
-iskeleti, ikon `military_tech_outlined`, renk kategorisi etkinlik; metin
-"Yeni bir rozet kazandın" ya da "Tayfan yeni bir rozet kazandı". Rozet
-**adlandırılmaz**. Kişisel rozette kendi profiline, tayfa rozetinde
-tayfanın ana sayfasına açılır. Push yoktur.
+`badge_earned` uygulama içi bildirimi bildirim listesinde **adsız rozet
+kartı** olarak çizilir (`RozetBildirimKarti`; ADR-0033 §3, PS kararı
+2026-12-07). Push yoktur.
+
+```
+┌───────────────────────────────────────────┐
+│ ┌───────────────────────────────────┐   ● │  ← okunmamışsa tint zemin + nokta
+│ │ ( 🏅 )  Yeni rozet!                │     │  ← mango iç kart; 56 px kart
+│ │         Yeni bir rozet kazandın    │     │    zeminli daire, 30 px ikon
+│ │         [Klasikçiler]  2 sa        │     │  ← tayfa etiketi (varsa), zaman
+│ │         Profilinde gör ›           │     │  ← eylem (tayfada: "Tayfada gör")
+│ └───────────────────────────────────┘     │
+└───────────────────────────────────────────┘
+```
+
+- **İskelet:** ortak satırla aynı dokunma alanı (`ListeKartiSatiri`, tek
+  düğme), okunmamışta `okunmamisSatir` zemin, kalın başlık ve sağda nokta
+  ("Okunmadı"); okunmuşta başlık normal ağırlıkta. İçerik `tintMango`
+  zeminli, `kartKoseleri` köşeli iç kartta.
+- **Madalya:** `military_tech_outlined`, `ikonKutusuIkonu` boyutunda,
+  `tintMangoUstu`; `kart` zeminli `ikonKutusu` dairesinde. Süstür.
+- **Metin:** başlık "Yeni rozet!" (`titleMedium`, `metin`); açıklama
+  "Yeni bir rozet kazandın" ya da "Tayfan yeni bir rozet kazandı"
+  (`bodyMedium`, `metin`); zaman ve eylem `tintMangoUstu`.
+- **Eylem:** kişisel rozette "Profilinde gör" (kendi profilin), tayfa
+  rozetinde "Tayfada gör" (tayfanın ana sayfası); hedef `bildirimAdresi`
+  ile aynıdır. Hedef kimliği biçimsizse eylem yazılmaz. Eylem ayrı bir
+  düğme değildir; bütün kart dokunulur.
+- Rozet **adlandırılmaz** (kesin kural 7): kart yalnızca tür, hedef türü ve
+  tayfa adından kurulur; yanıttaki başka alanlar okunmaz.
 
 ## Durumlar, tema ve yazı ölçeği
 
@@ -91,7 +116,10 @@ tayfanın ana sayfasına açılır. Push yoktur.
 ## Kararlar ve notlar
 
 Bağlayıcı karar [ADR-0033](../../adr/0033-v3-moduller-rozetler-ve-gecis.md)
-§3 ve Notlar'dadır (profildeki konum: #300). Kodla ADR arasındaki fark:
-ADR-0033 §3 `badge_earned`'ın "bildirim listesinde rozet kartı olarak"
-gösterilmesini söyler; uygulamada ayrı bir rozet kartı yoktur, ortak
-bildirim satırı kullanılır ve rozet adlandırılmaz.
+§3 ve Notlar'dadır (profildeki konum: #300).
+
+- **Bildirim kartı (PS kararı 2026-12-07):** ADR-0033 §3'ün "bildirim
+  listesinde rozet kartı" maddesi ile uygulama arasındaki fark kapandı.
+  `badge_earned` artık ortak satır yerine adsız rozet kartıyla gösterilir
+  (§3); rozet adı, ikonu ya da kişi adı yazılmaz, sunucu sözleşmesi
+  değişmedi.
