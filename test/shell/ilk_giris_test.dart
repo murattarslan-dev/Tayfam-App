@@ -69,6 +69,8 @@ void main() {
     expect(find.byType(KayitHosGeldinEkrani), findsOneWidget);
     expect(_yol(tester), '/tanisma-tamam');
 
+    expect(_metin('hesap_kayit_tayfa_kodum_var'), findsOneWidget);
+    expect(_metin('hesap_kayit_tayfa_kur'), findsOneWidget);
     await tester.tap(_metin('hesap_kayit_basla'));
     await tester.pumpAndSettle();
 
@@ -133,9 +135,15 @@ void main() {
           _metin('hesap_kayit_hosgeldin_aciklama', dil: dil),
           findsOneWidget,
         );
+        // Tasarımdaki iki seçenek korunuyor; "Başlayalım" ek düğmedir.
+        expect(_metin('hesap_kayit_tayfa_kodum_var', dil: dil), findsOneWidget);
+        expect(_metin('hesap_kayit_tayfa_kur', dil: dil), findsOneWidget);
         expect(tester.takeException(), isNull);
 
-        await tester.tap(_metin('hesap_kayit_basla', dil: dil));
+        final basla = _metin('hesap_kayit_basla', dil: dil);
+        await tester.ensureVisible(basla);
+        await tester.pumpAndSettle();
+        await tester.tap(basla);
         await tester.pumpAndSettle();
 
         final context = tester.element(find.byType(KarsilamaEkrani));

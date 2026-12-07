@@ -6547,17 +6547,21 @@
   "@hesap_kayit_hosgeldin_adsiz": {
     "description": "Kayıt bitince görünen büyük başlık; ad bilinmiyorsa."
   },
-  "hesap_kayit_hosgeldin_aciklama": "Tanışma tamam. Ana sayfada bir tayfaya katılabilir, kendi tayfanı kurabilir ya da Keşfet'te etkinliklere göz atabilirsin.",
+  "hesap_kayit_hosgeldin_aciklama": "Tanışma tamam. Şimdi bir tayfaya katıl ya da kendi tayfanı kur; gerisi birlikte.",
   "@hesap_kayit_hosgeldin_aciklama": {
     "description": "Davet linki olmadan gelen kullanıcının hoş geldin ekranında başlığın altındaki metin."
   },
+  "hesap_kayit_tayfa_kodum_var": "Tayfa kodum var",
+  "@hesap_kayit_tayfa_kodum_var": {
+    "description": "Hoş geldin ekranında kodla katılım sayfasını açan birincil düğme."
+  },
   "hesap_kayit_basla": "Başlayalım",
   "@hesap_kayit_basla": {
-    "description": "Davet linki olmadan gelen kullanıcının hoş geldin ekranındaki tek düğme; sekmeli ana sayfaya (Tayfa sekmesi) geçer."
+    "description": "Davet linki olmadan gelen kullanıcının hoş geldin ekranında iki seçimin altındaki hafif bağlantı düğmesi; seçim yapmadan sekmeli ana sayfaya (Tayfa sekmesi) geçer."
   },
   "hesap_kayit_tayfa_kur": "Kendi tayfamı kur",
   "@hesap_kayit_tayfa_kur": {
-    "description": "Davetle gelen ve katılma isteği onay bekleyen kullanıcının hoş geldin ekranında tayfa oluşturma sihirbazını açan düğme."
+    "description": "Hoş geldin ekranında tayfa oluşturma sihirbazını açan düğme."
   },
   "hesap_kayit_davet_yukleniyor": "Davetin işleniyor",
   "@hesap_kayit_davet_yukleniyor": {
