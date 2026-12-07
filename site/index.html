@@ -98,9 +98,16 @@
   .yakinda { font-size: 0.98rem; color: rgba(250,248,255,.8); }
   /* App Store rozeti: Apple'ın rozeti olduğu gibi (değiştirilmez); en az
      40 px yükseklik, çevresinde rozet yüksekliğinin dörtte biri kadar boşluk
-     (Apple Marketing Guidelines). Android yayında olmadığı için yalnızca not. */
+     (Apple Marketing Guidelines). Birden çok mağazada App Store önce gelir. */
   .magaza { display: inline-block; margin: 12px 0; border-radius: 9px; }
   .magaza img { height: 48px; width: auto; }
+  /* Google Play rozeti Google'ın PNG'si, değiştirilmeden; dosyanın kendi
+     saydam boşluğu var. Görünen rozet App Store rozetiyle aynı yükseklikte
+     (48 px) olsun diye görsel büyütülür, saydam boşluk negatif kenar
+     boşluğuyla dengelenir (tr: 192/250, en: 168/250 görünen alan). */
+  .magaza img.play-tr { height: 62.5px; margin: -7.25px 0; }
+  .magaza img.play-en { height: 71.43px; margin: -11.71px; }
+  footer .tescil { flex-basis: 100%; margin: 0; font-size: .82rem; opacity: .8; }
 
   .sahne { margin-top: clamp(8px, 3vw, 24px); height: clamp(250px, 42vw, 470px); }
   .sahne svg { width: 100%; height: 100%; }
@@ -257,7 +264,7 @@
     <p class="hero-alt">Konvoy, kamp, yürüyüş, balık, oyun ya da halısaha. Tayfam, tayfanın planlarını, duyurularını, sorularını ve sohbetlerini grup sohbetinin karmaşasından çıkarıp tek bir yerde toplar.</p>
     <div class="hero-eylem">
       <a class="magaza" href="https://apps.apple.com/app/id6838638908"><img src="/rozet/app-store-tr.svg" alt="App Store'dan İndirin" width="182" height="48"></a>
-      <span class="yakinda">Android yakında.</span>
+      <a class="magaza" href="https://play.google.com/store/apps/details?id=com.murattarslan.tayfam"><img class="play-tr" src="/rozet/google-play-tr.png" alt="Google Play'den alın" width="162" height="63"></a>
     </div>
   </div>
 
@@ -395,9 +402,9 @@
     <div class="kap kapanis-kutu">
       <div>
         <h2 id="kapanis-baslik">Tayfanı bugün kur</h2>
-        <p class="giris" style="margin-top:16px">Tayfam iPhone'da App Store'da, Android'de çok yakında. Tek yapman gereken tayfanı açıp davet linkini grup sohbetine bırakmak.</p>
+        <p class="giris" style="margin-top:16px">Tayfam App Store'da ve Google Play'de. Tek yapman gereken tayfanı açıp davet linkini grup sohbetine bırakmak.</p>
       </div>
-      <a class="rozet koyu" href="https://apps.apple.com/app/id6838638908">iPhone için indir</a>
+      <a class="rozet koyu" href="/indir/">Uygulamayı indir</a>
     </div>
   </section>
 
@@ -417,6 +424,7 @@
       <a href="/cocuk-guvenligi/">Çocuk güvenliği</a>
     </nav>
     <span>© 2026 Tayfam</span>
+    <p class="tescil">Google Play ve Google Play logosu Google LLC'nin ticari markalarıdır. Apple ve Apple logosu Apple Inc.'in ticari markalarıdır; App Store, Apple Inc.'in hizmet markasıdır.</p>
   </div>
 </footer>
 
