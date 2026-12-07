@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:tayfam/core/api/gen/models.dart';
 import 'package:tayfam/core/medya/medya_gorseli.dart';
+import 'package:tayfam/core/katalog/katalog_notifier.dart';
 import 'package:tayfam/core/katalog/katalog_renkleri.dart';
 import 'package:tayfam/core/tema/tema.dart';
 import 'package:tayfam/l10n/app_localizations.dart';
@@ -10,11 +12,12 @@ import 'package:tayfam/l10n/app_localizations.dart';
 /// yoksa adın ilk harfi. Harf olduğu gibi gösterilir; büyük harfe
 /// çevrilmez (ADR-0008).
 ///
-/// Harf kutusunun rengi tayfanın ilk ilgi alanının rengidir (otomobil
-/// mango, su deniz mavisi, spor nar …; ADR-0004 Notlar); ilgi alanı yoksa
-/// "genel". Renk süstür, bilgi taşımaz. [pasif] ise (onay
+/// Harf kutusunun rengi tayfanın ilk ilgi alanının katalogdaki rengidir
+/// (otomobil mango, su deniz mavisi, spor nar …; ADR-0038); ilgi alanı
+/// yoksa, katalog gelmediyse ya da tanınmıyorsa Genel. Renk süstür, bilgi
+/// taşımaz. [pasif] ise (onay
 /// bekleyen tayfa) nötr çizgi zemini ve ikincil metin.
-class TayfaAvatari extends StatelessWidget {
+class TayfaAvatari extends ConsumerWidget {
   const TayfaAvatari({
     super.key,
     required this.ad,
@@ -57,12 +60,10 @@ class TayfaAvatari extends StatelessWidget {
   final TextStyle? harfStili;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final r = context.renkler;
-    // Renk katalog gerektirmez: anahtardan gelir; tanınmayan anahtar
-    // "genel" görünür.
-    final cift = context.turRenkleri.cift(
-      ilgiAlanlari.isEmpty ? TurRengi.genel : katalogRengi(ilgiAlanlari.first),
+    final cift = context.ilgiRenkleri.cift(
+      turRengi(ref.watch(katalogProvider).value, ilgiAlanlari),
     );
     final zemin = pasif ? r.cizgi : cift.dolgu;
     final yazi = pasif ? r.metinIkincil : cift.ustu;

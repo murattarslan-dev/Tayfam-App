@@ -4,14 +4,15 @@ import 'package:tayfam/core/tema/tayfam_colors.dart';
 import 'package:tayfam/core/tema/tayfam_radii.dart';
 import 'package:tayfam/core/tema/tayfam_sizes.dart';
 import 'package:tayfam/core/tema/tayfam_spacing.dart';
-import 'package:tayfam/core/tema/tayfam_tur_renkleri.dart';
+import 'package:tayfam/core/tema/tayfam_ilgi_renkleri.dart';
 import 'package:tayfam/core/tema/tayfam_typography.dart';
 
 /// Açık ve koyu `ThemeData` (Material 3, ADR-0004).
 ///
 /// `ColorScheme` ve `TextTheme` token'lardan kurulur; [TayfamColors]
-/// tema uzantısı olarak eklenir ve `context.renkler` ile okunur. Etkinlik
-/// türü renkleri [TayfamTurRenkleri] uzantısındadır (`context.turRenkleri`).
+/// tema uzantısı olarak eklenir ve `context.renkler` ile okunur. İlgi alanı
+/// paleti (etkinlik renkleri dahil, ADR-0038) [TayfamIlgiRenkleri]
+/// uzantısındadır (`context.ilgiRenkleri`).
 abstract final class TayfamTheme {
   /// Açık tema.
   static ThemeData acik() => _olustur(TayfamColors.acik, Brightness.light);
@@ -24,20 +25,20 @@ abstract final class TayfamTheme {
   /// ([TayfamColors.markaYuzeyOdak]). `MarkaYuzeyi` bileşeni kullanır.
   static ThemeData markaYuzeyi(ThemeData tema) {
     final r = tema.extension<TayfamColors>()!;
-    // Mor yüzeyde brand dolgulu tür çipi (oyun) görünmez; koyu temanın tür
-    // renkleri (oyun brand-dark + ink) iki temada da kullanılır (Design:
-    // Giriş, "Oyun gecesi" çipi #A98BFF).
+    // Mor yüzeyde brand dolgulu çip (oyun) görünmez; koyu temanın ilgi
+    // alanı renkleri (mor brand-dark + ink) iki temada da kullanılır
+    // (Design: Giriş, "Oyun gecesi" çipi #A98BFF; ADR-0038).
     return _olustur(
       r.markaYuzeyIcin(),
       tema.brightness,
-      turRenkleri: TayfamTurRenkleri.koyu,
+      ilgiRenkleri: TayfamIlgiRenkleri.koyu,
     );
   }
 
   static ThemeData _olustur(
     TayfamColors r,
     Brightness parlaklik, {
-    TayfamTurRenkleri? turRenkleri,
+    TayfamIlgiRenkleri? ilgiRenkleri,
   }) {
     final renkSemasi = ColorScheme(
       brightness: parlaklik,
@@ -110,10 +111,10 @@ abstract final class TayfamTheme {
       colorScheme: renkSemasi,
       extensions: [
         r,
-        turRenkleri ??
+        ilgiRenkleri ??
             (parlaklik == Brightness.dark
-                ? TayfamTurRenkleri.koyu
-                : TayfamTurRenkleri.acik),
+                ? TayfamIlgiRenkleri.koyu
+                : TayfamIlgiRenkleri.acik),
       ],
       fontFamily: TayfamTypography.aile,
       textTheme: metinTemasi,

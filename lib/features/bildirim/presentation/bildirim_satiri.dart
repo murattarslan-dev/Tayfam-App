@@ -10,6 +10,8 @@ import 'package:tayfam/core/tema/tema.dart';
 import 'package:tayfam/features/bildirim/application/bildirim_gruplari.dart';
 import 'package:tayfam/features/bildirim/application/bildirim_hedefi.dart';
 import 'package:tayfam/features/bildirim/application/satir_ici_notifier.dart';
+import 'package:tayfam/features/bildirim/presentation/bildirim_tayfa_etiketi.dart';
+import 'package:tayfam/features/bildirim/presentation/rozet_bildirim_karti.dart';
 import 'package:tayfam/features/tayfa/tayfa.dart';
 import 'package:tayfam/l10n/app_localizations.dart';
 
@@ -27,6 +29,9 @@ import 'package:tayfam/l10n/app_localizations.dart';
 /// Bildirimde içerik gösterilmez (kesin kural 7): metin yalnızca türden,
 /// tayfa adından ve gerekiyorsa kişinin adından ([bildirimKisisi]) kurulur.
 /// Birebir mesaj bildiriminde gönderen adı yoktur.
+///
+/// `badge_earned` ortak satır yerine [RozetBildirimKarti] olarak çizilir
+/// (ADR-0033 §3; PS kararı 2026-12-07); rozet yine adlandırılmaz.
 class BildirimSatiri extends ConsumerWidget {
   const BildirimSatiri({
     super.key,
@@ -49,6 +54,9 @@ class BildirimSatiri extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (bildirim.type == NotificationType.badgeEarned) {
+      return RozetBildirimKarti(bildirim: bildirim, simdi: simdi, onTap: onTap);
+    }
     final m = AppLocalizations.of(context);
     final r = context.renkler;
     final yazi = context.yazi;
@@ -86,7 +94,7 @@ class BildirimSatiri extends ConsumerWidget {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   if (tayfaAdi != null)
-                    _TayfaEtiketi(ad: tayfaAdi, okunmamis: okunmamis),
+                    BildirimTayfaEtiketi(ad: tayfaAdi, kartZemini: okunmamis),
                   Text(
                     bildirimZamani(m, bildirim.createdAt, simdi),
                     style: yazi.labelSmall?.copyWith(
@@ -174,35 +182,6 @@ String bildirimKisiAdi(
     KullaniciAdi(:final ad?) => ad,
     _ => m.bildirim_kisi_bilinmiyor,
   };
-}
-
-/// Satırdaki tayfa adı etiketi (tasarım: 22 px hap, çizgi kenarlı).
-/// Okunmamış satırın tint zemininde kart, okunmuşta sayfa zemini.
-class _TayfaEtiketi extends StatelessWidget {
-  const _TayfaEtiketi({required this.ad, required this.okunmamis});
-
-  final String ad;
-  final bool okunmamis;
-
-  @override
-  Widget build(BuildContext context) {
-    final r = context.renkler;
-    return DecoratedBox(
-      decoration: ShapeDecoration(
-        color: okunmamis ? r.kart : r.zemin,
-        shape: StadiumBorder(
-          side: BorderSide(color: r.cizgi, width: TayfamSizes.kenar),
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: TayfamSpacing.s8),
-        child: Text(
-          ad,
-          style: context.yazi.labelMedium?.copyWith(color: r.metinGovde),
-        ),
-      ),
-    );
-  }
 }
 
 /// Arkadaşlık isteği ve tayfa davetinin Reddet / Kabul et (Katıl),

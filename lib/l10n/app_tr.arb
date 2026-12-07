@@ -16688,5 +16688,17 @@
   "reklam_karti_erisilebilirlik": "Reklam",
   "@reklam_karti_erisilebilirlik": {
     "description": "Ekran okuyucuda reklam kartının bölge etiketi (ADR-0037 §4)."
+  },
+  "rozet_kart_baslik": "Yeni rozet!",
+  "@rozet_kart_baslik": {
+    "description": "Bildirim listesindeki rozet kartının başlığı (badge_earned); rozeti adlandırmaz (kesin kural 7)."
+  },
+  "rozet_kart_profilde_gor": "Profilinde gör",
+  "@rozet_kart_profilde_gor": {
+    "description": "Rozet kartının eylemi (kişisel rozet): kendi profilini açar."
+  },
+  "rozet_kart_tayfada_gor": "Tayfada gör",
+  "@rozet_kart_tayfada_gor": {
+    "description": "Rozet kartının eylemi (tayfa rozeti): tayfanın ana sayfasını açar."
   }
 }

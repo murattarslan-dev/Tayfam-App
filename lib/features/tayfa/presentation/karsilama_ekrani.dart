@@ -380,7 +380,7 @@ class _TurHapi extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final r = context.renkler;
-    final cift = context.turRenkleri.cift(tur.renk);
+    final cift = context.ilgiRenkleri.cift(tur.renk);
     return DecoratedBox(
       decoration: BoxDecoration(
         color: r.kart,

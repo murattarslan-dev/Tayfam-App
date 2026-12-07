@@ -217,7 +217,7 @@ class TurKutusu extends StatelessWidget {
   Widget build(BuildContext context) {
     final m = AppLocalizations.of(context);
     final r = context.renkler;
-    final cift = context.turRenkleri.cift(gorunum.renk);
+    final cift = context.ilgiRenkleri.cift(gorunum.renk);
     final acik = !guncellemeGerekli && onSecildi != null;
     return OdakCercevesi(
       koseler: TayfamRadii.secimKoseleri,

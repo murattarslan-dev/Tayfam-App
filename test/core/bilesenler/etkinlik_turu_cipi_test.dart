@@ -8,20 +8,20 @@ import 'package:tayfam/core/katalog/katalog.dart';
 import 'package:tayfam/core/katalog/katalog_notifier.dart';
 import 'package:tayfam/core/katalog/tanitim_turleri.dart';
 import 'package:tayfam/core/tema/tayfam_sizes.dart';
-import 'package:tayfam/core/tema/tayfam_tur_renkleri.dart';
+import 'package:tayfam/core/tema/tayfam_ilgi_renkleri.dart';
 
 import '../katalog/sahte_katalog.dart';
 import 'bilesen_test_yardimcisi.dart';
 
 /// Test kataloğundaki türler: anahtar, ad, ikon ve renk anahtarı.
 const _turler = [
-  ('convoy', 'Konvoy', Icons.directions_car, TurRengi.konvoy),
-  ('camp', 'Kamp', Icons.cabin, TurRengi.kamp),
-  ('hike', 'Doğa yürüyüşü', Icons.hiking, TurRengi.yuruyus),
-  ('fishing', 'Balıkçılık', Icons.phishing, TurRengi.balik),
-  ('gaming', 'Video oyunu', Icons.sports_esports, TurRengi.oyun),
-  ('sports', 'Spor (diğer)', Icons.sports, TurRengi.spor),
-  ('general', 'Genel', Icons.event, TurRengi.genel),
+  ('convoy', 'Konvoy', Icons.directions_car, IlgiRengi.mango),
+  ('camp', 'Kamp', Icons.cabin, IlgiRengi.orman),
+  ('hike', 'Doğa yürüyüşü', Icons.hiking, IlgiRengi.orman),
+  ('fishing', 'Balıkçılık', Icons.phishing, IlgiRengi.deniz),
+  ('gaming', 'Video oyunu', Icons.sports_esports, IlgiRengi.mor),
+  ('sports', 'Spor (diğer)', Icons.sports, IlgiRengi.nar),
+  ('general', 'Genel', Icons.event, IlgiRengi.genel),
 ];
 
 void main() {
@@ -71,15 +71,15 @@ void main() {
       );
       expect(
         (kutu.decoration as BoxDecoration).color,
-        TayfamTurRenkleri.koyu.cift(TurRengi.oyun).dolgu,
+        TayfamIlgiRenkleri.koyu.cift(IlgiRengi.mor).dolgu,
       );
     });
   }
 
   for (final mod in temalar) {
     final renkler = mod == ThemeMode.dark
-        ? TayfamTurRenkleri.koyu
-        : TayfamTurRenkleri.acik;
+        ? TayfamIlgiRenkleri.koyu
+        : TayfamIlgiRenkleri.acik;
     for (final (anahtar, ad, ikon, renk) in _turler) {
       testWidgets('${mod.name}: $anahtar katalogdaki adı, ikonu ve rengi', (
         tester,
@@ -185,6 +185,51 @@ void main() {
       expect(find.byIcon(Icons.forest), findsOneWidget);
       expect(find.byType(TurCipi), findsOneWidget);
     });
+
+    // Her ilgi alanı katalogdaki renk anahtarıyla; bilinmeyen anahtar
+    // (eski_alan: "gelecek_renk") Genel rengiyle çizilir (ADR-0038).
+    const ilgiler = [
+      ('automotive', 'Otomobil ve motor', IlgiRengi.mango),
+      ('nature', 'Doğa', IlgiRengi.orman),
+      ('water', 'Su', IlgiRengi.deniz),
+      ('sports', 'Spor', IlgiRengi.nar),
+      ('games', 'Oyun', IlgiRengi.mor),
+      ('eski_alan', 'Eski ilgi alanı', IlgiRengi.genel),
+      ('general', 'Genel', IlgiRengi.lavanta),
+    ];
+    for (final (anahtar, _, _) in ilgiler) {
+      ortakTestler(
+        () => IlgiAlaniCipi(anahtar: anahtar),
+        overrides: () => [katalogOverride()],
+      );
+    }
+    for (final mod in temalar) {
+      final renkler = mod == ThemeMode.dark
+          ? TayfamIlgiRenkleri.koyu
+          : TayfamIlgiRenkleri.acik;
+      for (final (anahtar, ad, renk) in ilgiler) {
+        testWidgets('${mod.name}: $anahtar ilgi alanı rengi ${renk.name}', (
+          tester,
+        ) async {
+          await bileseniAc(
+            tester,
+            IlgiAlaniCipi(anahtar: anahtar),
+            mod: mod,
+            overrides: [katalogOverride()],
+          );
+          final cift = renkler.cift(renk);
+          final kutu = tester.widget<DecoratedBox>(
+            find.descendant(
+              of: find.byType(IlgiAlaniCipi),
+              matching: find.byType(DecoratedBox),
+            ),
+          );
+          expect((kutu.decoration as BoxDecoration).color, cift.dolgu);
+          // Renk tek başına anlam taşımaz: ad her zaman yazılı.
+          expect(cizilenStil(tester, find.text(ad)).color, cift.ustu);
+        });
+      }
+    }
 
     testWidgets('katalog gelmeden çizilmez', (tester) async {
       await bileseniAc(

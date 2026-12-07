@@ -16,7 +16,7 @@ olarak anar.
 | [0001](0001-durum-yonetimi-riverpod.md) | Durum yönetimi ve bağımlılık enjeksiyonu: Riverpod | Kabul edildi |
 | [0002](0002-modul-yapisi.md) | Modül yapısı, klasör düzeni ve modül kayıtları | Kabul edildi |
 | [0003](0003-gezinme-iskeleti.md) | Gezinme iskeleti ve yönlendirme | Kabul edildi (sekme listesi: ADR-0030) |
-| [0004](0004-tema-ve-bilesen-dili.md) | Tema, token'lar ve bileşen dili | Kabul edildi |
+| [0004](0004-tema-ve-bilesen-dili.md) | Tema, token'lar ve bileşen dili | Kabul edildi; tür renkleri 0038 ile ilgi alanı paletine geçti |
 | [0005](0005-api-istemcisi.md) | API istemcisi, kod üretimi, token yenileme ve hata eşlemesi | Kabul edildi |
 | [0006](0006-onbellek-ve-cevrimdisi-kuyruk.md) | Önbellek ve çevrimdışı kuyruk: yalnızca bellekte | Kabul edildi |
 | [0007](0007-websocket.md) | WebSocket bağlantısı, abonelikler ve mesaj gönderimi | Kabul edildi |
@@ -50,6 +50,7 @@ olarak anar.
 | [0035](0035-cift-dil-tr-en.md) | Çift dil (Türkçe + İngilizce) | Kabul edildi; §8 site maddesi 0036 ile kapandı |
 | [0036](0036-site-cift-dil.md) | Site çift dil (tayfam.app, Türkçe + İngilizce) | Kabul edildi |
 | [0037](0037-native-reklam-kartlari.md) | Native reklam kartları (AdMob, kişiselleştirilmemiş, katalog bağlamı) | Önerildi |
+| [0038](0038-ilgi-alani-paleti-ve-etkinlik-rengi.md) | İlgi alanı paleti ve etkinlik rengi (renk anahtarı katalogda, palet istemcide) | Kabul edildi |
 
 ## Şablon
 
