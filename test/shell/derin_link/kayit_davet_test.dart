@@ -66,7 +66,9 @@ String _durum(WidgetTester tester) =>
     tester.container().read(kayitDavetProvider).toString();
 
 void main() {
-  testWidgets('linksiz: hoş geldin ekranı iki seçenekle', (tester) async {
+  testWidgets('linksiz: hoş geldin ekranı iki seçenek ve "Başlayalım" ile', (
+    tester,
+  ) async {
     final tasima = await _ac(
       tester,
       link: null,
@@ -75,6 +77,8 @@ void main() {
 
     expect(find.byType(KayitHosGeldinEkrani), findsOneWidget);
     expect(_metin('hesap_kayit_tayfa_kodum_var'), findsOneWidget);
+    expect(_metin('hesap_kayit_tayfa_kur'), findsOneWidget);
+    expect(_metin('hesap_kayit_basla'), findsOneWidget);
     expect(tasima.giden('POST', '/v1/invite-joins'), isEmpty);
   });
 

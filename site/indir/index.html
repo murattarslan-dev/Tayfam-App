@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tayfam'ı indir – Tayfam</title>
+<meta name="description" content="Tayfam'ı App Store'dan ya da Google Play'den indir.">
+<meta name="theme-color" content="#5B2BE0">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="tr" href="https://tayfam.app/indir/">
+<link rel="alternate" hreflang="en" href="https://tayfam.app/en/indir/">
+<link rel="alternate" hreflang="x-default" href="https://tayfam.app/indir/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --turkuaz: #00C2A8;
+    --mercan: #FF3D68;
+    --mor: #5B2BE0;
+    --gece: #1B1036;
+    --safak: #FFB000;
+    --krem: #FAF8FF;
+    --lavanta: #5A5275;
+    --govde: #3F3758;
+    --cizgi: #E6E1F5;
+    --kart: #FFFFFF;
+    --mango-ton: #FFF0CC;
+    --bal: #7A5A1E;
+    --font: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --genislik: 1120px;
+    --metin: 44rem;
+    --kenar: clamp(16px, 5vw, 48px);
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--krem);
+    color: var(--gece);
+    font-family: var(--font);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    font-optical-sizing: auto;
+  }
+  img, svg { display: block; max-width: 100%; }
+  a { color: inherit; }
+  /* Odak: açık zeminde brand, mor/koyu zeminde mango (Tasarım Standartları). */
+  :focus-visible { outline: 3px solid var(--mor); outline-offset: 3px; border-radius: 6px; }
+  .ust :focus-visible, footer :focus-visible { outline-color: var(--safak); }
+
+  .kap { max-width: var(--genislik); margin: 0 auto; padding: 0 var(--kenar); }
+
+  h1, h2, h3 { line-height: 1.08; margin: 0; letter-spacing: -0.02em; }
+  h1 { font-size: clamp(2rem, 4.6vw, 3.2rem); font-weight: 750; }
+  h2 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; margin-top: 48px; margin-bottom: 14px; }
+  h3 { font-size: 1.1rem; font-weight: 700; letter-spacing: -0.01em; margin-top: 28px; margin-bottom: 10px; }
+  p { margin: 0 0 14px; }
+
+  .ust { background: var(--mor); color: var(--krem); }
+  .ust .kap { display: flex; align-items: center; justify-content: space-between; padding-top: 22px; padding-bottom: 22px; }
+  .marka { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 800; font-size: 1.45rem; letter-spacing: -0.03em; }
+  .marka svg { width: 36px; height: 36px; }
+
+  main { padding: clamp(40px, 7vw, 72px) 0 clamp(64px, 10vw, 120px); }
+  .yazi { max-width: var(--metin); color: var(--govde); }
+  .yazi h1, .yazi h2, .yazi h3, .yazi strong { color: var(--gece); }
+  .surum { color: var(--lavanta); font-size: .98rem; margin-top: 12px; margin-bottom: 28px; }
+  .yazi ul { margin: 0 0 14px; padding-left: 1.2em; }
+  .yazi li { margin: 6px 0; }
+
+
+  footer { background: var(--gece); color: rgba(250,248,255,.75); padding: 32px 0; font-size: .95rem; }
+  footer .kap { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; align-items: center; }
+  footer .marka { color: var(--krem); font-size: 1.2rem; }
+  footer .marka svg { width: 28px; height: 28px; }
+
+  footer .yasal { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+  footer .yasal a { color: var(--krem); text-underline-offset: 3px; padding: 6px 0; }
+
+  /* Mağaza (ADR-0013 Notlar 2026-12-07): Apple'ın rozeti olduğu gibi; en az
+     40 px yükseklik, çevresinde rozet yüksekliğinin dörtte biri kadar boşluk.
+     Birden çok mağazada App Store önce gelir. */
+  .giris { font-size: 1.2rem; color: var(--lavanta); margin-top: 16px; }
+  .magaza-satiri { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; margin: 16px 0 8px; }
+  .magaza { display: inline-block; margin: 12px 0; border-radius: 9px; }
+  .magaza img { height: 48px; width: auto; }
+  /* Google Play rozeti Google'ın PNG'si, değiştirilmeden; dosyanın kendi
+     saydam boşluğu var. Görünen rozet App Store rozetiyle aynı yükseklikte
+     (48 px) olsun diye görsel büyütülür, saydam boşluk negatif kenar
+     boşluğuyla dengelenir (tr: 192/250, en: 168/250 görünen alan). */
+  .magaza img.play-tr { height: 62.5px; margin: -7.25px 0; }
+  .magaza img.play-en { height: 71.43px; margin: -11.71px; }
+  footer .tescil { flex-basis: 100%; margin: 0; font-size: .82rem; opacity: .8; }
+  .kutu { margin-top: 40px; padding: 20px 22px; border: 1px solid var(--cizgi); border-radius: 18px; background: var(--kart); }
+  .kutu h2 { margin-top: 0; }
+  .kutu p:last-child { margin-bottom: 0; }
+
+  /* Dil seçimi (ADR-0036): yalnızca bağlantı, JavaScript yok. */
+  .dil { display: flex; align-items: center; gap: 2px; font-size: .95rem; font-weight: 700; }
+  .dil a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 10px; border-radius: 999px; text-underline-offset: 3px; }
+  .dil a[aria-current="page"] { text-decoration: none; background: rgba(250,248,255,.18); }
+  .dil span { opacity: .6; }
+</style>
+</head>
+<body>
+
+<header class="ust">
+  <div class="kap">
+    <a class="marka" href="/" aria-label="Tayfam ana sayfa">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M16 14 H32 Q40 14 40 22 V26 Q40 32 34 32 H14 Q8 32 8 26 V22 Q8 14 16 14 Z" fill="#FFB000"/><path d="M60 14 H84 Q92 14 92 22 V26 Q92 32 86 32 H58 Q52 32 52 26 V22 Q52 14 60 14 Z" fill="#FF3D68"/><path d="M60 44 H84 Q92 44 92 52 V56 Q92 64 84 64 H64 Q52 64 52 52 Q52 44 60 44 Z" fill="#00C2A8"/><path d="M18 44 H30 Q40 44 40 54 V64 Q40 76 52 76 H84 Q92 76 92 84 Q92 92 84 92 H18 Q8 92 8 82 V54 Q8 44 18 44 Z" fill="#FAF8FF"/></svg>
+      tayfam
+    </a>
+    <nav class="dil" aria-label="Dil"><a href="/indir/" hreflang="tr" lang="tr" aria-current="page">TR</a><span aria-hidden="true">|</span><a href="/en/indir/" hreflang="en" lang="en">EN</a></nav>
+  </div>
+</header>
+
+<main>
+  <div class="kap">
+    <div class="yazi">
+      <h1>Tayfam'ı indir</h1>
+      <p class="giris">Kulübünün ya da arkadaş grubunun etkinlikleri, duyuruları, soruları ve sohbetleri tek yerde.</p>
+      <div class="magaza-satiri">
+        <a class="magaza" href="https://apps.apple.com/app/id6838638908"><img src="/rozet/app-store-tr.svg" alt="App Store'dan İndirin" width="182" height="48"></a>
+        <a class="magaza" href="https://play.google.com/store/apps/details?id=com.murattarslan.tayfam"><img class="play-tr" src="/rozet/google-play-tr.png" alt="Google Play'den alın" width="162" height="63"></a>
+      </div>
+      <section class="kutu" aria-labelledby="davet-baslik">
+        <h2 id="davet-baslik">Bir davet ya da QR linkiyle mi geldin?</h2>
+        <p>Bu link Tayfam uygulamasında açılır. Uygulamayı App Store'dan ya da Google Play'den kurup giriş yaptıktan sonra sana gönderilen linke yeniden dokun; tayfaya katılma ekranı açılır.</p>
+        <p>Linkteki davet kodu bu sayfaya ve mağazaya iletilmez.</p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="kap">
+    <a class="marka" href="/" aria-label="Tayfam ana sayfa">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M16 14 H32 Q40 14 40 22 V26 Q40 32 34 32 H14 Q8 32 8 26 V22 Q8 14 16 14 Z" fill="#FFB000"/><path d="M60 14 H84 Q92 14 92 22 V26 Q92 32 86 32 H58 Q52 32 52 26 V22 Q52 14 60 14 Z" fill="#FF3D68"/><path d="M60 44 H84 Q92 44 92 52 V56 Q92 64 84 64 H64 Q52 64 52 52 Q52 44 60 44 Z" fill="#00C2A8"/><path d="M18 44 H30 Q40 44 40 54 V64 Q40 76 52 76 H84 Q92 76 92 84 Q92 92 84 92 H18 Q8 92 8 82 V54 Q8 44 18 44 Z" fill="#A98BFF"/></svg>
+      tayfam
+    </a>
+    <nav class="yasal" aria-label="Yasal">
+      <a href="/gizlilik">Gizlilik</a>
+      <a href="/kullanim-kosullari">Kullanım koşulları</a>
+      <a href="/hesap-silme/">Hesap silme</a>
+      <a href="/cocuk-guvenligi/">Çocuk güvenliği</a>
+    </nav>
+    <span>© 2026 Tayfam</span>
+    <p class="tescil">Google Play ve Google Play logosu Google LLC'nin ticari markalarıdır. Apple ve Apple logosu Apple Inc.'in ticari markalarıdır; App Store, Apple Inc.'in hizmet markasıdır.</p>
+  </div>
+</footer>
+
+</body>
+</html>

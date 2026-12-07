@@ -60,9 +60,29 @@ void main() {
     });
 
     test('bayrak kapandıysa hoş geldin ekranından çıkılabiliyor', () {
-      expect(_yonlendir('/tanisma-tamam'), isNull);
       expect(_yonlendir('/tayfa-olustur'), isNull);
       expect(_yonlendir('/tanisma-tamam', davetBekliyor: true), '/davet');
+    });
+
+    // T-72: tayfasız yeni kullanıcı sekmesi olmayan hoş geldin ekranında
+    // mahsur kalıyordu; bayrak kapanınca bu adres ana adrese çevrilir.
+    test('bayraksız hoş geldin adresi ana adrese (kabuğa) çevriliyor', () {
+      expect(_yonlendir('/tanisma-tamam'), '/karsilama');
+      expect(
+        _yonlendir('/tanisma-tamam', aktifTayfaId: ornekTayfaId),
+        '/t/$ornekTayfaId',
+      );
+      expect(_yonlendir('/tanisma-tamam', tayfalarBekleniyor: true), '/acilis');
+    });
+
+    test('tayfasız kullanıcı sekmelerde serbest dolaşıyor', () {
+      for (final adres in ['/karsilama', '/sohbet', '/kesfet', '/profil']) {
+        expect(
+          _yonlendir(adres, etkinTayfalar: const {}),
+          isNull,
+          reason: adres,
+        );
+      }
     });
 
     test('age-blocked: yalnızca bilgi ekranı, yeniden deneme yok', () {

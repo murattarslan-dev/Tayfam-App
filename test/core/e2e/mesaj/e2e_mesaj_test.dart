@@ -312,6 +312,36 @@ void main() {
       expect(_gonderimler(s), isEmpty);
     });
 
+    test('alıcı sonradan kaydolursa tekrar denemede gönderilir (önbellekteki '
+        'boş liste tazelenir)', () async {
+      // T-73: ilk denemede alıcının cihazı yok; boş liste önbelleğe girer.
+      await expectLater(
+        a.gonder(can, 'Merhaba', istek: '9b000000-0000-4000-8000-000000000073'),
+        throwsA(
+          isA<ApiProblem>().having(
+            (p) => p.type,
+            'type',
+            ProblemType.e2eRecipientUnavailable,
+          ),
+        ),
+      );
+      // Alıcı (ör. yeni kurulan iOS uygulaması) cihazını kaydeder.
+      final c = SahteE2eIstemcisi(s, can, tohum: 90);
+      await c.hazirla();
+      // "Tekrar dene": aynı iş, aynı client_request_id.
+      final icerik = await a.gonder(
+        can,
+        'Merhaba',
+        istek: '9b000000-0000-4000-8000-000000000073',
+      );
+      expect(icerik.metin, 'Merhaba');
+      final gonderim = _gonderimler(s).single;
+      expect(
+        _zarflar(gonderim).single['device_id'],
+        s.oturumCihazi(c.tasima.oturum)!.id,
+      );
+    });
+
     test('kimlik anahtarı değişirse (TOFU) uyarı', () async {
       await a.gonder(ayse, 'Bir');
       final hedef = s.oturumCihazi(b.tasima.oturum)!;

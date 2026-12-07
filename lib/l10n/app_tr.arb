@@ -6555,6 +6555,10 @@
   "@hesap_kayit_tayfa_kodum_var": {
     "description": "Hoş geldin ekranında kodla katılım sayfasını açan birincil düğme."
   },
+  "hesap_kayit_basla": "Başlayalım",
+  "@hesap_kayit_basla": {
+    "description": "Davet linki olmadan gelen kullanıcının hoş geldin ekranında iki seçimin altındaki hafif bağlantı düğmesi; seçim yapmadan sekmeli ana sayfaya (Tayfa sekmesi) geçer."
+  },
   "hesap_kayit_tayfa_kur": "Kendi tayfamı kur",
   "@hesap_kayit_tayfa_kur": {
     "description": "Hoş geldin ekranında tayfa oluşturma sihirbazını açan düğme."

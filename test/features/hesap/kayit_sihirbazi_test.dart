@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:tayfam/core/api/gen/problem_type.dart';
+import 'package:tayfam/core/bilesenler/cerceveli_eylem.dart';
 import 'package:tayfam/core/bilesenler/tayfam_logo.dart';
 import 'package:tayfam/core/oturum/oturum_durumu.dart';
 import 'package:tayfam/core/tema/tayfam_colors.dart';
@@ -388,7 +389,9 @@ void main() {
     );
 
     for (final tema in _temalar) {
-      testWidgets('linksiz: iki seçenek (${tema.name}, 2×)', (tester) async {
+      testWidgets('linksiz: iki seçenek ve "Başlayalım" (${tema.name}, 2×)', (
+        tester,
+      ) async {
         ikiKatYazi(tester);
         await hosGeldinAc(tester, tema: tema);
 
@@ -396,6 +399,11 @@ void main() {
         expect(_metin('hesap_kayit_hosgeldin_aciklama'), findsOneWidget);
         expect(_metin('hesap_kayit_tayfa_kodum_var'), findsOneWidget);
         expect(_metin('hesap_kayit_tayfa_kur'), findsOneWidget);
+        // Seçim yapmadan ana sayfaya geçen hafif düğme (T-72).
+        expect(
+          find.widgetWithText(BaglantiEylemi, arbMetni('hesap_kayit_basla')),
+          findsOneWidget,
+        );
         expect(tester.takeException(), isNull);
       });
 
@@ -410,6 +418,7 @@ void main() {
         expect(_metin('hesap_kayit_davet_onay_bekliyor'), findsOneWidget);
         expect(_metin('hesap_kayit_tamam'), findsOneWidget);
         expect(_metin('hesap_kayit_tayfa_kodum_var'), findsNothing);
+        expect(_metin('hesap_kayit_basla'), findsNothing);
         expect(tester.takeException(), isNull);
       });
     }
