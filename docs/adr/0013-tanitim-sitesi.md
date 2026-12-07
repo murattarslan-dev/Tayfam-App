@@ -155,3 +155,26 @@ Platform sahibi site için ayrı bir repo istemiyor.
   (JavaScript ve Pages Function yok kuralı aynen). İngilizce yasal metinler
   aynı sürümün çevirisidir, bağlayıcı metin Türkçedir. Ayrıntı:
   [ADR-0036](0036-site-cift-dil.md).
+- **2026-12-07 (platform sahibi; T-44 ilk aşama):** iOS uygulaması App
+  Store'da herkese açık yayında (`https://apps.apple.com/app/id6838638908`,
+  bölgesiz adres). Platform sahibinin 2026-11-27 kararı (`tayfam/12-magaza-ve-yayin.md`
+  §6) uygulandı:
+  - Ana sayfada (`/`, `/en/`) Apple'ın resmî "App Store'dan İndirin" /
+    "Download on the App Store" rozeti (`site/rozet/`, Apple'ın dosyası
+    değiştirilmeden; 48 px yükseklik, çevresinde en az rozet yüksekliğinin
+    dörtte biri boşluk). Google Play kapalı testte olduğu için Play
+    bağlantısı yok, yerine "Android yakında" notu; Play herkese açık yayına
+    geçince ikinci aşamada Play rozeti eklenir. Alt bilgideki yasal
+    bağlantılar korunur.
+  - Uygulama kurulu değilken açılan `/davet`, `/q` ve `/r/*` artık Play'e
+    değil, mağaza düğmelerinin bulunduğu `/indir/` (`/en/indir/`) sayfasına
+    302 ile gider. Davet ve QR hedefindeki boş fragment (`/indir/#`) token'ın
+    yeni adrese geçmesini önler (yukarıdaki 2026-11-11 kuralı aynen). Sayfa
+    "uygulamayı kurduktan sonra linke yeniden dokun" der. Yönlendirme dilsizdir
+    (Türkçe sayfa, TR | EN bağlantısıyla; ADR-0036 §1).
+  - 2026-11-11 notundaki "iOS gelince Pages Function ile `User-Agent`'a göre
+    App Store ayrımı" **uygulanmadı**: tek statik sayfa her iki mağazayı
+    gösterir, kullanıcı seçer. Site JavaScript'siz kalır, Pages Function
+    yoktur (§3).
+  - `test/site/site_magaza_test.dart` yönlendirmeleri, iki dildeki rozeti ve
+    sitede Play bağlantısı olmamasını sabitler.

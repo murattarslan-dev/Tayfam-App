@@ -37,6 +37,9 @@ uygulama ve mağaza kayıtları mevcut Türkçe adreslere bağlıdır.
   ekranlarına verilecek sabit adreslerdir.
 - Davet, QR ve referans linkleri (`/davet`, `/q`, `/r/*`) dilsizdir; tek
   adres, iki dil (mağaza sayfası cihaz diline göre açılır).
+  *Not (T-44, 2026-12-07):* Bu linkler artık Türkçe `/indir/` sayfasına
+  gider (TR | EN bağlantısıyla; İngilizcesi `/en/indir/`); otomatik dil
+  seçimi yine yok (ADR-0013 Notlar 2026-12-07).
 
 ### 2. Dil seçimi ve işaretleme
 
