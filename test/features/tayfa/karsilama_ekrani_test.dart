@@ -8,7 +8,7 @@ import 'package:tayfam/core/katalog/tanitim_turleri.dart';
 import 'package:tayfam/core/oturum/oturum_durumu.dart';
 import 'package:tayfam/core/tema/tayfam_colors.dart';
 import 'package:tayfam/core/tema/tayfam_radii.dart';
-import 'package:tayfam/core/tema/tayfam_tur_renkleri.dart';
+import 'package:tayfam/core/tema/tayfam_ilgi_renkleri.dart';
 import 'package:tayfam/features/tayfa/presentation/kodla_katilma_sayfasi.dart';
 import 'package:tayfam/features/tayfa/tayfa.dart';
 
@@ -89,8 +89,8 @@ void main() {
   for (final mod in [ThemeMode.light, ThemeMode.dark]) {
     testWidgets('${mod.name}: her tür hapı kendi renginde', (tester) async {
       final t = mod == ThemeMode.dark
-          ? TayfamTurRenkleri.koyu
-          : TayfamTurRenkleri.acik;
+          ? TayfamIlgiRenkleri.koyu
+          : TayfamIlgiRenkleri.acik;
       ekranBoyutu(tester);
       await widgetAc(tester, const KarsilamaEkrani(), themeMode: mod);
 

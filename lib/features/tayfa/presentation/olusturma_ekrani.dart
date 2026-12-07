@@ -362,7 +362,7 @@ class IlgiKarti extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final r = context.renkler;
-    final cift = context.turRenkleri.cift(gorunum.renk);
+    final cift = context.ilgiRenkleri.cift(gorunum.renk);
     final onDegisti = this.onDegisti;
     return OdakCercevesi(
       koseler: TayfamRadii.secimKoseleri,

@@ -9,9 +9,11 @@ import 'package:tayfam/core/katalog/katalog.dart';
 import 'package:tayfam/core/katalog/katalog_metni.dart';
 import 'package:tayfam/core/katalog/katalog_notifier.dart';
 import 'package:tayfam/core/katalog/katalog_renkleri.dart';
-import 'package:tayfam/core/tema/tayfam_tur_renkleri.dart';
+import 'package:tayfam/core/tema/tayfam_ilgi_renkleri.dart';
 
 /// Bir türün ya da ilgi alanının görünümü: ad, ikon ve renk anahtarı.
+/// Renk ilgi alanının katalogdaki rengidir; türün rengi ana ilgi alanının
+/// rengidir (ADR-0038).
 ///
 /// [ad] katalog metnidir (düz metin, kırpılmış; ADR-0024 §2). Katalog
 /// gelmediyse ya da kayıt katalogda yoksa `null`'dır; çağıran çeviri
@@ -26,11 +28,12 @@ final class KatalogGorunumu {
 
   final String? ad;
   final IconData ikon;
-  final TurRengi renk;
+  final IlgiRengi renk;
 }
 
 /// [tur] tanımının görünümü. İkon: türün ikonu → ana ilgi alanının ikonu →
-/// genel ikon. [katalog] ilgi alanının ikonunu bulmak içindir.
+/// genel ikon. Renk: ana ilgi alanının rengi → Genel. [katalog] ilgi
+/// alanının ikonunu ve rengini bulmak içindir.
 KatalogGorunumu turTanimiGorunumu(
   CatalogEventType tur,
   Katalog? katalog,
@@ -43,11 +46,11 @@ KatalogGorunumu turTanimiGorunumu(
         ? null
         : katalog?.ilgiAlani(tur.interestKeys.first)?.icon,
   ),
-  renk: katalogRengi(tur.key, ilgiAlanlari: tur.interestKeys),
+  renk: turRengi(katalog, tur.interestKeys),
 );
 
 /// [anahtar] türünün görünümü; [tanim] yoksa (katalog gelmedi, tür
-/// tanınmıyor) ad `null`, ikon genel ikondur. Renk anahtardan gelir.
+/// tanınmıyor) ad `null`, ikon genel ikon, renk Genel'dir.
 KatalogGorunumu turGorunumu(
   String anahtar,
   CatalogEventType? tanim,
@@ -55,10 +58,10 @@ KatalogGorunumu turGorunumu(
   String dil,
 ) => tanim != null
     ? turTanimiGorunumu(tanim, katalog, dil)
-    : KatalogGorunumu(
+    : const KatalogGorunumu(
         ad: null,
         ikon: katalogGenelIkonu,
-        renk: katalogRengi(anahtar),
+        renk: IlgiRengi.genel,
       );
 
 /// [anahtar] ilgi alanının görünümü; katalogda yoksa ad `null`.
@@ -71,7 +74,7 @@ KatalogGorunumu ilgiAlaniGorunumu(
   return KatalogGorunumu(
     ad: katalogAdi(ilgi?.labels, dil),
     ikon: katalogIkonu(ilgi?.icon),
-    renk: katalogRengi(anahtar),
+    renk: ilgiAlaniRengi(katalog, anahtar),
   );
 }
 

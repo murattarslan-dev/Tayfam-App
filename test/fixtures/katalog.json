@@ -10,7 +10,8 @@
       },
       "icon": "directions_car",
       "status": "active",
-      "default_widgets": []
+      "default_widgets": [],
+      "color": "mango"
     },
     {
       "key": "nature",
@@ -22,7 +23,8 @@
       "status": "active",
       "default_widgets": [
         "stats"
-      ]
+      ],
+      "color": "orman"
     },
     {
       "key": "water",
@@ -32,7 +34,8 @@
       },
       "icon": "water",
       "status": "active",
-      "default_widgets": []
+      "default_widgets": [],
+      "color": "deniz"
     },
     {
       "key": "sports",
@@ -42,7 +45,8 @@
       },
       "icon": "sports",
       "status": "active",
-      "default_widgets": []
+      "default_widgets": [],
+      "color": "nar"
     },
     {
       "key": "games",
@@ -52,7 +56,8 @@
       },
       "icon": "casino",
       "status": "active",
-      "default_widgets": []
+      "default_widgets": [],
+      "color": "mor"
     },
     {
       "key": "eski_alan",
@@ -62,7 +67,8 @@
       },
       "icon": "event",
       "status": "retired",
-      "default_widgets": []
+      "default_widgets": [],
+      "color": "gelecek_renk"
     },
     {
       "key": "general",
@@ -72,7 +78,8 @@
       },
       "icon": "event",
       "status": "active",
-      "default_widgets": []
+      "default_widgets": [],
+      "color": "lavanta"
     }
   ],
   "event_types": [

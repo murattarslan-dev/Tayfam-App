@@ -1105,7 +1105,7 @@ class _OnizlemeAdimi extends ConsumerWidget {
       katalogDili(context),
     );
     final turAdi = gorunum.ad ?? m.katalog_tur_bilinmiyor;
-    final cift = context.turRenkleri.cift(gorunum.renk);
+    final cift = context.ilgiRenkleri.cift(gorunum.renk);
     final baslangic = t.baslangic;
     final bitis = t.bitis;
     final yer = t.yer;

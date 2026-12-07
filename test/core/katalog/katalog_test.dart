@@ -8,7 +8,7 @@ import 'package:tayfam/core/katalog/katalog.dart';
 import 'package:tayfam/core/katalog/katalog_gorunumu.dart';
 import 'package:tayfam/core/katalog/katalog_metni.dart';
 import 'package:tayfam/core/katalog/katalog_renkleri.dart';
-import 'package:tayfam/core/tema/tayfam_tur_renkleri.dart';
+import 'package:tayfam/core/tema/tayfam_ilgi_renkleri.dart';
 
 import 'sahte_katalog.dart';
 
@@ -182,29 +182,76 @@ void main() {
       );
       expect(gorunum.ad, 'Örnek alanlar');
       expect(gorunum.ikon, Icons.event);
-      expect(gorunum.renk, TurRengi.genel);
+      expect(gorunum.renk, IlgiRengi.genel);
     });
 
     test('katalogda olmayan tür: ad yok, genel ikon', () {
       final gorunum = turGorunumu('yepyeni_tur', null, katalog, 'tr');
       expect(gorunum.ad, isNull);
       expect(gorunum.ikon, katalogGenelIkonu);
-      expect(gorunum.renk, TurRengi.genel);
+      expect(gorunum.renk, IlgiRengi.genel);
     });
 
-    test('katalog gelmeden renk yine anahtardan gelir', () {
-      expect(turGorunumu('convoy', null, null, 'tr').renk, TurRengi.konvoy);
-      expect(ilgiAlaniGorunumu('water', null, 'tr').renk, TurRengi.balik);
+    test('katalog gelmeden renk Genel', () {
+      expect(turGorunumu('convoy', null, null, 'tr').renk, IlgiRengi.genel);
+      expect(ilgiAlaniGorunumu('water', null, 'tr').renk, IlgiRengi.genel);
       expect(ilgiAlaniGorunumu('water', null, 'tr').ad, isNull);
     });
 
-    test('renk: tür → ana ilgi alanı → genel', () {
-      expect(katalogRengi('hike'), TurRengi.yuruyus);
+    test('ilgi alanı rengi katalogdaki anahtardan (ADR-0038)', () {
+      expect(ilgiAlaniGorunumu('water', katalog, 'tr').renk, IlgiRengi.deniz);
+      expect(ilgiAlaniRengi(katalog, 'automotive'), IlgiRengi.mango);
+      expect(ilgiAlaniRengi(katalog, 'games'), IlgiRengi.mor);
+      expect(ilgiAlaniRengi(katalog, 'general'), IlgiRengi.lavanta);
+      // Katalogda olmayan ilgi alanı Genel.
+      expect(ilgiAlaniRengi(katalog, 'yepyeni_alan'), IlgiRengi.genel);
+    });
+
+    test('bilinmeyen renk anahtarı Genel rengine düşer', () {
+      // Test kataloğunda eski_alan'ın rengi bu sürümün bilmediği bir
+      // anahtardır ("gelecek_renk").
+      expect(katalog.ilgiAlani('eski_alan')!.color, InterestColor.unknown);
+      expect(ilgiAlaniRengi(katalog, 'eski_alan'), IlgiRengi.genel);
+      expect(ilgiRengi(InterestColor.unknown), IlgiRengi.genel);
+      expect(IlgiRengi.genel, IlgiRengi.lavanta);
+    });
+
+    test('sözleşmenin her rengi paletin aynı adlı anahtarına gider', () {
+      for (final c in InterestColor.values) {
+        if (c == InterestColor.unknown) continue;
+        expect(ilgiRengi(c).name, c.wire);
+      }
       expect(
-        katalogRengi('dog_walk', ilgiAlanlari: const ['nature', 'sports']),
-        TurRengi.kamp,
+        InterestColor.values.length - 1,
+        IlgiRengi.values.length,
+        reason: 'paletteki her anahtar sözleşmede de olmalı',
       );
-      expect(katalogRengi('yepyeni_tur'), TurRengi.genel);
+    });
+
+    test('tür rengi: ana (ilk) ilgi alanının rengi', () {
+      expect(
+        turTanimiGorunumu(katalog.tur('hike')!, katalog, 'tr').renk,
+        IlgiRengi.orman,
+      );
+      expect(
+        turTanimiGorunumu(katalog.tur('convoy')!, katalog, 'tr').renk,
+        IlgiRengi.mango,
+      );
+      expect(
+        turTanimiGorunumu(katalog.tur('fishing')!, katalog, 'tr').renk,
+        IlgiRengi.deniz,
+      );
+      expect(
+        turTanimiGorunumu(katalog.tur('gaming')!, katalog, 'tr').renk,
+        IlgiRengi.mor,
+      );
+      expect(
+        turTanimiGorunumu(katalog.tur('sports')!, katalog, 'tr').renk,
+        IlgiRengi.nar,
+      );
+      // İki ilgi alanlı tür: ilki (doğa) belirler.
+      expect(turRengi(katalog, const ['nature', 'sports']), IlgiRengi.orman);
+      expect(turRengi(katalog, const []), IlgiRengi.genel);
     });
   });
 

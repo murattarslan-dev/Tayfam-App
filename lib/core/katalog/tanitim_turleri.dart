@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:tayfam/core/bilesenler/etkinlik_turu_cipi.dart';
-import 'package:tayfam/core/tema/tayfam_tur_renkleri.dart';
+import 'package:tayfam/core/tema/tayfam_ilgi_renkleri.dart';
 import 'package:tayfam/l10n/app_localizations.dart';
 
 /// Katalogsuz ekranlardaki örnek türler: giriş ekranı, hoş geldin
@@ -10,22 +10,24 @@ import 'package:tayfam/l10n/app_localizations.dart';
 /// yalnızca tanıtım içindir. Uygulamanın gerçek türleri katalogdan gelir
 /// (ADR-0024).
 ///
-/// Renk ve ikon ADR-0004 Notlar 2026-11-10 tablosundandır.
+/// İkon ADR-0004 Notlar 2026-11-10 tablosundandır. Renk, türün ana ilgi
+/// alanının seed'deki rengidir (ADR-0038): konvoy otomobil (mango), kamp
+/// ve yürüyüş doğa (orman), balık su (deniz), oyun (mor), spor (nar).
 enum TanitimTuru {
-  konvoy(Icons.directions_car, TurRengi.konvoy),
-  kamp(Icons.cabin, TurRengi.kamp),
-  yuruyus(Icons.hiking, TurRengi.yuruyus),
-  balik(Icons.phishing, TurRengi.balik),
-  oyun(Icons.sports_esports, TurRengi.oyun),
-  spor(Icons.sports_soccer, TurRengi.spor);
+  konvoy(Icons.directions_car, IlgiRengi.mango),
+  kamp(Icons.cabin, IlgiRengi.orman),
+  yuruyus(Icons.hiking, IlgiRengi.orman),
+  balik(Icons.phishing, IlgiRengi.deniz),
+  oyun(Icons.sports_esports, IlgiRengi.mor),
+  spor(Icons.sports_soccer, IlgiRengi.nar);
 
   const TanitimTuru(this.ikon, this.renk);
 
   /// Türün ikonu; yanında her zaman ad gösterilir.
   final IconData ikon;
 
-  /// Türün renk anahtarı.
-  final TurRengi renk;
+  /// Türün ana ilgi alanının renk anahtarı.
+  final IlgiRengi renk;
 
   /// Türün çeviri dosyasındaki adı.
   String ad(AppLocalizations m) => switch (this) {

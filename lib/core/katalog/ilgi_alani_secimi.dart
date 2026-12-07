@@ -104,7 +104,7 @@ class IlgiCipi extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final r = context.renkler;
-    final cift = context.turRenkleri.cift(gorunum.renk);
+    final cift = context.ilgiRenkleri.cift(gorunum.renk);
     final yaziRengi = secili ? cift.ustu : r.metin;
     final onDegisti = this.onDegisti;
     return FilterChip(
