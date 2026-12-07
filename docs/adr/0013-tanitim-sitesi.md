@@ -178,3 +178,22 @@ Platform sahibi site için ayrı bir repo istemiyor.
     yoktur (§3).
   - `test/site/site_magaza_test.dart` yönlendirmeleri, iki dildeki rozeti ve
     sitede Play bağlantısı olmamasını sabitler.
+- **2026-12-07 (platform sahibi; T-44 ikinci aşama):** Platform sahibinin
+  kararıyla ("Android için de Play linkini koy; bir hafta sonra o da
+  açılacak, bir hafta dursun öyle problem yok") Google Play rozeti eklendi;
+  uygulama Play'de henüz kapalı testte olduğundan bağlantı herkese açık
+  yayına kadar (yaklaşık bir hafta) Play'de "bulunamadı" gösterebilir, bu
+  bilerek kabul edildi.
+  - Ana sayfa ve `/indir/` (tr, en): App Store rozetinin yanında Google'ın
+    resmî "Google Play'den alın" / "Get it on Google Play" rozeti
+    (`site/rozet/google-play-*.png`, Google'ın PNG'si değiştirilmeden),
+    `https://play.google.com/store/apps/details?id=com.murattarslan.tayfam`
+    adresiyle. Görünen yükseklik App Store rozetiyle aynı (48 px); PNG'nin
+    kendi saydam boşluğu CSS'te negatif kenar boşluğuyla dengelenir. App
+    Store önce gelir (Apple yönergesi). "Android yakında" notları kalktı;
+    kapanış bölümündeki bağlantı `/indir/`'e gider. Alt bilgide Google ve
+    Apple ticari marka notu.
+  - `/davet`, `/q`, `/r/*` → `/indir/` yönlendirmeleri değişmedi.
+  - `test/site/site_magaza_test.dart` "sitede Play bağlantısı yok" yerine
+    iki dildeki Play rozetini, sırayı ve sitedeki her Play adresinin
+    uygulamanın mağaza sayfası olduğunu denetler.

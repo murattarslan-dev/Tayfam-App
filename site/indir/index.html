@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tayfam'ı indir – Tayfam</title>
-<meta name="description" content="Tayfam'ı App Store'dan indir; Android sürümü yakında.">
+<meta name="description" content="Tayfam'ı App Store'dan ya da Google Play'den indir.">
 <meta name="theme-color" content="#5B2BE0">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="alternate" hreflang="tr" href="https://tayfam.app/indir/">
@@ -81,12 +81,18 @@
 
   /* Mağaza (ADR-0013 Notlar 2026-12-07): Apple'ın rozeti olduğu gibi; en az
      40 px yükseklik, çevresinde rozet yüksekliğinin dörtte biri kadar boşluk.
-     Google Play rozeti Play'de herkese açık yayına geçince eklenir. */
+     Birden çok mağazada App Store önce gelir. */
   .giris { font-size: 1.2rem; color: var(--lavanta); margin-top: 16px; }
   .magaza-satiri { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; margin: 16px 0 8px; }
   .magaza { display: inline-block; margin: 12px 0; border-radius: 9px; }
   .magaza img { height: 48px; width: auto; }
-  .yakinda { color: var(--lavanta); font-weight: 600; }
+  /* Google Play rozeti Google'ın PNG'si, değiştirilmeden; dosyanın kendi
+     saydam boşluğu var. Görünen rozet App Store rozetiyle aynı yükseklikte
+     (48 px) olsun diye görsel büyütülür, saydam boşluk negatif kenar
+     boşluğuyla dengelenir (tr: 192/250, en: 168/250 görünen alan). */
+  .magaza img.play-tr { height: 62.5px; margin: -7.25px 0; }
+  .magaza img.play-en { height: 71.43px; margin: -11.71px; }
+  footer .tescil { flex-basis: 100%; margin: 0; font-size: .82rem; opacity: .8; }
   .kutu { margin-top: 40px; padding: 20px 22px; border: 1px solid var(--cizgi); border-radius: 18px; background: var(--kart); }
   .kutu h2 { margin-top: 0; }
   .kutu p:last-child { margin-bottom: 0; }
@@ -117,11 +123,11 @@
       <p class="giris">Kulübünün ya da arkadaş grubunun etkinlikleri, duyuruları, soruları ve sohbetleri tek yerde.</p>
       <div class="magaza-satiri">
         <a class="magaza" href="https://apps.apple.com/app/id6838638908"><img src="/rozet/app-store-tr.svg" alt="App Store'dan İndirin" width="182" height="48"></a>
-        <span class="yakinda">Android yakında.</span>
+        <a class="magaza" href="https://play.google.com/store/apps/details?id=com.murattarslan.tayfam"><img class="play-tr" src="/rozet/google-play-tr.png" alt="Google Play'den alın" width="162" height="63"></a>
       </div>
       <section class="kutu" aria-labelledby="davet-baslik">
         <h2 id="davet-baslik">Bir davet ya da QR linkiyle mi geldin?</h2>
-        <p>Bu link Tayfam uygulamasında açılır. Uygulamayı kurup giriş yaptıktan sonra sana gönderilen linke yeniden dokun; tayfaya katılma ekranı açılır.</p>
+        <p>Bu link Tayfam uygulamasında açılır. Uygulamayı App Store'dan ya da Google Play'den kurup giriş yaptıktan sonra sana gönderilen linke yeniden dokun; tayfaya katılma ekranı açılır.</p>
         <p>Linkteki davet kodu bu sayfaya ve mağazaya iletilmez.</p>
       </section>
     </div>
@@ -141,6 +147,7 @@
       <a href="/cocuk-guvenligi/">Çocuk güvenliği</a>
     </nav>
     <span>© 2026 Tayfam</span>
+    <p class="tescil">Google Play ve Google Play logosu Google LLC'nin ticari markalarıdır. Apple ve Apple logosu Apple Inc.'in ticari markalarıdır; App Store, Apple Inc.'in hizmet markasıdır.</p>
   </div>
 </footer>
 

@@ -26,8 +26,8 @@
 # Universal Links bağlantıyı tarayıcıyı açmadan uygulamada açar. Bu
 # satırlara yalnızca uygulama kurulu değilken (ya da bilgisayarda) gelinir;
 # kullanıcı mağaza düğmelerinin bulunduğu /indir/ sayfasına gönderilir
-# (ADR-0013 Notlar 2026-12-07; Play herkese açık yayına geçene kadar
-# yalnızca App Store). Sayfada JavaScript yoktur, Pages Function yoktur.
+# (App Store ve Google Play; ADR-0013 Notlar 2026-12-07). Sayfada
+# JavaScript yoktur, Pages Function yoktur.
 # Hedefteki boş fragment ("#"), davet ve QR token'ını taşıyan fragment'ın
 # /indir/ adresine geçmesini önler. Token fragment'ta olduğu için sunucuya
 # hiç gelmez; yönlendirme onu görmez ve loglamaz.

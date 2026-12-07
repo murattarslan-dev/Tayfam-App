@@ -1,8 +1,7 @@
 /// tayfam.app'teki mağaza bağlantıları (ADR-0013 Notlar 2026-12-07):
-/// ana sayfa ve `/indir/` App Store rozetini iki dilde gösterir; uygulama
-/// kurulu değilken açılan davet, QR ve referans linkleri `/indir/`'e gider
-/// ve token taşıyan fragment hedefe geçmez; Google Play herkese açık
-/// yayına geçene kadar sitede Play bağlantısı yoktur.
+/// ana sayfa ve `/indir/` App Store ve Google Play rozetlerini iki dilde
+/// gösterir; uygulama kurulu değilken açılan davet, QR ve referans linkleri
+/// `/indir/`'e gider ve token taşıyan fragment hedefe geçmez.
 library;
 
 import 'dart:io';
@@ -11,6 +10,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 const String _kok = 'site';
 const String _appStore = 'https://apps.apple.com/app/id6838638908';
+const String _googlePlay =
+    'https://play.google.com/store/apps/details?id=com.murattarslan.tayfam';
 
 Map<String, String> _yonlendirmeler() {
   final sonuc = <String, String>{};
@@ -55,15 +56,37 @@ void main() {
     }
   });
 
-  test('Play herkese açık yayına geçene kadar sitede Play bağlantısı yok', () {
+  test('Google Play rozeti iki dilde, doğru adresle, App Store\'dan sonra', () {
+    for (final (yol, rozet, alt) in [
+      ('/', '/rozet/google-play-tr.png', "Google Play'den alın"),
+      ('/indir/', '/rozet/google-play-tr.png', "Google Play'den alın"),
+      ('/en/', '/rozet/google-play-en.png', 'Get it on Google Play'),
+      ('/en/indir/', '/rozet/google-play-en.png', 'Get it on Google Play'),
+    ]) {
+      final metin = _oku(yol);
+      const play = '<a class="magaza" href="$_googlePlay"><img ';
+      expect(metin, contains(play), reason: yol);
+      expect(metin, contains('src="$rozet" alt="$alt"'), reason: yol);
+      // Apple: birden çok mağaza rozetinde App Store önce gelir.
+      expect(
+        metin.indexOf(_appStore) < metin.indexOf(play),
+        isTrue,
+        reason: yol,
+      );
+      expect(metin, isNot(contains('yakında')), reason: yol);
+      expect(metin, isNot(contains('Coming soon')), reason: yol);
+      expect(File('$_kok$rozet').existsSync(), isTrue, reason: rozet);
+    }
+  });
+
+  test('sitedeki her Play bağlantısı uygulamanın mağaza sayfası', () {
+    final adres = RegExp(r'https://play\.google\.com/[^"\s]*');
     for (final dosya in Directory(_kok).listSync(recursive: true)) {
       if (dosya is! File) continue;
       if (!RegExp(r'(\.html|_redirects)$').hasMatch(dosya.path)) continue;
-      expect(
-        dosya.readAsStringSync(),
-        isNot(contains('play.google.com')),
-        reason: dosya.path,
-      );
+      for (final m in adres.allMatches(dosya.readAsStringSync())) {
+        expect(m.group(0), _googlePlay, reason: dosya.path);
+      }
     }
   });
 }
