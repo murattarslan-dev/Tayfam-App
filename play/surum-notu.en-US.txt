@@ -3,8 +3,7 @@
 # Every merge to main sends this text with the new release, next to
 # surum-notu.tr-TR.txt; update both when something user-facing changes.
 # No personal data, internal addresses or technical details.
-Tayfam 0.7.2
-• New users without a tayfa are no longer stuck on one screen; "Let's go" takes them to the home page.
-• Fixed direct messages staying on "Not sent" when retrying.
-• App Store link on tayfam.app.
+Tayfam 0.8.0
+• Every interest now has its own colour, and events show the colour of their interest.
+• A badge card in notifications when you earn a new badge.
 You can send your feedback to the test group.
