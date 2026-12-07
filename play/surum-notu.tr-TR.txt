@@ -2,7 +2,8 @@
 # `#` ile başlayan satırlar gitmez. Her main birleşmesinde bu dosyadaki metin
 # yeni sürümle birlikte gönderilir; kullanıcıya yönelik bir değişiklik olunca
 # güncelleyin. Kişisel veri, iç adres ya da teknik ayrıntı yazmayın.
-Tayfam 0.7.1
-• Android'de 0.7.0'ın açılışta kapanması düzeltildi.
-• Tayfa ana sayfasında ve etkinlik ayrıntısında, "Reklam" etiketli reklam kartları. Reklamlar kişiselleştirilmez; yalnızca etkinlik türüne veya tayfanın ilgi alanına göre seçilir.
+Tayfam 0.7.2
+• Tayfası olmayan yeni kullanıcı artık bir ekranda kalmıyor; "Başlayalım" ile ana sayfaya geçiyor.
+• Birebir mesajda "Gönderilemedi" hatasının tekrar denemede takılı kalması düzeltildi.
+• tayfam.app'te App Store bağlantısı.
 Geri bildirimini test grubuna iletebilirsin.
