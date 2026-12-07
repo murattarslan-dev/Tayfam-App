@@ -2,8 +2,7 @@
 # `#` ile başlayan satırlar gitmez. Her main birleşmesinde bu dosyadaki metin
 # yeni sürümle birlikte gönderilir; kullanıcıya yönelik bir değişiklik olunca
 # güncelleyin. Kişisel veri, iç adres ya da teknik ayrıntı yazmayın.
-Tayfam 0.7.2
-• Tayfası olmayan yeni kullanıcı artık bir ekranda kalmıyor; "Başlayalım" ile ana sayfaya geçiyor.
-• Birebir mesajda "Gönderilemedi" hatasının tekrar denemede takılı kalması düzeltildi.
-• tayfam.app'te App Store bağlantısı.
+Tayfam 0.8.0
+• Her ilgi alanının artık kendi rengi var; etkinlikler de ilgi alanlarının rengiyle görünüyor.
+• Yeni rozet kazandığında bildirimlerde rozet kartı.
 Geri bildirimini test grubuna iletebilirsin.
