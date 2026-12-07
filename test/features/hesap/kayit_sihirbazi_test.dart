@@ -388,14 +388,17 @@ void main() {
     );
 
     for (final tema in _temalar) {
-      testWidgets('linksiz: iki seçenek (${tema.name}, 2×)', (tester) async {
+      testWidgets('linksiz: tek "Başlayalım" (${tema.name}, 2×)', (
+        tester,
+      ) async {
         ikiKatYazi(tester);
         await hosGeldinAc(tester, tema: tema);
 
         expect(find.text('Hoş geldin, Deniz!'), findsOneWidget);
         expect(_metin('hesap_kayit_hosgeldin_aciklama'), findsOneWidget);
-        expect(_metin('hesap_kayit_tayfa_kodum_var'), findsOneWidget);
-        expect(_metin('hesap_kayit_tayfa_kur'), findsOneWidget);
+        expect(_metin('hesap_kayit_basla'), findsOneWidget);
+        // Seçim kabuktaki karşılamaya taşındı (T-72).
+        expect(_metin('hesap_kayit_tayfa_kur'), findsNothing);
         expect(tester.takeException(), isNull);
       });
 
@@ -409,7 +412,7 @@ void main() {
         expect(find.text('Klasik Otomobil Kulübü'), findsOneWidget);
         expect(_metin('hesap_kayit_davet_onay_bekliyor'), findsOneWidget);
         expect(_metin('hesap_kayit_tamam'), findsOneWidget);
-        expect(_metin('hesap_kayit_tayfa_kodum_var'), findsNothing);
+        expect(_metin('hesap_kayit_basla'), findsNothing);
         expect(tester.takeException(), isNull);
       });
     }
@@ -421,17 +424,6 @@ void main() {
 
       expect(_metin('hesap_kayit_davet_hata_aciklama'), findsOneWidget);
       expect(_metin('hesap_kayit_daveti_gor'), findsOneWidget);
-    });
-
-    testWidgets('"Tayfa kodum var" sayfayı açıyor, bayrak kapanıyor', (
-      tester,
-    ) async {
-      await hosGeldinAc(tester);
-
-      await _dokun(tester, _metin('hesap_kayit_tayfa_kodum_var'));
-
-      expect(_metin('katilim_baslik'), findsOneWidget);
-      expect(tester.container().read(kayitKarsilamasiProvider), isNull);
     });
   });
 

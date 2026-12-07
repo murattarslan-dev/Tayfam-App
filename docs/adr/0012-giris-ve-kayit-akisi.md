@@ -211,3 +211,26 @@ iskeleti (#14) main'de; oturum durumu henüz SessionStore'a bağlı değil.
   değişmedi. Web geliştirme derlemesinde ve diğer platformlarda eylem yoktur
   (ADR-0011). Etkinlik detayındaki "Uygulamayı güncelle" kartı da aynı
   kuralla (`magazaSayfasi`) çalışır.
+- **2026-12-07 (T-72, platform sahibinin 2026-12-04 bildirimi): kayıt
+  sonrası hoş geldinde mahsur kalma giderildi.** Önceki karar (#104
+  notu, yukarıda): davet linki olmadan gelen kullanıcı `/tanisma-tamam`
+  ekranında yalnızca "Tayfa kodum var" ve "Kendi tayfamı kur" görüyordu.
+  Bu ekran kabuğun (sekmelerin) dışındaydı; bayrak açıkken yönlendirici
+  her adresi buraya döndürüyor, Android geri tuşu tek sayfalık üst düzey
+  rotada uygulamayı kapatıyor, "Tayfa kodum var" sayfası kapanınca da
+  kullanıcı sekmesiz ekranda kalıyordu. **Değişiklik:**
+  - Linksiz hoş geldinin tek eylemi "Başlayalım"dır; sekmeli kabuğa,
+    Tayfa sekmesindeki karşılamaya (tayfası olmayan kullanıcının boş
+    durumu; ADR-0003, ADR-0014 §2–3) gider. Kodla katılım, tayfa kurma,
+    anlık etkinlik ve Keşfet orada önerilir. Açıklama metni buna göre
+    güncellendi (iki dilde).
+  - Hoş geldinde geri tuşu uygulamayı kapatmaz: davet işlenirken yok
+    sayılır, diğer her durumda bayrak kapanır ve kök adrese (ana adres ya
+    da bekleyen davetin ekranı) gidilir. Kabuktaki geri tuşu davranışı
+    (ADR-0003 eki, çift basışla çıkış) değişmedi.
+  - Yönlendirme: bayrak kapalıyken `/tanisma-tamam` adresinde kalınmaz;
+    kök gibi ana adrese çevrilir (`shell/yonlendirme.dart`, kural 1a/2).
+  - Davet linkiyle gelen kullanıcının hoş geldini (onay bekliyor / tayfaya
+    git / zaten üye / hata) değişmedi.
+  - Tasarım `docs/tasarim/04-kayit-sihirbazi/Kayit-Hosgeldin` iki düğmeli
+    halini gösterir; uygulama bu nottaki tek düğmeli haldir.
