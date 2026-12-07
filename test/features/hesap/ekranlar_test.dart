@@ -13,7 +13,7 @@ import 'package:tayfam/core/tema/google_marka.dart';
 import 'package:tayfam/core/tema/tayfam_colors.dart';
 import 'package:tayfam/core/tema/tayfam_logo_renkleri.dart';
 import 'package:tayfam/core/tema/tayfam_sizes.dart';
-import 'package:tayfam/core/tema/tayfam_tur_renkleri.dart';
+import 'package:tayfam/core/tema/tayfam_ilgi_renkleri.dart';
 import 'package:tayfam/features/hesap/application/hesap_engeli.dart';
 import 'package:tayfam/features/hesap/hesap.dart';
 import 'package:tayfam/features/hesap/presentation/apple_dugmesi.dart';
@@ -164,7 +164,7 @@ void main() {
         );
         expect(
           (oyunZemini.decoration as BoxDecoration).color,
-          TayfamTurRenkleri.koyu.cift(TurRengi.oyun).dolgu,
+          TayfamIlgiRenkleri.koyu.cift(IlgiRengi.mor).dolgu,
         );
 
         // Google düğmesi: açıkta beyaz + #747775, koyuda #131314 + #8E918F.

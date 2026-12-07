@@ -167,7 +167,11 @@ ui-ux-pro-max'in teslim öncesi kontrol listesinden geçer (CLAUDE.md).
      ikon boyutu gibi temaya göre değişmeyen ölçüler. Ekranlarda bu sayılar
      da sabit yazılmaz. (CLAUDE.md'deki "Tema" satırı dört sınıf sayar;
      platform sahibi güncelleyecek.)
-- **2026-11-10 (platform sahibi, PR #31): etkinlik türü renkleri.** Her
+- **2026-11-10 (platform sahibi, PR #31): etkinlik türü renkleri.**
+  **2026-12-07'den beri geçersiz:** renk ilgi alanınındır, etkinlik ana
+  ilgi alanının rengini alır; palet ve kontrastlar
+  [ADR-0038](0038-ilgi-alani-paleti-ve-etkinlik-rengi.md)'de
+  (`TayfamIlgiRenkleri`, `IlgiRengi`). Aşağıdaki tablo tarihçedir. Her
   etkinlik türünün kendi rengi ve ikonu vardır (Notion: Tasarım
   Standartları). Renk tek başına bilgi taşımaz; tür her zaman ikon ve adla
   gösterilir.

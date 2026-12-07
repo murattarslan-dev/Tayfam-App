@@ -1,4 +1,4 @@
 # ÜRETİLMİŞ — elle düzenleme; tool/openapi_gen yazar (ADR-0005).
 repo: murattarslan-dev/tayfam-api
-commit: 87632fef0546c3f2422b64d9a06e70289df99e98
+commit: 293549d7f1002cad7ec1eff56c86dfb6fcb8ae49
 path: api/openapi/gateway.yaml

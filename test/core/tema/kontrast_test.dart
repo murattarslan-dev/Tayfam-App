@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tayfam/core/tema/kontrast.dart';
 import 'package:tayfam/core/tema/tayfam_colors.dart';
 import 'package:tayfam/core/tema/tayfam_theme.dart';
-import 'package:tayfam/core/tema/tayfam_tur_renkleri.dart';
+import 'package:tayfam/core/tema/tayfam_ilgi_renkleri.dart';
 
 /// Bir ön plan / zemin çifti ve eşiği.
 class _Cift {
@@ -235,19 +235,29 @@ void main() {
     });
   }
 
-  // Etkinlik türü renkleri (ADR-0004 Notlar, 2026-11-10): her türün
-  // dolgusu üzerindeki metin ve ikon.
-  final turTemalari = {
-    'açık': TayfamTurRenkleri.acik,
-    'koyu': TayfamTurRenkleri.koyu,
+  // İlgi alanı paleti (ADR-0038; etkinliğin rengi ana ilgi alanının
+  // rengidir): her rengin dolgusu üzerindeki metin ve ikon ≥ 4.5:1, dolgu
+  // temanın kart zemininde şekil/şerit olarak ≥ 3:1.
+  final ilgiTemalari = {
+    'açık': (TayfamIlgiRenkleri.acik, TayfamColors.acik),
+    'koyu': (TayfamIlgiRenkleri.koyu, TayfamColors.koyu),
   };
-  for (final MapEntry(key: tema, value: t) in turTemalari.entries) {
-    group('$tema tema etkinlik türleri', () {
-      for (final renk in TurRengi.values) {
+  for (final MapEntry(key: tema, value: (t, r)) in ilgiTemalari.entries) {
+    group('$tema tema ilgi alanı paleti', () {
+      test('her anahtarın çifti var', () {
+        for (final renk in IlgiRengi.values) {
+          expect(t.cift(renk), isNotNull);
+        }
+      });
+      for (final renk in IlgiRengi.values) {
         final cift = t.cift(renk);
-        final oran = kontrastOrani(cift.ustu, cift.dolgu);
-        test('${renk.name} ≥ $_metin (${oran.toStringAsFixed(2)})', () {
-          expect(oran, greaterThanOrEqualTo(_metin));
+        final metin = kontrastOrani(cift.ustu, cift.dolgu);
+        final kart = kontrastOrani(cift.dolgu, r.kart);
+        test('${renk.name} metin ≥ $_metin (${metin.toStringAsFixed(2)})', () {
+          expect(metin, greaterThanOrEqualTo(_metin));
+        });
+        test('${renk.name} / kart ≥ $_arayuz (${kart.toStringAsFixed(2)})', () {
+          expect(kart, greaterThanOrEqualTo(_arayuz));
         });
       }
     });

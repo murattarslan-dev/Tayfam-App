@@ -7,12 +7,12 @@ import 'package:tayfam/core/katalog/katalog_notifier.dart';
 import 'package:tayfam/core/tema/tayfam_radii.dart';
 import 'package:tayfam/core/tema/tayfam_sizes.dart';
 import 'package:tayfam/core/tema/tayfam_spacing.dart';
-import 'package:tayfam/core/tema/tayfam_tur_renkleri.dart';
+import 'package:tayfam/core/tema/tayfam_ilgi_renkleri.dart';
 import 'package:tayfam/core/tema/tema_baglami.dart';
 import 'package:tayfam/l10n/app_localizations.dart';
 
 /// Tür çipi: hap biçimli, verilen renk anahtarının dolgu ve metin rengi,
-/// ikon ve ad (ADR-0004 Notlar, 2026-11-10). Renk tek başına bilgi
+/// ikon ve ad (ilgi alanı paleti, ADR-0038). Renk tek başına bilgi
 /// taşımaz. Yalnızca gösterir; dokunulmaz.
 ///
 /// [buyuk] çip giriş ekranındaki tür haplarıdır (Design: Giriş): 15 px
@@ -33,14 +33,14 @@ class TurCipi extends StatelessWidget {
   /// Türün adı; düz metin olarak gösterilir.
   final String etiket;
   final IconData ikon;
-  final TurRengi renk;
+  final IlgiRengi renk;
 
   /// Büyük çip mi.
   final bool buyuk;
 
   @override
   Widget build(BuildContext context) {
-    final cift = context.turRenkleri.cift(renk);
+    final cift = context.ilgiRenkleri.cift(renk);
     return DecoratedBox(
       decoration: BoxDecoration(
         color: cift.dolgu,
@@ -78,7 +78,7 @@ class TurCipi extends StatelessWidget {
 }
 
 /// Etkinlik türü çipi: ad ve ikon katalogdan, türün anahtarıyla
-/// (ADR-0024 §1, §2). Katalog gelmediyse ya da tür tanınmıyorsa "Etkinlik"
+/// (ADR-0024 §1, §2); renk türün ana ilgi alanının rengi (ADR-0038). Katalog gelmediyse ya da tür tanınmıyorsa "Etkinlik"
 /// ve genel ikon gösterilir; tür katalogda yoksa katalog bir kez yeniden
 /// çekilir.
 ///

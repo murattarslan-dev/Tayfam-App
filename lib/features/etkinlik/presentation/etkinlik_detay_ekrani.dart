@@ -343,7 +343,7 @@ class _UstBolum extends ConsumerWidget {
       ref.watch(katalogProvider).value,
       katalogDili(context),
     );
-    final cift = context.turRenkleri.cift(gorunum.renk);
+    final cift = context.ilgiRenkleri.cift(gorunum.renk);
     final yukleme = etkinlik.coverUploadId;
     final kapak = !iptal && yukleme != null && yukleme.isNotEmpty
         ? yukleme
@@ -511,7 +511,7 @@ class _UstBolum extends ConsumerWidget {
         data: tema.copyWith(
           extensions: [
             r.copyWith(odak: ust),
-            context.turRenkleri,
+            context.ilgiRenkleri,
           ],
         ),
         child: kutu,

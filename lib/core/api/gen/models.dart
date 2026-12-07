@@ -2881,6 +2881,7 @@ final class CatalogInterest {
     required this.icon,
     required this.status,
     required this.defaultWidgets,
+    required this.color,
   });
 
   /// JSON nesnesinden okur; tanınmayan alanlar yok sayılır.
@@ -2908,6 +2909,9 @@ final class CatalogInterest {
             (Object? e0) => _readString(e0, 'CatalogInterest.default_widgets'),
           ),
         ),
+        color: InterestColor.fromWire(
+          _readString(json['color'], 'CatalogInterest.color'),
+        ),
       );
 
   /// Değişmez anahtar: `^[a-z][a-z0-9_]{1,39}$`.
@@ -2926,6 +2930,8 @@ final class CatalogInterest {
   /// Bu ilgi alanını seçen tayfada varsayılan açık gelen ana sayfa bileşenleri (ADR-0027).
   final List<String> defaultWidgets;
 
+  final InterestColor color;
+
   /// JSON nesnesine yazar; `null` alanlar yazılmaz.
   Map<String, Object?> toJson() => <String, Object?>{
     'key': key,
@@ -2936,6 +2942,7 @@ final class CatalogInterest {
     'icon': icon,
     'status': status.wire,
     'default_widgets': <Object?>[for (final e0 in defaultWidgets) e0],
+    'color': color.wire,
   };
 
   @override
@@ -2947,7 +2954,8 @@ final class CatalogInterest {
           _deepEquals(labels, other.labels) &&
           icon == other.icon &&
           status == other.status &&
-          _deepEquals(defaultWidgets, other.defaultWidgets);
+          _deepEquals(defaultWidgets, other.defaultWidgets) &&
+          color == other.color;
 
   @override
   int get hashCode => Object.hashAll(<Object?>[
@@ -2957,6 +2965,7 @@ final class CatalogInterest {
     icon,
     status,
     _deepHash(defaultWidgets),
+    color,
   ]);
 }
 
@@ -17636,6 +17645,57 @@ final class InstantEventCreateRequest {
     _deepHash(inviteeUserIds),
     _deepHash(nowRecipientIds),
   ]);
+}
+
+/// İlgi alanının rengi: istemcide tanımlı sabit ilgi alanı paletinden
+/// bir anahtar (ADR-0025 "Notlar 2026-12-07"; Tayfam-App ADR-0038).
+/// Katalog hex taşımaz; her anahtarın açık ve koyu tema tonu ve
+/// üzerindeki metin rengi istemcidedir. Bir etkinliğin rengi, türünün
+/// ana ilgi alanının (`interest_keys[0]`) rengidir. Renk tek başına
+/// anlam taşımaz: ilgi alanı ve tür adı her zaman yazılı gösterilir.
+///
+/// Liste kapalı değildir: palete yeni anahtar sürüm çıkmadan eklenebilir.
+/// İstemci tanımadığı değeri hata saymaz, `lavanta` (Genel) rengiyle
+/// gösterir.
+enum InterestColor {
+  mango('mango'),
+  orman('orman'),
+  deniz('deniz'),
+  nar('nar'),
+  mor('mor'),
+  turkuaz('turkuaz'),
+  fistik('fistik'),
+  tarcin('tarcin'),
+  bordo('bordo'),
+  fusya('fusya'),
+  limon('limon'),
+  mandalina('mandalina'),
+  civit('civit'),
+  petrol('petrol'),
+  lavanta('lavanta'),
+
+  /// Sözleşmede yok: okunurken tanınmayan değer.
+  /// Sunucuya hiçbir zaman gönderilmez.
+  unknown(null);
+
+  const InterestColor(this._wire);
+
+  final String? _wire;
+
+  /// JSON'daki değer. Sözleşmede olmayan [unknown] gönderilemez;
+  /// [StateError] fırlatır.
+  String get wire =>
+      _wire ?? (throw StateError('InterestColor.unknown gönderilemez'));
+
+  /// [wire] değerinden okur; tanınmayan değer [unknown] olur.
+  static InterestColor fromWire(String wire) {
+    for (final value in values) {
+      if (value._wire == wire) {
+        return value;
+      }
+    }
+    return unknown;
+  }
 }
 
 final class Invitation {
