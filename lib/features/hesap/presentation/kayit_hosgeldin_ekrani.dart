@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,16 +10,17 @@ import 'package:tayfam/core/gezinme/adresler.dart';
 import 'package:tayfam/core/tema/tema.dart';
 import 'package:tayfam/features/hesap/application/kayit_karsilamasi.dart';
 import 'package:tayfam/features/hesap/presentation/kayit_ogeleri.dart';
+import 'package:tayfam/features/tayfa/tayfa.dart';
 import 'package:tayfam/l10n/app_localizations.dart';
 
 /// Kayıt bitince bir kez gösterilen hoş geldin ekranı (ADR-0012 §3;
 /// tasarım Kayit-Hosgeldin ve Kayit-Hosgeldin-Davet): mor zemin,
 /// tamamlanmış logo, "Hoş geldin, {ad}!".
 ///
-/// - Linksiz gelen: tek eylem "Başlayalım"; sekmeli kabuğa (Tayfa
-///   sekmesindeki karşılama) geçer. Kodla katılım ve tayfa kurma orada,
-///   karşılamada önerilir; bu ekran kullanıcıyı bir seçime zorlamaz
-///   (ADR-0012 Notlar, 2026-12-07; T-72).
+/// - Linksiz gelen: "Tayfa kodum var" (kodla katılım sayfası) ve "Kendi
+///   tayfamı kur" (oluşturma sihirbazı; ADR-0014 §3–§4); altında hafif
+///   "Başlayalım" bağlantısı kullanıcıyı seçim yapmadan sekmeli kabuğa
+///   (Tayfa sekmesindeki karşılama) götürür (ADR-0012 Notlar, T-72).
 /// - Davet linkiyle gelen: bekleyen davet mevcut davet akışıyla
 ///   ([kayitDavetProvider]) işlenir; tayfa adı davet önizlemesinden
 ///   (sözleşme: `InvitePreview.name`) gelir. Onaylı tayfada "Onay bekliyor"
@@ -47,6 +50,11 @@ class _KayitHosGeldinEkraniState extends ConsumerState<KayitHosGeldinEkrani> {
   void _git(String adres) {
     _bitir();
     context.go(adres);
+  }
+
+  Future<void> _kodlaKatil() async {
+    _bitir();
+    await kodlaKatilmaSayfasiniAc(context);
   }
 
   @override
@@ -86,9 +94,25 @@ class _KayitHosGeldinEkraniState extends ConsumerState<KayitHosGeldinEkrani> {
       aciklama = m.hesap_kayit_hosgeldin_aciklama;
       eylemler = [
         BirincilEylem(
-          etiket: m.hesap_kayit_basla,
+          etiket: m.hesap_kayit_tayfa_kodum_var,
           markaYuzeyinde: true,
-          onPressed: () => _git(Adresler.kok),
+          onPressed: () => unawaited(_kodlaKatil()),
+        ),
+        const SizedBox(height: TayfamSpacing.s12),
+        CerceveliEylem(
+          etiket: m.hesap_kayit_tayfa_kur,
+          markaYuzeyinde: true,
+          onPressed: () => _git(Adresler.tayfaOlustur),
+        ),
+        const SizedBox(height: TayfamSpacing.s4),
+        // Seçim yapmadan ana sayfaya; kullanıcı bu ekranda mahsur kalmasın
+        // (T-72).
+        Center(
+          child: BaglantiEylemi(
+            etiket: m.hesap_kayit_basla,
+            renk: r.markaYuzeyUstu,
+            onPressed: () => _git(Adresler.kok),
+          ),
         ),
       ];
     } else {
