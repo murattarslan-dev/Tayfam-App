@@ -3346,5 +3346,8 @@
   "garaj_ya_da_elle_yaz": "Or type it in below.",
   "garaj_secim_notu": "Make, model, year and color come from your garage. Tap the vehicle again to deselect it.",
   "reklam_etiketi": "Ad",
-  "reklam_karti_erisilebilirlik": "Advertisement"
+  "reklam_karti_erisilebilirlik": "Advertisement",
+  "rozet_kart_baslik": "New badge!",
+  "rozet_kart_profilde_gor": "See on your profile",
+  "rozet_kart_tayfada_gor": "See in your tayfa"
 }
