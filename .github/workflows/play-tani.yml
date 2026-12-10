@@ -1,0 +1,346 @@
+name: Tanı derlemesi (Play dahili test)
+
+# İstemci ADR-0039: prod'da görünmeyen hataları (birebir mesaj, push)
+# görünür kılan tanı araçlarıyla derlenmiş sürüm, yalnızca Play dahili test
+# (internal) kanalına. Prod derlemesiyle aynı: sürüm (R8), prod API, aynı
+# yükleme anahtarı; tek fark --dart-define=TAYFAM_TANI=true.
+#
+# - Yalnızca elle (workflow_dispatch) ve yalnızca main'den çalışır; başka
+#   daldan çalıştırılırsa ilk adım durur. Etiket atmaz, prod iş akışını
+#   (play-dahili.yml) etkilemez; Play düzenlemeleri çakışmasın diye aynı
+#   eşzamanlılık grubundadır.
+# - versionCode (ADR-0039 §6): aynı main commit'inin prod kodu
+#   ((birinci ebeveyn sayısı + 1000) × 10) + sira (1–9). Aynı commit'te
+#   yeniden derlenecekse sira artırılır (Play aynı kodu ikinci kez kabul
+#   etmez). Sonraki prod sürümü en az +10 olduğundan bu derlemeyi her zaman
+#   aşar; dahili testçiler prod'a kendiliğinden döner.
+# - Tanı kodu bu derlemede bulunmalı: iz metni (taniIzi) libapp.so'da
+#   aranır; yoksa yükleme yapılmaz (play-dahili.yml'deki "yok" denetiminin
+#   yanlış olumsuz vermediğinin kanıtı).
+#
+# İşler play-dahili.yml'deki ayrımı izler: aab (üçüncü taraf kodu çalışır,
+# OIDC yok) ve yukle (yalnızca artefakt + WIF, id-token: write yalnızca
+# burada). Değişkenler ve secret'lar play-dahili ortamındakilerdir; yeni
+# değişken gerekmez. Actions play-dahili.yml'deki SHA'larla sabittir.
+
+on:
+  workflow_dispatch:
+    inputs:
+      sira:
+        description: "Aynı main commit'inde kaçıncı tanı derlemesi (1–9); prod versionCode'una eklenir."
+        required: true
+        default: "1"
+
+permissions: {}
+
+concurrency:
+  group: play-dahili
+  cancel-in-progress: false
+
+env:
+  FLUTTER_VERSION: 3.47.9
+  TAYFAM_API: https://api.tayfam.app
+  PAKET: com.murattarslan.tayfam
+  SURUM_KODU_TABANI: 1000
+
+jobs:
+  surum:
+    name: surum
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      surum_kodu: ${{ steps.surum.outputs.surum_kodu }}
+      surum_adi: ${{ steps.surum.outputs.surum_adi }}
+    steps:
+      - name: Yalnızca main
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          if [ "$REF" != "refs/heads/main" ]; then
+            echo "::error title=Yalnızca main::Tanı derlemesi yalnızca main'den çalışır ('Use workflow from' → main)."
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Sürüm adı ve kodu
+        id: surum
+        env:
+          SIRA: ${{ inputs.sira }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$SIRA" =~ ^[1-9]$ ]]; then
+            echo "::error title=sira geçersiz::sira 1–9 arasında tek bir rakam olmalı."
+            exit 1
+          fi
+          surum=$(sed -n 's/^version: *//p' pubspec.yaml)
+          if [[ ! "$surum" =~ ^((0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*))(\+[0-9]+)?$ ]]; then
+            echo "::error title=pubspec sürümü::pubspec.yaml version X.Y.Z(+N) biçiminde olmalı."
+            exit 1
+          fi
+          ad="${BASH_REMATCH[1]}"
+          sayi=$(git rev-list --count --first-parent HEAD)
+          prod=$(( (sayi + SURUM_KODU_TABANI) * 10 ))
+          kod=$(( prod + SIRA ))
+          echo "Sürüm: $ad, prod versionCode: $prod, tanı versionCode: $kod"
+          {
+            echo "surum_adi=$ad"
+            echo "surum_kodu=$kod"
+          } >> "$GITHUB_OUTPUT"
+
+  aab:
+    name: aab
+    needs: surum
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: play-dahili
+    permissions:
+      contents: read
+    env:
+      SURUM_ADI: ${{ needs.surum.outputs.surum_adi }}
+      SURUM_KODU: ${{ needs.surum.outputs.surum_kodu }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Prod Google sunucu istemci kimliği
+        id: istemci
+        env:
+          ISTEMCI: ${{ vars.TAYFAM_GOOGLE_SUNUCU_ISTEMCI_PROD }}
+          # Uygulamadaki varsayılan (lib/features/hesap/data/google_kimligi.dart); public.
+          VARSAYILAN: 73439258394-uhd9m0b6mkc5k8eaoup6kgh57a49on4t.apps.googleusercontent.com
+        run: |
+          set -euo pipefail
+          if [ -z "$ISTEMCI" ]; then
+            echo "::warning title=Değişken yok::TAYFAM_GOOGLE_SUNUCU_ISTEMCI_PROD tanımlı değil; uygulamadaki varsayılan web istemcisi kullanılıyor. Prod API'nin GOOGLE_CLIENT_IDS listesinde olmalı."
+            ISTEMCI="$VARSAYILAN"
+          fi
+          if [[ ! "$ISTEMCI" =~ ^[0-9]+-[0-9a-z]+\.apps\.googleusercontent\.com$ ]]; then
+            echo "::error title=Değişken geçersiz::TAYFAM_GOOGLE_SUNUCU_ISTEMCI_PROD <sayı>-<kod>.apps.googleusercontent.com biçiminde değil."
+            exit 1
+          fi
+          echo "Google sunucu istemcisi: $ISTEMCI"
+          echo "kimlik=$ISTEMCI" >> "$GITHUB_OUTPUT"
+      - name: AdMob kimlikleri (GitHub değişkenleri)
+        # İstemci ADR-0037 §6: uygulama ve native reklam birimi kimlikleri
+        # public değerlerdir; secret değil, depo değişkeni (vars) olarak
+        # okunur. Tanımlı değilse uygulama Google'ın test kimliklerini
+        # kullanır (test reklamı gösterir, gelir yok); uyarı verilir.
+        # Biçimi bozuk değer derlemeyi durdurur.
+        env:
+          UYGULAMA: ${{ vars.TAYFAM_ADMOB_APP_ID_ANDROID }}
+          ANA_SAYFA: ${{ vars.TAYFAM_ADMOB_NATIVE_HOME_ANDROID }}
+          ETKINLIK: ${{ vars.TAYFAM_ADMOB_NATIVE_EVENT_ANDROID }}
+        run: |
+          set -euo pipefail
+          if [ -z "$UYGULAMA" ] || [ -z "$ANA_SAYFA" ] || [ -z "$ETKINLIK" ]; then
+            echo "::warning title=AdMob değişkeni yok::TAYFAM_ADMOB_APP_ID_ANDROID, TAYFAM_ADMOB_NATIVE_HOME_ANDROID ya da TAYFAM_ADMOB_NATIVE_EVENT_ANDROID tanımlı değil; eksik olanlar için Google'ın test kimlikleri kullanılıyor."
+          fi
+          if [ -n "$UYGULAMA" ] && [[ ! "$UYGULAMA" =~ ^ca-app-pub-[0-9]{16}~[0-9]{10}$ ]]; then
+            echo "::error title=Değişken geçersiz::TAYFAM_ADMOB_APP_ID_ANDROID ca-app-pub-<16 hane>~<10 hane> biçiminde değil."; exit 1
+          fi
+          for birim in "$ANA_SAYFA" "$ETKINLIK"; do
+            if [ -n "$birim" ] && [[ ! "$birim" =~ ^ca-app-pub-[0-9]{16}/[0-9]{10}$ ]]; then
+              echo "::error title=Değişken geçersiz::TAYFAM_ADMOB_NATIVE_*_ANDROID ca-app-pub-<16 hane>/<10 hane> biçiminde değil."; exit 1
+            fi
+          done
+          {
+            [ -z "$UYGULAMA" ] || echo "TAYFAM_ADMOB_APP_ID_ANDROID=$UYGULAMA"
+            echo "ADMOB_ANA_SAYFA=$ANA_SAYFA"
+            echo "ADMOB_ETKINLIK=$ETKINLIK"
+          } >> "$GITHUB_ENV"
+      - name: AdMob kimlikleri (GitHub değişkenleri)
+        env:
+          UYGULAMA: ${{ vars.TAYFAM_ADMOB_APP_ID_ANDROID }}
+          ANA_SAYFA: ${{ vars.TAYFAM_ADMOB_NATIVE_HOME_ANDROID }}
+          ETKINLIK: ${{ vars.TAYFAM_ADMOB_NATIVE_EVENT_ANDROID }}
+        run: |
+          set -euo pipefail
+          {
+            [ -z "$UYGULAMA" ] || echo "TAYFAM_ADMOB_APP_ID_ANDROID=$UYGULAMA"
+            echo "ADMOB_ANA_SAYFA=$ANA_SAYFA"
+            echo "ADMOB_ETKINLIK=$ETKINLIK"
+          } >> "$GITHUB_ENV"
+      - name: Yükleme anahtarı (geliştirme anahtarı)
+        # Geliştirme anahtarı Play yükleme anahtarıdır (platform sahibi,
+        # 2026-11-11). Dört secret da dolu olmalı; yoksa imzasız deneme
+        # yapılmaz. Anahtar yalnızca $RUNNER_TEMP'e açılır; parolalar
+        # yalnızca derleme adımının ortamındadır (GITHUB_ENV'e yazılmaz).
+        env:
+          ANAHTAR_B64: ${{ secrets.ANDROID_DEV_KEYSTORE_B64 }}
+          PAROLA: ${{ secrets.ANDROID_DEV_KEYSTORE_PASSWORD }}
+          TAKMA_AD: ${{ secrets.ANDROID_DEV_KEY_ALIAS }}
+          ANAHTAR_PAROLASI: ${{ secrets.ANDROID_DEV_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          eksik=()
+          [ -n "$ANAHTAR_B64" ] || eksik+=(ANDROID_DEV_KEYSTORE_B64)
+          [ -n "$PAROLA" ] || eksik+=(ANDROID_DEV_KEYSTORE_PASSWORD)
+          [ -n "$TAKMA_AD" ] || eksik+=(ANDROID_DEV_KEY_ALIAS)
+          [ -n "$ANAHTAR_PAROLASI" ] || eksik+=(ANDROID_DEV_KEY_PASSWORD)
+          if [ "${#eksik[@]}" -gt 0 ]; then
+            echo "::error title=Yükleme anahtarı yok::Eksik secret: ${eksik[*]}. İmzasız sürüm derlenmez."
+            exit 1
+          fi
+          dosya="$RUNNER_TEMP/tayfam-yukleme.jks"
+          umask 077
+          if ! printf '%s' "$ANAHTAR_B64" | base64 -d > "$dosya" 2>/dev/null || [ ! -s "$dosya" ]; then
+            rm -f "$dosya"
+            echo "::error title=Yükleme anahtarı okunamadı::ANDROID_DEV_KEYSTORE_B64 geçerli base64 değil."
+            exit 1
+          fi
+          echo "TAYFAM_UPLOAD_KEYSTORE=$dosya" >> "$GITHUB_ENV"
+      - name: Java 17
+        run: echo "JAVA_HOME=${JAVA_HOME_17_X64}" >> "$GITHUB_ENV"
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          # Sürüm derlemesi önbelleksiz: başka bir çalışmanın önbelleği
+          # imzalı çıktıya karışmasın.
+          cache: false
+      - name: Bağımlılıklar (pubspec.lock'a birebir)
+        run: flutter pub get --enforce-lockfile
+      - name: İmzalı .aab ve .apk (TAYFAM_TANI=true)
+        env:
+          ISTEMCI: ${{ steps.istemci.outputs.kimlik }}
+          TAYFAM_UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_DEV_KEYSTORE_PASSWORD }}
+          TAYFAM_UPLOAD_KEY_ALIAS: ${{ secrets.ANDROID_DEV_KEY_ALIAS }}
+          TAYFAM_UPLOAD_KEY_PASSWORD: ${{ secrets.ANDROID_DEV_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          ortak=(
+            --release
+            --build-name="$SURUM_ADI"
+            --build-number="$SURUM_KODU"
+            --dart-define=TAYFAM_API="$TAYFAM_API"
+            --dart-define=TAYFAM_GOOGLE_SUNUCU_ISTEMCI="$ISTEMCI"
+            --dart-define=TAYFAM_ADMOB_NATIVE_HOME_ANDROID="$ADMOB_ANA_SAYFA"
+            --dart-define=TAYFAM_ADMOB_NATIVE_EVENT_ANDROID="$ADMOB_ETKINLIK"
+            --dart-define=TAYFAM_SURUM="$SURUM_ADI+$SURUM_KODU"
+            --dart-define=TAYFAM_TANI=true
+          )
+          flutter build appbundle "${ortak[@]}"
+          flutter build apk --target-platform android-arm64 "${ortak[@]}"
+      - name: Yükleme anahtarını sil
+        if: always()
+        run: rm -f "$RUNNER_TEMP/tayfam-yukleme.jks"
+      - name: Tanı kodu var (ADR-0039 §1)
+        run: |
+          set -euo pipefail
+          kaynak=lib/core/tani/tani_bayragi.dart
+          iz=$(sed -n "s/^const String taniIzi = '\(.*\)';$/\1/p" "$kaynak")
+          [ -n "$iz" ] || { echo "::error title=Tanı izi::$kaynak içinde taniIzi okunamadı."; exit 1; }
+          d="$RUNNER_TEMP/libapp"
+          rm -rf "$d"; mkdir -p "$d"
+          unzip -q -o build/app/outputs/bundle/release/app-release.aab 'base/lib/arm64-v8a/libapp.so' -d "$d"
+          if ! grep -a -q -F "$iz" "$d/base/lib/arm64-v8a/libapp.so"; then
+            echo "::error title=Tanı kodu yok::'$iz' tanı derlemesinin libapp.so'sunda bulunamadı; denetim çalışmıyor ya da bayrak geçmedi."
+            exit 1
+          fi
+          echo "Tanı izi tanı derlemesinde var."
+          {
+            echo "## Tayfam $SURUM_ADI ($SURUM_KODU) — tanı derlemesi"
+            echo
+            echo "TAYFAM_TANI=true; API \`$TAYFAM_API\`."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: .aab (artefakt)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tayfam-tani-${{ needs.surum.outputs.surum_kodu }}-aab
+          path: build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 14
+      - name: .apk (artefakt)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tayfam-tani-${{ needs.surum.outputs.surum_kodu }}-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  yukle:
+    name: yukle
+    needs: [surum, aab]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: play-dahili
+    permissions:
+      contents: read
+      id-token: write # yalnızca Workload Identity Federation için
+    env:
+      WIF_SAGLAYICI: ${{ vars.GCP_WIF_SAGLAYICI }}
+      SERVIS_HESABI: ${{ vars.GCP_PLAY_SERVIS_HESABI }}
+    steps:
+      - name: Play kimliği yapılandırıldı mı
+        id: kimlik
+        run: |
+          set -euo pipefail
+          eksik=()
+          [ -n "$WIF_SAGLAYICI" ] || eksik+=(GCP_WIF_SAGLAYICI)
+          [ -n "$SERVIS_HESABI" ] || eksik+=(GCP_PLAY_SERVIS_HESABI)
+          if [ "${#eksik[@]}" -gt 0 ]; then
+            echo "::warning title=Play yüklemesi atlandı::Eksik değişken: ${eksik[*]}. .aab artefaktta; Play Console'a elle yüklenebilir."
+            echo "var=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [[ ! "$WIF_SAGLAYICI" =~ ^projects/[0-9]+/locations/global/workloadIdentityPools/[a-z0-9-]+/providers/[a-z0-9-]+$ ]]; then
+            echo "::error title=Değişken geçersiz::GCP_WIF_SAGLAYICI projects/<no>/locations/global/workloadIdentityPools/<havuz>/providers/<sağlayıcı> biçiminde değil."
+            exit 1
+          fi
+          if [[ ! "$SERVIS_HESABI" =~ ^[a-z][a-z0-9-]+@[a-z][a-z0-9-]+\.iam\.gserviceaccount\.com$ ]]; then
+            echo "::error title=Değişken geçersiz::GCP_PLAY_SERVIS_HESABI <ad>@<proje>.iam.gserviceaccount.com biçiminde değil."
+            exit 1
+          fi
+          echo "var=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.kimlik.outputs.var == 'true'
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            tool/play
+            play
+      - name: .aab (artefakt)
+        if: steps.kimlik.outputs.var == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tayfam-tani-${{ needs.surum.outputs.surum_kodu }}-aab
+          path: ${{ runner.temp }}/aab
+      - name: Google kimliği (Workload Identity Federation)
+        id: google
+        if: steps.kimlik.outputs.var == 'true'
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_SAGLAYICI }}
+          service_account: ${{ vars.GCP_PLAY_SERVIS_HESABI }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+          access_token_lifetime: 900s
+          # Kimlik dosyası ve ortam değişkeni yazılmaz; token yalnızca
+          # yükleme adımına verilir.
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Play dahili test kanalına yükle
+        if: steps.kimlik.outputs.var == 'true'
+        env:
+          PLAY_ERISIM_TOKENI: ${{ steps.google.outputs.access_token }}
+          SURUM_KODU: ${{ needs.surum.outputs.surum_kodu }}
+          DURUM: ${{ vars.PLAY_SURUM_DURUMU || 'completed' }}
+          PLAY_SURUM_NOTU: "Tanı derlemesi (dahili test): Profil başlığına 7 dokunuş."
+          PLAY_SURUM_NOTU_EN: "Diagnostics build (internal test): tap the Profile title 7 times."
+        run: |
+          set -euo pipefail
+          python3 -I tool/play/dahili_yukle.py \
+            --paket "$PAKET" \
+            --aab "$RUNNER_TEMP/aab/app-release.aab" \
+            --surum-kodu "$SURUM_KODU" \
+            --durum "$DURUM" \
+            --kanal internal
+          {
+            echo "## Play"
+            echo
+            echo "Tanı derlemesi versionCode \`$SURUM_KODU\` \`internal\` kanalına yüklendi (durum: \`$DURUM\`)."
+          } >> "$GITHUB_STEP_SUMMARY"
