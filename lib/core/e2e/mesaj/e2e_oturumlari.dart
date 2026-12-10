@@ -7,6 +7,8 @@ import 'package:tayfam/core/api/gen/transport.dart';
 import 'package:tayfam/core/e2e/depo/e2e_deposu.dart';
 import 'package:tayfam/core/e2e/mesaj/adres_kilidi.dart';
 import 'package:tayfam/core/e2e/signal/signal_motoru.dart';
+import 'package:tayfam/core/tani/tani_bayragi.dart';
+import 'package:tayfam/core/tani/tani_kaydi.dart';
 
 /// Bu cihaz E2E için hazır değil (kimlik ya da sunucu kaydı yok).
 final class E2eHazirDegil implements Exception {
@@ -68,7 +70,20 @@ final class E2eOturumlari {
   }) async {
     final onbellek = _cihazlar[kullaniciId];
     if (onbellek != null && !tazele) return onbellek;
-    final liste = (await _users.listE2EDevices(userId: kullaniciId)).devices;
+    final List<E2EPublicDevice> liste;
+    try {
+      liste = (await _users.listE2EDevices(userId: kullaniciId)).devices;
+    } catch (h, y) {
+      if (taniEtkin) TaniKaydi.adimHatasi('e2e.ListDevices', h, y);
+      rethrow;
+    }
+    if (taniEtkin) {
+      TaniKaydi.adim(
+        'e2e.ListDevices',
+        '${_kisa(kullaniciId)}: ${liste.length} cihaz '
+            '[${liste.map((c) => '${_kisa(c.id)}#${c.deviceNumber}').join(', ')}]',
+      );
+    }
     _cihazlar[kullaniciId] = liste;
     await _eskileriTemizle(kullaniciId, liste);
     return liste;
@@ -112,10 +127,23 @@ final class E2eOturumlari {
     for (final giris in eksik.entries) {
       final kullaniciId = giris.key;
       final cihazIdleri = giris.value;
-      final paketler = await _users.claimE2EPreKeyBundles(
-        userId: kullaniciId,
-        body: E2EBundleRequest(deviceIds: cihazIdleri),
-      );
+      final E2EPreKeyBundleList paketler;
+      try {
+        paketler = await _users.claimE2EPreKeyBundles(
+          userId: kullaniciId,
+          body: E2EBundleRequest(deviceIds: cihazIdleri),
+        );
+      } catch (h, y) {
+        if (taniEtkin) TaniKaydi.adimHatasi('e2e.paketCek', h, y);
+        rethrow;
+      }
+      if (taniEtkin) {
+        TaniKaydi.adim(
+          'e2e.paketCek',
+          '${_kisa(kullaniciId)}: ${cihazIdleri.length} istendi, '
+              '${paketler.bundles.length} geldi',
+        );
+      }
       for (final p in paketler.bundles) {
         if (!cihazIdleri.contains(p.deviceId)) continue;
         await kilit.altinda(p.deviceId, () => _paketIsle(kullaniciId, p));
@@ -124,49 +152,77 @@ final class E2eOturumlari {
   }
 
   Future<void> _paketIsle(String kullaniciId, E2EPreKeyBundle p) async {
-    final k = kimlik;
-    final kimlikAnahtari = _bayt(p.identityKey);
-    await _kimligiDenetle(kullaniciId, p.deviceId, kimlikAnahtari);
-    final mevcut = depo.oturum(p.deviceId);
-    final oturum = await motor.paketIsle(
-      kimlik: k.kayit,
-      kayitKimligi: k.kayitKimligi,
-      yerelAdres: yerelAdres,
-      adres: SignalAdresi(ad: p.deviceId, cihazNo: p.deviceNumber),
-      mevcutOturum: mevcut?.kayit,
-      paket: OnAnahtarPaketi(
-        kayitKimligi: p.registrationId,
-        cihazNo: p.deviceNumber,
-        onAnahtarId: p.oneTimePrekey?.keyId,
-        onAnahtar: switch (p.oneTimePrekey) {
-          final o? => _bayt(o.publicKey),
-          null => null,
-        },
-        imzaliOnAnahtarId: p.signedPrekey.keyId,
-        imzaliOnAnahtar: _bayt(p.signedPrekey.publicKey),
-        imzaliOnAnahtarImzasi: _bayt(p.signedPrekey.signature),
-        kimlikAnahtari: kimlikAnahtari,
-        kyberOnAnahtarId: p.kyberPrekey.keyId,
-        kyberOnAnahtar: _bayt(p.kyberPrekey.publicKey),
-        kyberOnAnahtarImzasi: _bayt(p.kyberPrekey.signature),
-      ),
-    );
-    await _yaz(
-      depo.oturumYaz(
-        p.deviceId,
-        DepoOturumu(
-          cihazNo: p.deviceNumber,
+    // Tanı (istemci ADR-0039): hata hangi aşamada oldu.
+    var asama = 0;
+    try {
+      final k = kimlik;
+      asama = 1;
+      final kimlikAnahtari = _bayt(p.identityKey);
+      asama = 2;
+      await _kimligiDenetle(kullaniciId, p.deviceId, kimlikAnahtari);
+      final mevcut = depo.oturum(p.deviceId);
+      asama = 3;
+      final oturum = await motor.paketIsle(
+        kimlik: k.kayit,
+        kayitKimligi: k.kayitKimligi,
+        yerelAdres: yerelAdres,
+        adres: SignalAdresi(ad: p.deviceId, cihazNo: p.deviceNumber),
+        mevcutOturum: mevcut?.kayit,
+        paket: OnAnahtarPaketi(
           kayitKimligi: p.registrationId,
-          kayit: oturum,
+          cihazNo: p.deviceNumber,
+          onAnahtarId: p.oneTimePrekey?.keyId,
+          onAnahtar: switch (p.oneTimePrekey) {
+            final o? => _bayt(o.publicKey),
+            null => null,
+          },
+          imzaliOnAnahtarId: p.signedPrekey.keyId,
+          imzaliOnAnahtar: _bayt(p.signedPrekey.publicKey),
+          imzaliOnAnahtarImzasi: _bayt(p.signedPrekey.signature),
+          kimlikAnahtari: kimlikAnahtari,
+          kyberOnAnahtarId: p.kyberPrekey.keyId,
+          kyberOnAnahtar: _bayt(p.kyberPrekey.publicKey),
+          kyberOnAnahtarImzasi: _bayt(p.kyberPrekey.signature),
         ),
-      ),
-    );
-    await _yaz(
-      depo.karsiKimlikYaz(
-        p.deviceId,
-        DepoKarsiKimlik(acikAnahtar: kimlikAnahtari, kullaniciId: kullaniciId),
-      ),
-    );
+      );
+      asama = 4;
+      await _yaz(
+        depo.oturumYaz(
+          p.deviceId,
+          DepoOturumu(
+            cihazNo: p.deviceNumber,
+            kayitKimligi: p.registrationId,
+            kayit: oturum,
+          ),
+        ),
+      );
+      asama = 5;
+      await _yaz(
+        depo.karsiKimlikYaz(
+          p.deviceId,
+          DepoKarsiKimlik(
+            acikAnahtar: kimlikAnahtari,
+            kullaniciId: kullaniciId,
+          ),
+        ),
+      );
+    } catch (h, y) {
+      if (taniEtkin) {
+        TaniKaydi.adimHatasi(
+          'e2e.paketIsle.${_paketAsamalari[asama]} ${_kisa(p.deviceId)}',
+          h,
+          y,
+        );
+      }
+      rethrow;
+    }
+    if (taniEtkin) {
+      TaniKaydi.adim(
+        'e2e.paketIsle',
+        '${_kisa(p.deviceId)}#${p.deviceNumber} '
+            'otk=${p.oneTimePrekey != null}',
+      );
+    }
   }
 
   /// TOFU: [cihazId] için güvenilen kimlik varsa ve [acik]'tan farklıysa
@@ -186,38 +242,65 @@ final class E2eOturumlari {
   /// [duz]'ü [hedef] cihaz için şifreler ve yeni oturumu yazar.
   Future<OutgoingEnvelope> sifrele(ZarfHedefi hedef, Uint8List duz) =>
       kilit.altinda(hedef.cihaz.id, () async {
-        final k = kimlik;
-        final oturum = depo.oturum(hedef.cihaz.id);
-        if (oturum == null) {
-          throw const SignalHatasi(SignalHatasiTuru.oturumYok);
+        // Tanı (istemci ADR-0039): hata hangi aşamada oldu.
+        var asama = 0;
+        try {
+          return await _sifrele(hedef, duz, (a) => asama = a);
+        } catch (h, y) {
+          if (taniEtkin) {
+            TaniKaydi.adimHatasi(
+              'e2e.sifrele.${_sifreleAsamalari[asama]} '
+              '${_kisa(hedef.cihaz.id)}',
+              h,
+              y,
+            );
+          }
+          rethrow;
         }
-        final s = await motor.sifrele(
-          kimlik: k.kayit,
-          kayitKimligi: k.kayitKimligi,
-          yerelAdres: yerelAdres,
-          adres: SignalAdresi(ad: hedef.cihaz.id, cihazNo: oturum.cihazNo),
-          oturum: oturum.kayit,
-          duz: duz,
-        );
-        await _yaz(
-          depo.oturumYaz(
-            hedef.cihaz.id,
-            DepoOturumu(
-              cihazNo: oturum.cihazNo,
-              kayitKimligi: oturum.kayitKimligi,
-              kayit: s.yeniOturum,
-            ),
-          ),
-        );
-        return OutgoingEnvelope(
-          deviceId: hedef.cihaz.id,
-          registrationId: oturum.kayitKimligi,
-          type: s.tur == SignalMesajTuru.onAnahtar
-              ? OutgoingEnvelopeType.prekey
-              : OutgoingEnvelopeType.whisper,
-          content: base64.encode(s.sifreli),
-        );
       });
+
+  Future<OutgoingEnvelope> _sifrele(
+    ZarfHedefi hedef,
+    Uint8List duz,
+    void Function(int) asama,
+  ) async {
+    final k = kimlik;
+    final oturum = depo.oturum(hedef.cihaz.id);
+    if (oturum == null) {
+      throw const SignalHatasi(SignalHatasiTuru.oturumYok);
+    }
+    asama(1);
+    final s = await motor.sifrele(
+      kimlik: k.kayit,
+      kayitKimligi: k.kayitKimligi,
+      yerelAdres: yerelAdres,
+      adres: SignalAdresi(ad: hedef.cihaz.id, cihazNo: oturum.cihazNo),
+      oturum: oturum.kayit,
+      duz: duz,
+    );
+    asama(2);
+    await _yaz(
+      depo.oturumYaz(
+        hedef.cihaz.id,
+        DepoOturumu(
+          cihazNo: oturum.cihazNo,
+          kayitKimligi: oturum.kayitKimligi,
+          kayit: s.yeniOturum,
+        ),
+      ),
+    );
+    if (taniEtkin) {
+      TaniKaydi.adim('e2e.sifrele', '${_kisa(hedef.cihaz.id)} tur=${s.tur}');
+    }
+    return OutgoingEnvelope(
+      deviceId: hedef.cihaz.id,
+      registrationId: oturum.kayitKimligi,
+      type: s.tur == SignalMesajTuru.onAnahtar
+          ? OutgoingEnvelopeType.prekey
+          : OutgoingEnvelopeType.whisper,
+      content: base64.encode(s.sifreli),
+    );
+  }
 
   /// Gelen zarfı çözer, oturumu ve ön anahtar tüketimini yazar; düz
   /// baytları döndürür. Çağıran zarfın gönderen cihazının kilidini
@@ -321,6 +404,23 @@ final class E2eOturumlari {
     }
     await _yaz(depo.kyberKullanilanYaz(kyberId, {...gorulen, cift}));
   }
+
+  /// Tanı adım adları ([_paketIsle] aşamaları).
+  static const List<String> _paketAsamalari = [
+    'kimlik',
+    'baytlar',
+    'tofu',
+    'motor',
+    'oturumYaz',
+    'kimlikYaz',
+  ];
+
+  /// Tanı adım adları ([_sifrele] aşamaları).
+  static const List<String> _sifreleAsamalari = ['oturum', 'motor', 'yaz'];
+
+  /// Kimliğin ilk 8 karakteri (tanı günlüğü; tam kimlik yazılmaz).
+  static String _kisa(String kimlik) =>
+      kimlik.length <= 8 ? kimlik : kimlik.substring(0, 8);
 
   static Future<void> _yaz(Future<bool> yazma) async {
     if (!await yazma) throw const E2eDepoHatasi();

@@ -11,6 +11,8 @@ import 'package:tayfam/core/oturum/session_store.dart';
 import 'package:tayfam/core/realtime/realtime_olaylari.dart';
 import 'package:tayfam/core/realtime/realtime_soketi.dart';
 import 'package:tayfam/core/zaman/zamanlayici.dart';
+import 'package:tayfam/core/tani/tani_bayragi.dart';
+import 'package:tayfam/core/tani/tani_kaydi.dart';
 
 /// Bağlantının durumu.
 enum RealtimeDurumu {
@@ -39,8 +41,10 @@ final class RealtimeKapali implements Exception {
 /// kapanma kodu bulunur; içerik ve token bulunmaz (CLAUDE.md kesin kural 3).
 typedef RealtimeGunlugu = void Function(String satir);
 
-void _varsayilanGunluk(String satir) =>
-    developer.log(satir, name: 'tayfam.realtime');
+void _varsayilanGunluk(String satir) {
+  developer.log(satir, name: 'tayfam.realtime');
+  if (taniEtkin) TaniKaydi.gunluk('tayfam.realtime', satir);
+}
 
 /// Uygulamanın tek WebSocket bağlantısı (ADR-0007; Tayfam-Api ADR-0014).
 ///

@@ -7,6 +7,8 @@ import 'package:tayfam/core/api/http_tasima.dart';
 import 'package:tayfam/core/butunluk/butunluk_baglama.dart';
 import 'package:tayfam/core/butunluk/butunluk_saglayici.dart';
 import 'package:tayfam/core/butunluk/kanal_butunluk_saglayici.dart';
+import 'package:tayfam/core/tani/tani_bayragi.dart';
+import 'package:tayfam/core/tani/tani_kaydi.dart';
 
 /// Giriş ve yenileme isteklerine eklenecek bütünlük kanıtı (istemci
 /// ADR-0023).
@@ -96,21 +98,33 @@ final class ButunlukKaniti {
       kanit = await _saglayici.kanit(istekOzeti, istek).timeout(sure);
     } on TimeoutException {
       _gunluk('bütünlük: zaman aşımı');
+      if (taniEtkin) _tani(istek, 'zaman aşımı');
       return null;
     } on ButunlukHatasi catch (hata) {
       _gunluk('bütünlük: ${hata.tur.name}');
+      if (taniEtkin) _tani(istek, hata.tur.name);
       return null;
     } on Exception {
       _gunluk('bütünlük: bilinmeyen');
+      if (taniEtkin) _tani(istek, 'bilinmeyen');
       return null;
     }
-    if (kanit == null) return null;
+    if (kanit == null) {
+      if (taniEtkin) _tani(istek, 'kanıt yok');
+      return null;
+    }
     if (!_gecerli(kanit, istek)) {
       _gunluk('bütünlük: geçersiz token');
+      if (taniEtkin) _tani(istek, 'geçersiz token');
       return null;
     }
+    if (taniEtkin) _tani(istek, 'tamam');
     return kanit;
   }
+
+  /// Tanı (istemci ADR-0039): son kanıt sonucu durum sekmesine.
+  static void _tani(ButunlukIstegi istek, String sonuc) =>
+      TaniKaydi.durumYaz('butunluk.${istek.name}', sonuc);
 
   static bool _gecerli(IstekKaniti kanit, ButunlukIstegi istek) {
     if (kanit.integrityToken case final token?) {

@@ -98,8 +98,8 @@ final class SahtePushPlatformu implements PushPlatformu {
 final class SahtePushTokenDeposu implements PushTokenDeposu {
   SahtePushTokenDeposu({this.hata});
 
-  /// Verilirse her çağrı bunu fırlatır.
-  Exception? hata;
+  /// Verilirse her çağrı bunu fırlatır (Exception ya da Error).
+  Object? hata;
 
   final List<String> kaydedilen = [];
   int silme = 0;

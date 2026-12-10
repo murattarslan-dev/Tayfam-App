@@ -11,10 +11,15 @@ import 'package:tayfam/core/push/push_platformu.dart';
 import 'package:tayfam/core/reklam/admob_reklam_platformu.dart';
 import 'package:tayfam/core/reklam/reklam_karti.dart';
 import 'package:tayfam/core/reklam/reklam_platformu.dart';
+import 'package:tayfam/core/tani/dart_gunlukleri.dart';
+import 'package:tayfam/core/tani/tani_bayragi.dart';
 import 'package:tayfam/shell/kayitlar.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  // Tanı derlemesi (istemci ADR-0039): Dart günlükleri ve yakalanmamış
+  // hatalar bellekteki tanı kaydına da düşer. Üretimde bu dal yoktur.
+  if (taniEtkin) taniGunlukleriniBagla();
   // Önceki oturumdan kalmış paylaşım dosyaları (ADR-0022).
   unawaited(artikGeciciDosyalariTemizle());
   // Native reklamlar yalnızca mobilde (ADR-0037; ADR-0011): web geliştirme
