@@ -3,7 +3,7 @@
 # Every merge to main sends this text with the new release, next to
 # surum-notu.tr-TR.txt; update both when something user-facing changes.
 # No personal data, internal addresses or technical details.
-Tayfam 0.8.0
-• Every interest now has its own colour, and events show the colour of their interest.
-• A badge card in notifications when you earn a new badge.
+Tayfam 0.8.1
+• Fix: Notification registration and message sending could get stuck after some errors.
+• Improvement: Small behind-the-scenes changes to help us find problems faster.
 You can send your feedback to the test group.
