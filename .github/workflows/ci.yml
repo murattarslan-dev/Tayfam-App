@@ -163,6 +163,17 @@ jobs:
         run: flutter gen-l10n
       - name: flutter test
         run: flutter test --reporter github
+      - name: Tanı derlemesi kancaları (TAYFAM_TANI=true; ADR-0039)
+        # Tanı kancaları yalnızca bayraklı derlemede vardır; bayraksız koşuda
+        # bu test atlanır. Dosya yoksa (ADR-0039 henüz dalda değil) geçer.
+        run: |
+          set -euo pipefail
+          dosya=test/core/tani/tani_derlemesi_test.dart
+          if [ ! -f "$dosya" ]; then
+            echo "$dosya yok; atlandı."
+            exit 0
+          fi
+          flutter test --reporter github --dart-define=TAYFAM_TANI=true "$dosya"
 
   android:
     name: android
