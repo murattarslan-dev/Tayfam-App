@@ -13,6 +13,9 @@ import 'package:tayfam/core/api/http_tasima.dart';
 import 'package:tayfam/core/ceviri/dil_tercihi.dart';
 import 'package:tayfam/core/oturum/oturum_durumu.dart';
 import 'package:tayfam/core/push/push_platformu.dart';
+import 'package:tayfam/core/tani/redaksiyon.dart';
+import 'package:tayfam/core/tani/tani_bayragi.dart';
+import 'package:tayfam/core/tani/tani_kaydi.dart';
 import 'package:tayfam/l10n/app_localizations.dart';
 
 /// Sunucuya push kimliğini kaydeden ve silen uçlar (Tayfam-Api ADR-0019
@@ -131,7 +134,16 @@ final class PushKaydi {
 
   /// Altyapıyı başlatır, kanalları kurar ve kimlik kaydını dinler.
   Future<void> baslat() => _sirala(() async {
-    if (!_platform.etkin || !await _platform.baslat()) return;
+    if (!_platform.etkin) {
+      if (taniEtkin) TaniKaydi.durumYaz('push.altyapi', 'kapalı derleme');
+      return;
+    }
+    final basladi = await _platform.baslat();
+    if (taniEtkin) {
+      TaniKaydi.adim('push.baslat', basladi ? 'tamam' : 'başlatılamadı');
+      TaniKaydi.durumYaz('push.altyapi', basladi ? 'başladı' : 'başlatılamadı');
+    }
+    if (!basladi) return;
     await _platform.kanallariKur(bildirimKanallari(_metinler));
     if (_kapandi) return;
     _kayitlar = _platform.kimlikKaydedildi.listen(_kimlikKaydedildi);
@@ -141,8 +153,14 @@ final class PushKaydi {
   /// [PushPlatformu.kimlikKaydedildi]'den gelince sunucuya kaydedilir.
   Future<void> esitle() => _sirala(() async {
     if (!_platform.etkin || !_oturumAcik()) return;
-    if (await _platform.izin() != BildirimIzni.verildi) return;
+    final izin = await _platform.izin();
+    if (taniEtkin) {
+      TaniKaydi.adim('push.izin', izin.name);
+      TaniKaydi.durumYaz('push.izin', izin.name);
+    }
+    if (izin != BildirimIzni.verildi) return;
     await _platform.kaydol();
+    if (taniEtkin) TaniKaydi.adim('push.kaydol', 'FID bekleniyor');
   });
 
   /// Çıkıştan hemen önce: sunucudaki kaydı siler ve cihazın FCM kaydını
@@ -174,6 +192,11 @@ final class PushKaydi {
   }
 
   void _kimlikKaydedildi(String kimlik) {
+    if (taniEtkin) {
+      final onek = Redaksiyon.onek6(kimlik);
+      TaniKaydi.adim('push.fid', 'alındı $onek');
+      TaniKaydi.durumYaz('push.fid', onek);
+    }
     unawaited(
       _sirala(() async {
         if (!_oturumAcik() || kimlik == _gonderilen) return;
@@ -187,9 +210,17 @@ final class PushKaydi {
     try {
       await _depo.kaydet(kimlik);
       _gonderilen = kimlik;
-    } on Exception {
+      if (taniEtkin) {
+        TaniKaydi.adim('push.tokenKaydi', 'PUT tamam');
+        TaniKaydi.durumYaz('push.sonKayit', 'tamam');
+      }
+    } on Exception catch (h) {
       // Bir sonraki açılışta ya da yenilemede yeniden denenir.
       _gunluk('push: token kaydedilemedi');
+      if (taniEtkin) {
+        TaniKaydi.adimHatasi('push.tokenKaydi', h);
+        TaniKaydi.durumYaz('push.sonKayit', Redaksiyon.hataOzeti(h));
+      }
     }
   }
 
@@ -197,8 +228,12 @@ final class PushKaydi {
     final sonraki = _sira.then((_) async {
       try {
         await islem();
-      } on Exception {
+      } catch (h, y) {
+        // Error dahil her hata yakalanır: yakalanmazsa [_sira] hatalı
+        // tamamlanır ve sonraki hiçbir işlem (`then` hatada çalışmaz)
+        // yürümez; o çalışmada push kaydı bir daha hiç denenmez (T-74).
         _gunluk('push: işlem tamamlanamadı');
+        if (taniEtkin) TaniKaydi.adimHatasi('push.islem', h, y);
       }
     });
     _sira = sonraki;

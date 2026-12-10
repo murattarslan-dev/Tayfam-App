@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:developer' as developer;
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:http/http.dart' as http;
 
 import 'package:tayfam/core/api/api_hatalari.dart';
@@ -9,6 +10,9 @@ import 'package:tayfam/core/api/gen/problem_type.dart';
 import 'package:tayfam/core/api/gen/transport.dart';
 import 'package:tayfam/core/dogrulama/kimlik.dart';
 import 'package:tayfam/core/surum/uygulama_surumu.dart';
+import 'package:tayfam/core/tani/redaksiyon.dart';
+import 'package:tayfam/core/tani/tani_bayragi.dart';
+import 'package:tayfam/core/tani/tani_kaydi.dart';
 
 /// Tek satırlık API günlüğü yazıcısı.
 ///
@@ -19,8 +23,12 @@ typedef ApiGunlugu = void Function(String satir);
 
 /// Varsayılan günlük: `dart:developer` (yalnızca hata ayıklama araçlarında
 /// görünür; analitiğe veya hata raporuna gitmez).
-void varsayilanApiGunlugu(String satir) =>
-    developer.log(satir, name: 'tayfam.api');
+///
+/// Tanı derlemesinde (istemci ADR-0039) satır tanı kaydına da düşer.
+void varsayilanApiGunlugu(String satir) {
+  developer.log(satir, name: 'tayfam.api');
+  if (taniEtkin) TaniKaydi.gunluk('tayfam.api', satir);
+}
 
 /// Ham HTTP katmanı (ADR-0005): adres, ortak başlıklar, zaman aşımı,
 /// problem ayrıştırma ve günlük.
@@ -150,6 +158,7 @@ final class HttpTasima implements ApiTransport {
         ..body = jsonEncode(body);
     }
 
+    final sure = taniEtkin ? (Stopwatch()..start()) : null;
     final http.Response yanit;
     try {
       yanit = await _istemci
@@ -158,11 +167,18 @@ final class HttpTasima implements ApiTransport {
           .timeout(_zamanAsimi);
     } on TimeoutException {
       _gunluk('$method $pathTemplate → zaman aşımı');
+      if (taniEtkin) {
+        taniIstegi(method, pathTemplate, body, null, sure, 'zaman aşımı');
+      }
       throw const ApiTimeout();
     } on http.ClientException {
       _gunluk('$method $pathTemplate → bağlantı yok');
+      if (taniEtkin) {
+        taniIstegi(method, pathTemplate, body, null, sure, 'bağlantı yok');
+      }
       throw const ApiOffline();
     }
+    if (taniEtkin) taniIstegi(method, pathTemplate, body, yanit, sure, null);
 
     final durum = yanit.statusCode;
     if (kosullu && durum == 304) {
@@ -188,6 +204,85 @@ final class HttpTasima implements ApiTransport {
       case ResponseKind.json:
         return jsonDecode(utf8.decode(yanit.bodyBytes));
     }
+  }
+
+  /// Tanı derlemesinde isteği REST kaydına yazar (istemci ADR-0039 §3):
+  /// yöntem, yol şablonu (sorgu ve gerçek kimlik yok), durum, süre,
+  /// `X-Request-Id` ya da problemdeki `request_id`, problem `type`'ı ve
+  /// redakte gövdeler. Çağrılar `if (taniEtkin)` arkasındadır.
+  @visibleForTesting
+  static void taniIstegi(
+    String method,
+    String pathTemplate,
+    Object? istekGovdesi,
+    http.Response? yanit,
+    Stopwatch? sure,
+    String? hata,
+  ) {
+    final ms = sure?.elapsedMilliseconds ?? 0;
+    if (yanit == null) {
+      TaniKaydi.ekle(
+        TaniTuru.rest,
+        method,
+        '$pathTemplate → $hata (${ms}ms)',
+        seviye: TaniSeviyesi.uyari,
+        ayrinti: _taniAyrinti(istekGovdesi, null),
+      );
+      return;
+    }
+    final durum = yanit.statusCode;
+    final govde = _taniGovde(yanit);
+    var istekKimligi = yanit.headers['x-request-id'];
+    String? problemTuru;
+    if ((yanit.headers['content-type'] ?? '').startsWith(
+      'application/problem+json',
+    )) {
+      try {
+        final json = jsonDecode(govde);
+        if (json is Map<String, Object?>) {
+          problemTuru = '${json['type']}';
+          istekKimligi ??= switch (json['request_id']) {
+            final String k => k,
+            _ => null,
+          };
+        }
+      } on FormatException {
+        problemTuru = '?';
+      }
+    }
+    final parcalar = [
+      '$pathTemplate → $durum (${ms}ms)',
+      if (istekKimligi != null) 'req=${Redaksiyon.metinRedakte(istekKimligi)}',
+      if (problemTuru != null) 'type=$problemTuru',
+    ];
+    TaniKaydi.ekle(
+      TaniTuru.rest,
+      method,
+      parcalar.join(' '),
+      seviye: durum >= 500
+          ? TaniSeviyesi.hata
+          : durum >= 400
+          ? TaniSeviyesi.uyari
+          : TaniSeviyesi.bilgi,
+      ayrinti: _taniAyrinti(istekGovdesi, govde),
+    );
+  }
+
+  static String _taniGovde(http.Response yanit) {
+    try {
+      return utf8.decode(yanit.bodyBytes);
+    } on FormatException {
+      return '<${yanit.bodyBytes.length} bayt>';
+    }
+  }
+
+  static String? _taniAyrinti(Object? istek, String? yanit) {
+    final satirlar = [
+      if (istek != null) '→ ${Redaksiyon.nesneRedakte(istek)}',
+      if (yanit != null && yanit.isNotEmpty)
+        '← ${Redaksiyon.govdeRedakte(yanit)}',
+    ];
+    return satirlar.isEmpty ? null : satirlar.join('\n    ');
   }
 
   Map<String, String> _basliklar(

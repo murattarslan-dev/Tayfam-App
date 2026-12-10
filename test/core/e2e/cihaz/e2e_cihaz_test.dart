@@ -3,8 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:tayfam/core/api/api_hatalari.dart';
 import 'package:tayfam/core/api/gen/problem_type.dart';
+import 'package:tayfam/core/e2e/cihaz/e2e_cihaz_yoneticisi.dart';
 import 'package:tayfam/core/e2e/depo/e2e_deposu.dart';
 import 'package:tayfam/core/e2e/mesaj/e2e_mesaj.dart';
+import 'package:tayfam/core/e2e/signal/signal_motoru.dart';
 import 'package:tayfam/core/oturum/oturum_durumu.dart';
 
 import '../../../yardimcilar.dart';
@@ -36,6 +38,13 @@ ProviderContainer _kap(
   ],
 );
 
+/// Her çağrıda Error (Exception değil) fırlatan motor.
+final class _HataliMotor implements SignalMotoru {
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw StateError('beklenmeyen');
+}
+
 Future<E2eCihazBilgisi> _bekle(ProviderContainer kap) async {
   for (var i = 0; i < 50; i++) {
     final d = kap.read(e2eCihazProvider);
@@ -46,6 +55,36 @@ Future<E2eCihazBilgisi> _bekle(ProviderContainer kap) async {
 }
 
 void main() {
+  test('hazırlıkta Error (Exception değil) gelirse durum "hata" olur, '
+      'hazirOl takılı kalmaz', () async {
+    // T-73/T-74: _hazirla yalnızca Exception yakalıyordu; Error gelince
+    // durum "hazırlanıyor"da kalıyordu.
+    final s = SahteE2eSunucu();
+    final i = SahteE2eIstemcisi(s, _ali);
+    final kap = ProviderContainer.test(
+      overrides: [
+        e2eEtkinProvider.overrideWithValue(true),
+        oturumDurumuProvider.overrideWith(() => _Oturum(OturumDurumu.acik)),
+        e2eDeposuProvider.overrideWithValue(i.depo),
+        e2eCihazYoneticisiProvider.overrideWithValue(
+          E2eCihazYoneticisi(
+            motor: _HataliMotor(),
+            depo: i.depo,
+            api: i.tasima,
+          ),
+        ),
+      ],
+    );
+    kap.listen(e2eCihazProvider, (_, _) {});
+    final d = await _bekle(kap);
+    expect(d.durum, E2eCihazDurumu.hata);
+    expect(d.hata, isA<StateError>());
+    await expectLater(
+      kap.read(e2eCihazProvider.notifier).hazirOl(),
+      throwsA(isA<ApiProblem>()),
+    );
+  });
+
   test('oturum açılınca cihaz kaydedilir ve durum yayınlanır', () async {
     final s = SahteE2eSunucu();
     final i = SahteE2eIstemcisi(s, _ali);

@@ -9,6 +9,8 @@ import 'package:tayfam/core/api/gen/problem_type.dart';
 import 'package:tayfam/core/api/gen/transport.dart';
 import 'package:tayfam/core/e2e/depo/e2e_deposu.dart';
 import 'package:tayfam/core/e2e/signal/signal_motoru.dart';
+import 'package:tayfam/core/tani/tani_bayragi.dart';
+import 'package:tayfam/core/tani/tani_kaydi.dart';
 
 /// Bu cihazın E2E durumu.
 enum E2eCihazDurumu {
@@ -51,15 +53,24 @@ final class E2eCihazBilgisi {
   const E2eCihazBilgisi.kapali() : this(durum: E2eCihazDurumu.kapali);
 
   /// Sunucu durumundan.
-  factory E2eCihazBilgisi.sunucudan(E2EDeviceState s) => E2eCihazBilgisi(
-    durum: E2eCihazDurumu.hazir,
-    cihazId: s.device.id,
-    cihazNo: s.device.deviceNumber,
-    eslesmis: s.device.paired,
-    digerEslesmisCihaz: s.otherPairedDevice,
-    gecmisAnahtariSurumu: s.historyKeyVersion,
-    yenilemeGerekli: s.rotationNeeded,
-  );
+  factory E2eCihazBilgisi.sunucudan(E2EDeviceState s) {
+    if (taniEtkin) {
+      final p = s.prekeyCounts;
+      TaniKaydi.durumYaz(
+        'e2e.onAnahtarlar',
+        'ec=${p.ec} kyber=${p.kyber} low=${p.low}',
+      );
+    }
+    return E2eCihazBilgisi(
+      durum: E2eCihazDurumu.hazir,
+      cihazId: s.device.id,
+      cihazNo: s.device.deviceNumber,
+      eslesmis: s.device.paired,
+      digerEslesmisCihaz: s.otherPairedDevice,
+      gecmisAnahtariSurumu: s.historyKeyVersion,
+      yenilemeGerekli: s.rotationNeeded,
+    );
+  }
 
   final E2eCihazDurumu durum;
 
@@ -157,6 +168,7 @@ final class E2eCihazYoneticisi {
       durum = await _me.getMyE2EDevice();
     } on ApiProblem catch (hata) {
       if (hata.type != ProblemType.e2eDeviceNotRegistered) rethrow;
+      if (taniEtkin) TaniKaydi.adim('e2e.hazirla', 'kayıt yok → kaydol');
       return _kaydol();
     }
     final yerel = depo.kimlik;
@@ -164,6 +176,14 @@ final class E2eCihazYoneticisi {
         base64.encode(yerel.acikAnahtar) != durum.device.identityKey) {
       // Sunucu bu oturumun cihazını tanıyor ama anahtarları bizde yok:
       // kayıt silinir, sıfırdan kaydolunur.
+      if (taniEtkin) {
+        TaniKaydi.adim(
+          'e2e.hazirla',
+          yerel == null
+              ? 'yerel kimlik yok → yeniden kayıt'
+              : 'kimlik farklı → yeniden kayıt',
+        );
+      }
       await _me.unregisterE2EDevice();
       return _kaydol();
     }

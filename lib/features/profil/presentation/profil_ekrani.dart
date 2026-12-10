@@ -16,6 +16,7 @@ import 'package:tayfam/core/medya/medya_gorseli.dart';
 import 'package:tayfam/core/push/bildirim_izni.dart';
 import 'package:tayfam/core/push/push_platformu.dart';
 import 'package:tayfam/core/tema/tema.dart';
+import 'package:tayfam/core/tani/tani_bayragi.dart';
 import 'package:tayfam/core/tema/tema_tercihi.dart';
 import 'package:tayfam/features/arkadas/arkadas.dart';
 import 'package:tayfam/features/cihazlar/cihazlar.dart';
@@ -31,6 +32,7 @@ import 'package:tayfam/features/profil/presentation/profil_ortak.dart';
 import 'package:tayfam/features/profil/presentation/profil_sayfalari.dart';
 import 'package:tayfam/features/profil/presentation/profilleme_ayarlari.dart';
 import 'package:tayfam/features/profil/presentation/tanitim_ortak.dart';
+import 'package:tayfam/features/tani/tani.dart';
 import 'package:tayfam/l10n/app_localizations.dart';
 
 /// Profil sekmesi (ADR-0018 §2; 2026-11-13 tasarım: Profil-Ana,
@@ -105,6 +107,10 @@ class _Baslik extends StatelessWidget {
   Widget build(BuildContext context) {
     final m = AppLocalizations.of(context);
     final kendiId = this.kendiId;
+    final baslik = Semantics(
+      header: true,
+      child: Text(m.gezinme_sekme_profil, style: context.yazi.headlineMedium),
+    );
     return Padding(
       padding: const EdgeInsetsDirectional.only(start: TayfamSpacing.s4),
       child: Wrap(
@@ -112,13 +118,9 @@ class _Baslik extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.center,
         spacing: TayfamSpacing.s8,
         children: [
-          Semantics(
-            header: true,
-            child: Text(
-              m.gezinme_sekme_profil,
-              style: context.yazi.headlineMedium,
-            ),
-          ),
+          // Tanı derlemesinde (istemci ADR-0039) başlığa 2 sn içinde 7
+          // dokunuş tanı ekranını açar; üretimde bu dal yoktur.
+          if (taniEtkin) TaniTetikleyici(child: baslik) else baslik,
           if (kendiId != null)
             BaglantiEylemi(
               etiket: m.profil_onizle,

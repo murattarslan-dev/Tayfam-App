@@ -86,6 +86,9 @@ Platform sahibi 2026-11-16'da sohbette şunlara karar verdi:
     etiketinden büyük olduğunu denetler; değilse kırılır. Böylece her
     `main` birleşmesinin etiketi önceden bellidir ve tektir.
 - **versionCode = `main`'in birinci ebeveyn commit sayısı + 1000.**
+  - *Değişiklik (2026-12-10, [ADR-0039](0039-tani-araclari.md) §6):*
+    `(sayı + 1000) × 10`; aradaki kodlar Play dahili test kanalındaki tanı
+    derlemesine ayrılır. Yürürlüğe `play-dahili.yml` değişikliğiyle girer.
   - `git rev-list --count --first-parent HEAD`. Her sürüm birleşmesi
     `main`'e tam bir birinci ebeveyn commit'i ekler; sayı her sürümde artar.
   - `main` yalnızca ileri gider (kural seti: force push ve silme yok); sayı

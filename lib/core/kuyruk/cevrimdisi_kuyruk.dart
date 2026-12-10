@@ -7,6 +7,8 @@ import 'package:tayfam/core/api/api_hatalari.dart';
 import 'package:tayfam/core/api/gen/problem_type.dart';
 import 'package:tayfam/core/oturum/oturum_durumu.dart';
 import 'package:tayfam/core/oturum/session_store.dart';
+import 'package:tayfam/core/tani/tani_bayragi.dart';
+import 'package:tayfam/core/tani/tani_kaydi.dart';
 import 'package:tayfam/core/zaman/zamanlayici.dart';
 
 /// Çevrimdışı kuyruğa giren bir iş (ADR-0006): kanal mesajı, birebir
@@ -281,11 +283,18 @@ class CevrimdisiKuyruk extends Notifier<List<KuyrukOgesi>> {
       (o) => o._ile(durum: KuyrukDurumu.gonderiliyor, deneme: o.deneme),
     );
     Object? sonuc;
-    Exception? hata;
+    Object? hata;
     try {
       sonuc = await oge.isi.gonder();
-    } on Exception catch (h) {
+    } catch (h, yigin) {
+      // Yalnızca Exception değil her hata (Error dahil, ör. StateError,
+      // TypeError) yakalanır: yakalanmazsa grup "uçuşta" kalır, öğe
+      // "gönderiliyor"da takılır ve grubun arkasındaki işler hiç gitmez
+      // (T-73/T-74). Error kalıcı hata sayılır ([geciciHataMi] false).
       hata = h;
+      if (taniEtkin) {
+        TaniKaydi.adimHatasi('kuyruk.${_grupTuru(oge.grup)}', h, yigin);
+      }
     }
     if (!ref.mounted || nesil != _nesil) return;
     _ucustakiGruplar.remove(oge.grup);
@@ -298,7 +307,13 @@ class CevrimdisiKuyruk extends Notifier<List<KuyrukOgesi>> {
     _yay(KuyrukGonderildi(oge.isi, sonuc));
   }
 
-  void _hatayiIsle(KuyrukOgesi oge, Exception hata) {
+  /// Grubun türü (`kanal:<id>` → `kanal`); tanı günlüğünde kimlik yazılmaz.
+  static String _grupTuru(String grup) {
+    final i = grup.indexOf(':');
+    return i < 0 ? grup : grup.substring(0, i);
+  }
+
+  void _hatayiIsle(KuyrukOgesi oge, Object hata) {
     if (hata is OturumYok) {
       // Oturum kapandı; kuyruk oturum durumu değişince temizlenir.
       return;

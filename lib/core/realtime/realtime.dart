@@ -10,7 +10,9 @@ import 'package:tayfam/core/oturum/oturum_durumu.dart';
 import 'package:tayfam/core/oturum/session_store.dart';
 import 'package:tayfam/core/realtime/realtime_istemcisi.dart';
 import 'package:tayfam/core/realtime/realtime_soketi.dart';
+import 'package:tayfam/core/realtime/tani_soketi.dart';
 import 'package:tayfam/core/surum/uygulama_surumu.dart';
+import 'package:tayfam/core/tani/tani_bayragi.dart';
 import 'package:tayfam/core/zaman/zamanlayici.dart';
 
 export 'package:tayfam/core/realtime/realtime_istemcisi.dart'
@@ -30,8 +32,10 @@ Uri realtimeAdresi(Uri tabanAdres) => tabanAdres.replace(
 );
 
 /// Bağlantıyı açan fonksiyon; testlerde sahtesi verilir.
+///
+/// Tanı derlemesinde (istemci ADR-0039) bağlantılar soket kaydına yazılır.
 final realtimeBaglayiciProvider = Provider<RealtimeBaglayici>(
-  (ref) => ioSoketiAc,
+  (ref) => taniEtkin ? taniBaglayici(ioSoketiAc) : ioSoketiAc,
   name: 'realtimeBaglayiciProvider',
 );
 

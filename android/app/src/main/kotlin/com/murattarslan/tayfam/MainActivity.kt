@@ -14,6 +14,7 @@ import android.view.WindowManager
 import com.murattarslan.tayfam.butunluk.ButunlukKoprusu
 import com.murattarslan.tayfam.e2e.SignalKoprusu
 import com.murattarslan.tayfam.reklam.ReklamKartiFabrikasi
+import com.murattarslan.tayfam.tani.TaniKoprusu
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -33,6 +34,9 @@ import io.flutter.plugins.googlemobileads.GoogleMobileAdsPlugin
  *   ekranı (istemci ADR-0032 §3) aynı kanalla ekranı açık tutar ve
  *   `parlaklik` ile bu pencerenin parlaklığını en yükseğe çıkarır (sistem
  *   ayarı değişmez, izin gerekmez).
+ * - `tayfam/tani/logcat` ve `tayfam/tani/logcat/canli` (istemci ADR-0039):
+ *   uygulamanın kendi sürecinin logcat'i; Dart tarafı yalnızca tanı
+ *   derlemesinde vardır.
  *
  * Native reklam kartı fabrikası (istemci ADR-0037 §3) motorla birlikte
  * kaydedilir ve motor temizlenirken kaldırılır.
@@ -40,11 +44,13 @@ import io.flutter.plugins.googlemobileads.GoogleMobileAdsPlugin
 class MainActivity : FlutterActivity() {
     private var signalKoprusu: SignalKoprusu? = null
     private var butunlukKoprusu: ButunlukKoprusu? = null
+    private var taniKoprusu: TaniKoprusu? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         signalKoprusu = SignalKoprusu.kur(flutterEngine.dartExecutor.binaryMessenger)
         butunlukKoprusu = ButunlukKoprusu.kur(flutterEngine.dartExecutor.binaryMessenger, this)
+        taniKoprusu = TaniKoprusu.kur(flutterEngine.dartExecutor.binaryMessenger)
         GoogleMobileAdsPlugin.registerNativeAdFactory(
             flutterEngine,
             ReklamKartiFabrikasi.KIMLIK,
@@ -124,6 +130,8 @@ class MainActivity : FlutterActivity() {
         signalKoprusu = null
         butunlukKoprusu?.birak()
         butunlukKoprusu = null
+        taniKoprusu?.birak()
+        taniKoprusu = null
         GoogleMobileAdsPlugin.unregisterNativeAdFactory(flutterEngine, ReklamKartiFabrikasi.KIMLIK)
         super.cleanUpFlutterEngine(flutterEngine)
     }

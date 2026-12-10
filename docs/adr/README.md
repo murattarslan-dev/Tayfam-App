@@ -51,6 +51,7 @@ olarak anar.
 | [0036](0036-site-cift-dil.md) | Site çift dil (tayfam.app, Türkçe + İngilizce) | Kabul edildi |
 | [0037](0037-native-reklam-kartlari.md) | Native reklam kartları (AdMob, kişiselleştirilmemiş, katalog bağlamı) | Önerildi |
 | [0038](0038-ilgi-alani-paleti-ve-etkinlik-rengi.md) | İlgi alanı paleti ve etkinlik rengi (renk anahtarı katalogda, palet istemcide) | Kabul edildi |
+| [0039](0039-tani-araclari.md) | Tanı araçları ve dahili test derlemesi (derleme bayrağı, parola özeti, redaksiyon) | Önerildi |
 
 ## Şablon
 

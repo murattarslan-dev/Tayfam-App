@@ -64,6 +64,22 @@ gerekmez.
   `dev`'e girer ve yeni bir yama sürümüyle (`Z+1`) çıkar. Play'de kanaldaki
   sürüm Play Console'dan durdurulabilir (platform sahibi).
 
+## Tanı derlemesi (Play dahili test; ADR-0039)
+
+Prod'da görünmeyen bir hatayı incelemek için, prod'la aynı ama tanı
+araçlarını içeren derleme yalnızca Play **dahili test** (internal) kanalına
+gider. Sürüm PR'ı birleştikten sonra:
+
+1. GitHub → Actions → **"Tanı derlemesi (Play dahili test)"** → "Run
+   workflow" → *Use workflow from*: `main`, `sira`: `1` (aynı `main`
+   commit'inde ikinci kez derlenecekse `2`, `3` …).
+2. versionCode = o commit'in prod kodu + `sira`. Sonraki prod sürümü en az
+   +10'dur; dahili testçiler prod'a kendiliğinden döner.
+3. Play Console → Test → Dahili test → Testçiler listesindeki hesaplar
+   Play'den günceller (ya da artefakttaki `.apk` doğrudan kurulur).
+4. Uygulamada Profil sekmesinin başlığına 2 saniye içinde 7 dokunuş →
+   parola → Tanı ekranı. "Kopyala" / "Paylaş" redakte metni dışa verir.
+
 ## Yapılmayanlar
 
 - `main`'e doğrudan push, `dev` dışından `main`'e PR, sıcak düzeltme dalı.

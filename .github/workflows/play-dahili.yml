@@ -27,9 +27,12 @@ name: Yayın (Play + sürüm etiketi)
 # Sürüm (ADR-0029 §4):
 #   versionName  pubspec.yaml'daki X.Y.Z (sürüm PR'ında artırılır; CI'daki
 #                surum-numarasi işi etiketin yeni olduğunu denetler).
-#   versionCode  main'in birinci ebeveyn commit sayısı + 1000. main yalnızca
-#                ileri gider (kural seti: force push ve silme yok); aynı commit
-#                hep aynı kodu verir. pubspec'teki +N yalnızca yerel
+#   versionCode  (main'in birinci ebeveyn commit sayısı + 1000) × 10. main
+#                yalnızca ileri gider (kural seti: force push ve silme yok);
+#                aynı commit hep aynı kodu verir. ×10 (ADR-0039 §6): iki prod
+#                sürümü arasında tanı derlemesine (play-tani.yml, kod + 1..9)
+#                yer açar; sonraki prod sürümü en az +10 olduğu için tanı
+#                derlemesini her zaman aşar. pubspec'teki +N yalnızca yerel
 #                derlemeler içindir.
 #
 # İmza: geliştirme anahtarı Play yükleme anahtarıdır (platform sahibi,
@@ -117,7 +120,7 @@ jobs:
           ad="${BASH_REMATCH[1]}"
           etiket="v$ad"
           sayi=$(git rev-list --count --first-parent HEAD)
-          kod=$((sayi + SURUM_KODU_TABANI))
+          kod=$(( (sayi + SURUM_KODU_TABANI) * 10 ))
           commit=$(git rev-parse HEAD)
           etiket_yeni=true
           if git rev-parse -q --verify "refs/tags/$etiket" > /dev/null; then
@@ -304,6 +307,28 @@ jobs:
             exit 1
           fi
           echo "WorkDatabase_Impl kurucusu var."
+      - name: Tanı kodu yok (ADR-0039 §1)
+        # Üretim derlemesinde TAYFAM_TANI verilmez; tanı kodu ağaçtan atılmış
+        # olmalı. İz metni (lib/core/tani/tani_bayragi.dart taniIzi) libapp.so'da
+        # bulunursa yükleme yapılmaz. play-tani.yml aynı metnin tanı
+        # derlemesinde bulunduğunu denetler (denetimin kendisi çalışıyor).
+        run: |
+          set -euo pipefail
+          kaynak=lib/core/tani/tani_bayragi.dart
+          if [ ! -f "$kaynak" ]; then
+            echo "$kaynak yok; denetlenecek tanı kodu yok."
+            exit 0
+          fi
+          iz=$(sed -n "s/^const String taniIzi = '\(.*\)';$/\1/p" "$kaynak")
+          [ -n "$iz" ] || { echo "::error title=Tanı izi::$kaynak içinde taniIzi okunamadı."; exit 1; }
+          d="$RUNNER_TEMP/libapp"
+          rm -rf "$d"; mkdir -p "$d"
+          unzip -q -o build/app/outputs/flutter-apk/app-release.apk 'lib/arm64-v8a/libapp.so' -d "$d"
+          if grep -a -q -F "$iz" "$d/lib/arm64-v8a/libapp.so"; then
+            echo "::error title=Tanı kodu üretimde::'$iz' sürüm libapp.so'sunda bulundu; TAYFAM_TANI bayrağı ya da bir if (taniEtkin) koşulu eksik."
+            exit 1
+          fi
+          echo "Tanı izi üretim derlemesinde yok."
       - name: Yükleme anahtarını sil
         if: always()
         run: rm -f "$RUNNER_TEMP/tayfam-yukleme.jks"
