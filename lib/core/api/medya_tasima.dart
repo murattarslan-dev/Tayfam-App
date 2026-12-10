@@ -4,6 +4,8 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
+import 'package:tayfam/core/tani/tani_bayragi.dart';
+import 'package:tayfam/core/tani/tani_kaydi.dart';
 
 /// İmzalı depolama linkinin hatası (ADR-0021 §4).
 ///
@@ -74,8 +76,10 @@ final class MedyaTasima {
   final Duration _zamanAsimi;
   final void Function(String satir) _gunluk;
 
-  static void _varsayilanGunluk(String satir) =>
-      developer.log(satir, name: 'tayfam.medya');
+  static void _varsayilanGunluk(String satir) {
+    developer.log(satir, name: 'tayfam.medya');
+    if (taniEtkin) TaniKaydi.gunluk('tayfam.medya', satir);
+  }
 
   /// [govde]'yi [adres]'e `PUT` eder. [basliklar] sunucunun verdiği
   /// başlıklardır ve aynen gönderilir; `Content-Length` varsa gövdenin

@@ -6,6 +6,8 @@ import 'package:tayfam/core/api/gen/transport.dart';
 import 'package:tayfam/core/e2e/mesaj/birebir_icerik.dart';
 import 'package:tayfam/core/e2e/mesaj/dolgu.dart';
 import 'package:tayfam/core/e2e/mesaj/e2e_oturumlari.dart';
+import 'package:tayfam/core/tani/tani_bayragi.dart';
+import 'package:tayfam/core/tani/tani_kaydi.dart';
 
 /// Uçtan uca şifreli birebir mesaj gönderimi (ADR-0020 "Gönderim").
 ///
@@ -52,6 +54,33 @@ final class E2eGonderici {
     required BirebirIcerik icerik,
     required String istekKimligi,
   }) async {
+    if (!taniEtkin) {
+      return _gonder(
+        aliciId: aliciId,
+        icerik: icerik,
+        istekKimligi: istekKimligi,
+      );
+    }
+    TaniKaydi.adim('dm.gonder', 'başladı (${icerik.runtimeType})');
+    try {
+      final sonuc = await _gonder(
+        aliciId: aliciId,
+        icerik: icerik,
+        istekKimligi: istekKimligi,
+      );
+      TaniKaydi.adim('dm.gonder', 'POST tamam');
+      return sonuc;
+    } catch (h, y) {
+      TaniKaydi.adimHatasi('dm.gonder', h, y);
+      rethrow;
+    }
+  }
+
+  Future<(DirectMessageSent, CozulmusBirebirMesaj)> _gonder({
+    required String aliciId,
+    required BirebirIcerik icerik,
+    required String istekKimligi,
+  }) async {
     final benId = await kullaniciKimligi();
     final kendi = cihazKimligi();
     if (kendi == null) throw const E2eHazirDegil();
@@ -82,10 +111,18 @@ final class E2eGonderici {
         for (final c in benimkiler)
           if (c.id != kendi) (kullaniciId: benId, cihaz: c),
       ];
+      if (taniEtkin) {
+        TaniKaydi.adim(
+          'dm.hedefler',
+          'deneme $deneme: ${alicilar.length} alıcı, '
+              '${hedefler.length - alicilar.length} kendi cihazı',
+        );
+      }
       await oturumlar.oturumlariKur(hedefler);
       final zarflar = <OutgoingEnvelope>[
         for (final h in hedefler) await oturumlar.sifrele(h, duz),
       ];
+      if (taniEtkin) TaniKaydi.adim('dm.POST', '${zarflar.length} zarf');
       try {
         final sonuc = await _api.sendDirectMessage(
           body: DirectMessageCreateRequest(
@@ -106,6 +143,7 @@ final class E2eGonderici {
         yayin?.yay(gonderilen);
         return (sonuc, gonderilen);
       } on ApiProblem catch (hata) {
+        if (taniEtkin) TaniKaydi.adimHatasi('dm.POST', hata);
         if (hata.type != ProblemType.e2eDevicesChanged ||
             deneme >= enCokTekrar) {
           rethrow;

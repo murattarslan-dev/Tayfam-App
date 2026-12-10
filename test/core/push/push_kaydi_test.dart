@@ -125,6 +125,23 @@ void main() {
       expect(depo.kaydedilen, [sahteToken]);
     });
 
+    test(
+      'Error (Exception değil) sırayı kırmaz; sonraki kayıt yine yapılır',
+      () async {
+        // T-74: _sirala yalnızca Exception yakalıyordu; bir Error sıranın
+        // future'ını hatalı bırakıyor, sonraki hiçbir işlem çalışmıyordu.
+        depo.hata = StateError('beklenmeyen');
+        final kayit = await baslamis();
+        await kayit.esitle();
+        await pumpEventQueue();
+        expect(depo.kaydedilen, isEmpty);
+        depo.hata = null;
+        await kayit.esitle();
+        await pumpEventQueue();
+        expect(depo.kaydedilen, [sahteToken]);
+      },
+    );
+
     test('oturum kapalıyken gelen kimlik gönderilmez', () async {
       await baslamis();
       oturumAcik = false;

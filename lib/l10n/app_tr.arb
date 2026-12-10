@@ -16700,5 +16700,123 @@
   "rozet_kart_tayfada_gor": "Tayfada gör",
   "@rozet_kart_tayfada_gor": {
     "description": "Rozet kartının eylemi (tayfa rozeti): tayfanın ana sayfasını açar."
+  },
+  "tani_baslik": "Tanı",
+  "@tani_baslik": {
+    "description": "Tanı ekranının başlığı (yalnızca dahili test derlemesi; ADR-0039)."
+  },
+  "tani_parola_baslik": "Tanı araçları",
+  "@tani_parola_baslik": {
+    "description": "Tanı ekranını açmadan önce gösterilen parola penceresinin başlığı (yalnızca dahili test derlemesi)."
+  },
+  "tani_parola_etiketi": "Parola",
+  "@tani_parola_etiketi": {
+    "description": "Tanı parola penceresindeki metin alanının etiketi."
+  },
+  "tani_parola_ac": "Aç",
+  "@tani_parola_ac": {
+    "description": "Tanı parola penceresinin onay düğmesi; parolayı doğrular ve ekranı açar."
+  },
+  "tani_vazgec": "Vazgeç",
+  "@tani_vazgec": {
+    "description": "Tanı parola penceresini kapatan düğme."
+  },
+  "tani_parola_hesaplaniyor": "Doğrulanıyor…",
+  "@tani_parola_hesaplaniyor": {
+    "description": "Tanı parolası doğrulanırken gösterilen metin (doğrulama bir iki saniye sürer)."
+  },
+  "tani_sekme_logcat": "Logcat",
+  "@tani_sekme_logcat": {
+    "description": "Tanı ekranının sekmesi: uygulamanın kendi logcat'i ve Dart günlükleri. Teknik terim, çevrilmez."
+  },
+  "tani_sekme_rest": "REST",
+  "@tani_sekme_rest": {
+    "description": "Tanı ekranının sekmesi: API istekleri. Teknik terim."
+  },
+  "tani_sekme_soket": "Soket",
+  "@tani_sekme_soket": {
+    "description": "Tanı ekranının sekmesi: WebSocket bağlantı olayları."
+  },
+  "tani_sekme_durum": "Durum",
+  "@tani_sekme_durum": {
+    "description": "Tanı ekranının sekmesi: kullanıcı, oturum, E2E ve push durumu."
+  },
+  "tani_sekme_adimlar": "Adımlar",
+  "@tani_sekme_adimlar": {
+    "description": "Tanı ekranının sekmesi: E2E ve push adım günlüğü."
+  },
+  "tani_filtre_ipucu": "Metinde ara",
+  "@tani_filtre_ipucu": {
+    "description": "Tanı listelerinin metin süzgecinin ipucu."
+  },
+  "tani_seviye_tumu": "Tümü",
+  "@tani_seviye_tumu": {
+    "description": "Tanı süzgeci: bütün seviyeler."
+  },
+  "tani_seviye_uyari": "Uyarı+",
+  "@tani_seviye_uyari": {
+    "description": "Tanı süzgeci: uyarı ve hata satırları."
+  },
+  "tani_seviye_hata": "Hata",
+  "@tani_seviye_hata": {
+    "description": "Tanı süzgeci: yalnızca hata satırları."
+  },
+  "tani_kopyala": "Kopyala",
+  "@tani_kopyala": {
+    "description": "Tanı ekranı: redakte kaydı panoya kopyalayan düğmenin ipucu."
+  },
+  "tani_paylas": "Paylaş",
+  "@tani_paylas": {
+    "description": "Tanı ekranı: redakte kaydı sistem paylaşım menüsüyle paylaşan düğmenin ipucu."
+  },
+  "tani_temizle": "Temizle",
+  "@tani_temizle": {
+    "description": "Tanı ekranı: bellekteki tanı kayıtlarını silen düğmenin ipucu."
+  },
+  "tani_kopyalandi": "Redakte kayıt panoya kopyalandı.",
+  "@tani_kopyalandi": {
+    "description": "Tanı kaydı panoya kopyalanınca gösterilen bildirim."
+  },
+  "tani_logcat_dokum": "Döküm al",
+  "@tani_logcat_dokum": {
+    "description": "Logcat sekmesi: uygulamanın kendi logcat dökümünü alan düğme."
+  },
+  "tani_logcat_canli": "Canlı izle",
+  "@tani_logcat_canli": {
+    "description": "Logcat sekmesi: canlı logcat izlemeyi başlatan düğme."
+  },
+  "tani_logcat_durdur": "Durdur",
+  "@tani_logcat_durdur": {
+    "description": "Logcat sekmesi: canlı logcat izlemeyi durduran düğme."
+  },
+  "tani_logcat_desteklenmiyor": "Bu platformda logcat yok; yalnızca Dart günlükleri gösteriliyor.",
+  "@tani_logcat_desteklenmiyor": {
+    "description": "Logcat sekmesi (iOS): logcat olmadığını söyleyen not."
+  },
+  "tani_bos": "Kayıt yok.",
+  "@tani_bos": {
+    "description": "Tanı listesi boşken gösterilen metin."
+  },
+  "tani_durum_yenile": "Yenile",
+  "@tani_durum_yenile": {
+    "description": "Tanı durum sekmesini yeniden okuyan düğme."
+  },
+  "tani_parola_yanlis": "Parola yanlış. Kalan deneme: {kalan}.",
+  "@tani_parola_yanlis": {
+    "description": "Tanı parolası yanlışken alanın altındaki hata. {kalan}: kilitlenmeden önce kalan deneme sayısı.",
+    "placeholders": {
+      "kalan": {
+        "type": "int"
+      }
+    }
+  },
+  "tani_parola_kilitli": "Çok fazla yanlış deneme. {dakika} dakika sonra yeniden dene.",
+  "@tani_parola_kilitli": {
+    "description": "5 yanlış denemeden sonra tanı parola penceresindeki hata. {dakika}: kilidin bitmesine kalan dakika.",
+    "placeholders": {
+      "dakika": {
+        "type": "int"
+      }
+    }
   }
 }

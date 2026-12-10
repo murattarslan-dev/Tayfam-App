@@ -10,6 +10,8 @@ import 'package:tayfam/core/e2e/depo/e2e_deposu.dart';
 import 'package:tayfam/core/e2e/signal/signal_motoru.dart';
 import 'package:tayfam/core/e2e/signal/signal_motoru_provider.dart';
 import 'package:tayfam/core/oturum/oturum_durumu.dart';
+import 'package:tayfam/core/tani/tani_bayragi.dart';
+import 'package:tayfam/core/tani/tani_kaydi.dart';
 
 export 'package:tayfam/core/e2e/cihaz/e2e_cihaz_yoneticisi.dart'
     show E2eCihazBilgisi, E2eCihazDurumu;
@@ -90,13 +92,25 @@ class E2eCihazNotifier extends Notifier<E2eCihazBilgisi> {
     // build bitmeden state yazılmaz.
     await Future<void>.value();
     E2eCihazBilgisi sonuc;
+    if (taniEtkin) TaniKaydi.adim('e2e.hazirla', 'başladı');
     try {
       sonuc = await ref.read(e2eCihazYoneticisiProvider).hazirla();
-    } on ApiProblem catch (hata) {
+      if (taniEtkin) {
+        TaniKaydi.adim(
+          'e2e.hazirla',
+          'hazır cihaz=${_kisa(sonuc.cihazId)}#${sonuc.cihazNo}',
+        );
+      }
+    } on ApiProblem catch (hata, yigin) {
+      if (taniEtkin) TaniKaydi.adimHatasi('e2e.hazirla', hata, yigin);
       sonuc = hata.type == ProblemType.e2eDeviceLimit
           ? const E2eCihazBilgisi(durum: E2eCihazDurumu.sinirDolu)
           : E2eCihazBilgisi(durum: E2eCihazDurumu.hata, hata: hata);
-    } on Exception catch (hata) {
+    } catch (hata, yigin) {
+      // Yalnızca Exception değil her hata (Error dahil) "hata" durumuna
+      // düşer; yoksa durum "hazırlanıyor"da takılı kalır ve gönderim
+      // hazirOl()'da sonsuza dek bekler (T-73/T-74).
+      if (taniEtkin) TaniKaydi.adimHatasi('e2e.hazirla', hata, yigin);
       sonuc = E2eCihazBilgisi(durum: E2eCihazDurumu.hata, hata: hata);
     }
     if (!ref.mounted || nesil != _nesil) return;
@@ -158,6 +172,12 @@ class E2eCihazNotifier extends Notifier<E2eCihazBilgisi> {
     }
   }
 }
+
+String _kisa(String? kimlik) => switch (kimlik) {
+  null => '-',
+  final k when k.length > 8 => k.substring(0, 8),
+  final k => k,
+};
 
 /// Cihaz hazır değilken gönderim: `e2e-device-not-registered` problemi
 /// (kullanıcıya "şifreli mesajlaşma henüz hazır değil" metni).

@@ -35,6 +35,7 @@ final class _SahteIs extends KuyrukIsi {
     if (b != null) await b.future;
     final sonuc = sonuclar.length > 1 ? sonuclar.removeAt(0) : sonuclar.first;
     if (sonuc is Exception) throw sonuc;
+    if (sonuc is Error) throw sonuc;
     return sonuc;
   }
 }
@@ -122,6 +123,26 @@ void main() {
     await pumpEventQueue();
     k.kuyruk.sil('id-2');
     expect(k.ogeler, isEmpty);
+  });
+
+  test('Error (Exception değil) kuyruğu kilitlemez: gönderilemedi olur, '
+      'grubun arkasındaki iş gider', () async {
+    // T-73/T-74: _gonder yalnızca Exception yakalıyordu; bir Error (ör.
+    // StateError, TypeError) gelince grup "uçuşta" kalıyor, öğe
+    // "gönderiliyor"da takılıyor ve arkasındaki işler hiç gitmiyordu.
+    final k = _Kurulum();
+    final bozuk = _SahteIs('id-1', grup: 'dm:a', sonuclar: [StateError('x')]);
+    final sonraki = _SahteIs('id-2', grup: 'dm:a');
+    k.kuyruk
+      ..ekle(bozuk)
+      ..ekle(sonraki);
+    await pumpEventQueue();
+    expect(k.ogeler.single.istekKimligi, 'id-1');
+    expect(k.ogeler.single.durum, KuyrukDurumu.gonderilemedi);
+    expect(k.ogeler.single.hata, isA<StateError>());
+    expect(sonraki.gonderilen, ['id-2']);
+    final olay = k.olaylar.whereType<KuyrukGonderilemedi>().single;
+    expect(olay.hata, isA<StateError>());
   });
 
   test('rate-limited sunucunun verdiği süre kadar bekler', () async {
