@@ -2,7 +2,7 @@
 # `#` ile başlayan satırlar gitmez. Her main birleşmesinde bu dosyadaki metin
 # yeni sürümle birlikte gönderilir; kullanıcıya yönelik bir değişiklik olunca
 # güncelleyin. Kişisel veri, iç adres ya da teknik ayrıntı yazmayın.
-Tayfam 0.8.0
-• Her ilgi alanının artık kendi rengi var; etkinlikler de ilgi alanlarının rengiyle görünüyor.
-• Yeni rozet kazandığında bildirimlerde rozet kartı.
+Tayfam 0.8.1
+• Düzeltme: Bildirim kaydı ve mesaj gönderimi bazı hatalardan sonra takılı kalabiliyordu.
+• İyileştirme: Sorunları daha hızlı bulabilmemiz için arka planda küçük geliştirmeler.
 Geri bildirimini test grubuna iletebilirsin.
