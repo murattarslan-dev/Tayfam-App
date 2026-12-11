@@ -47,6 +47,9 @@
 	     manifestindeki firebase_messaging_auto_init_enabled=false). -->
 	<key>FirebaseMessagingAutoInitEnabled</key>
 	<false/>
+	<!-- FCM kaydı FID ile (Tayfam-Api ADR-0036); yoksa onRegistered gelmez. -->
+	<key>FirebaseMessagingInstallationIdEnabled</key>
+	<true/>
 	<!-- ADR-0021: fotoğraf seçici (PHPicker) izin istemez; metin yine de gerekli. Kamera yalnızca "Fotoğraf çek"e basınca sorulur. -->
 	<!-- Kamera iki yerde kullanılır: fotoğraf çekme (ADR-0021) ve QR ile cihaz bağlama (ADR-0020). -->
 	<!-- İhracat uyumu (ADR-0034, Kararlar 2026-11-27 §6): uygulama birebir
