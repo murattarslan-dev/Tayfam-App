@@ -16,7 +16,7 @@ dependencies:
   # seçici (ADR-0015 §4); yayıncı fleaflet.dev, izin gerektirmez, saf
   # Flutter (Android/iOS). Yerleşik karo önbelleği kapalı kullanılır
   # (ADR-0006).
-  flutter_map: ^8.2.2
+  flutter_map: ^8.4.0
   # Push bildirimleri (istemci ADR-0019; Tayfam-Api ADR-0019): FCM. Yayıncı
   # firebase.google.com (FlutterFire, Google). Yalnızca firebase_core ve
   # firebase_messaging; Analytics/Crashlytics yok, otomatik veri toplama
@@ -38,7 +38,7 @@ dependencies:
   # akışı, arka plan konumu ve son bilinen konum kullanılmaz. Yayıncı
   # baseflow.com; Android'de ACCESS_FINE/COARSE_LOCATION.
   geolocator: ^14.1.2
-  go_router: ^18.1.4
+  go_router: ^18.1.5
   # Google ile giriş (ADR-0012 §2); yayıncı flutter.dev.
   google_sign_in: ^7.2.0
   http: ^1.6.0
