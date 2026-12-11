@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -21,7 +22,8 @@ enum MagazaHedefi {
     ustBosluk: 32,
     altBosluk: 20,
     kose: 36,
-    baslikPuntosu: 36,
+    telefonOrani: 0.74,
+    telefonUstu: 0.285,
   ),
 
   /// App Store iPhone 6,9": 1320 × 2868. Ekran 390 × 844 pt.
@@ -33,7 +35,8 @@ enum MagazaHedefi {
     ustBosluk: 54,
     altBosluk: 30,
     kose: 52,
-    baslikPuntosu: 34,
+    telefonOrani: 0.8,
+    telefonUstu: 0.275,
   );
 
   const MagazaHedefi({
@@ -44,7 +47,8 @@ enum MagazaHedefi {
     required this.ustBosluk,
     required this.altBosluk,
     required this.kose,
-    required this.baslikPuntosu,
+    required this.telefonOrani,
+    required this.telefonUstu,
   });
 
   /// Çıktı klasörünün adı.
@@ -68,8 +72,12 @@ enum MagazaHedefi {
   /// Ekranın köşe yarıçapı.
   final double kose;
 
-  /// Üst başlığın puntosu (tuval biriminde).
-  final double baslikPuntosu;
+  /// Telefon çerçevesinin genişliği, tuval genişliğine oranla.
+  final double telefonOrani;
+
+  /// Telefonun üst kenarı, tuval yüksekliğine oranla (alt kenar tuvalden
+  /// taşar).
+  final double telefonUstu;
 
   /// Tuvalin mantıksal boyutu.
   Size get tuval => cikti / oran;
@@ -77,16 +85,50 @@ enum MagazaHedefi {
   bool get iosMu => this == MagazaHedefi.ios;
 }
 
-/// İçerik alanının anahtarı: telefon ekranı (uygulamanın çizildiği alan)
-/// ya da tanıtım illüstrasyonu.
+/// İçerik alanının anahtarı: telefon ekranı (uygulamanın çizildiği alan).
 const Key icerikAlaniAnahtari = ValueKey('magaza-icerik-alani');
 
-/// Mağaza görseli: marka morunda zemin, üstte logo ve kısa başlık, altında
-/// telefon çerçevesi içinde uygulamanın gerçek ekranı ([uygulama]).
-///
-/// [uygulama] yerine [tanitim] verilirse telefon çerçevesi yoktur; aynı
-/// alana marka paletiyle çizilmiş illüstrasyon gelir (02 ve 06, platform
-/// sahibi 2026-11-28).
+/// Görselin zemini: kareden kareye dönüşümlü (`tayfam/19-aso-ve-magaza-gorselleri.md`
+/// §4).
+enum MagazaZemini { mor, acik }
+
+/// Telefonun kenarına binen, hafif eğik bilgi kartı (Hanio'nun mağaza
+/// görsellerindeki gibi). Ekrandaki gerçek bir öğeyi öne çıkarır.
+final class YuzenKart {
+  const YuzenKart({
+    required this.ikon,
+    required this.ton,
+    required this.baslik,
+    required this.aciklama,
+    required this.x,
+    required this.y,
+    this.aci = 0,
+  });
+
+  final IconData ikon;
+
+  /// İkon karosunun tonu.
+  final KartTonu ton;
+
+  final String baslik;
+  final String aciklama;
+
+  /// Kartın sol üst köşesi, tuvalin genişlik ve yüksekliğine oranla.
+  /// Negatif ya da kart genişliğiyle 1'i aşan değer kartı kenardan taşırır.
+  final double x;
+  final double y;
+
+  /// Derece cinsinden eğim.
+  final double aci;
+}
+
+/// Yüzen kartın ikon karosu tonu (marka paletinin tint'leri).
+enum KartTonu { marka, teal, mango, nar }
+
+/// Mağaza görseli: dönüşümlü zemin, üstte büyük harf modül etiketi, iki
+/// satır başlık ve alt başlık; altında telefon çerçevesi içinde uygulamanın
+/// gerçek ekranı ([uygulama]). Telefon tuvalin alt kenarından taşar;
+/// [kartlar] telefonun üstüne biner.
 ///
 /// Uygulama, telefon ekranının boyutunda ([MagazaHedefi.ekran]) ve kendi
 /// `MediaQuery`'siyle çizilir; çerçeve onu tuvale sığacak kadar ölçekler.
@@ -94,23 +136,33 @@ class MagazaCercevesi extends StatelessWidget {
   const MagazaCercevesi({
     super.key,
     required this.hedef,
+    required this.zemin,
+    required this.etiket,
     required this.baslik,
-    this.uygulama,
-    this.tanitim,
+    required this.altBaslik,
+    required this.uygulama,
+    this.kartlar = const [],
     this.durumCubuguAcik = false,
     this.durumCubuguZemini = false,
   });
 
   final MagazaHedefi hedef;
+  final MagazaZemini zemin;
 
-  /// Üstteki kısa başlık.
+  /// Üstteki küçük modül etiketi; büyük harfle yazılmış gelir (PS kararı
+  /// 2026-12-12: yalnızca mağaza görsellerinde).
+  final String etiket;
+
+  /// İki satırlık büyük başlık.
   final String baslik;
 
-  /// Telefonun içindeki uygulama.
-  final Widget? uygulama;
+  /// Tek satırlık alt başlık.
+  final String altBaslik;
 
-  /// Telefon çerçevesi yerine gösterilen tanıtım illüstrasyonu.
-  final Widget? tanitim;
+  /// Telefonun içindeki uygulama.
+  final Widget uygulama;
+
+  final List<YuzenKart> kartlar;
 
   /// Durum çubuğu yazısı beyaz mı (ekranın üstü mor olduğunda).
   final bool durumCubuguAcik;
@@ -123,6 +175,13 @@ class MagazaCercevesi extends StatelessWidget {
   Widget build(BuildContext context) {
     const r = TayfamColors.acik;
     final tuval = hedef.tuval;
+    final w = tuval.width;
+    final mor = zemin == MagazaZemini.mor;
+    final zeminRengi = mor ? r.markaYuzey : r.zemin;
+    final baslikRengi = mor ? r.markaYuzeyUstu : r.metin;
+    final etiketRengi = mor ? r.mango : r.marka;
+    final altRengi = mor ? r.tintMarka : r.metinIkincil;
+    final telefonGenisligi = w * hedef.telefonOrani;
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       locale: const Locale('tr'),
@@ -131,58 +190,318 @@ class MagazaCercevesi extends StatelessWidget {
       theme: TayfamTheme.acik(),
       home: MediaQuery(
         data: MediaQueryData(size: tuval, devicePixelRatio: hedef.oran),
-        child: ColoredBox(
-          color: r.markaYuzey,
+        // Material: başlıklar "Material yok" sarı alt çizgisiyle çizilmesin.
+        child: Material(
+          color: zeminRengi,
           child: SizedBox.fromSize(
             size: tuval,
-            child: Column(
+            child: Stack(
+              clipBehavior: Clip.hardEdge,
               children: [
-                SizedBox(height: tuval.height * 0.045),
-                TayfamLogo.yazili(boyut: 30, zemin: r.markaYuzey),
-                SizedBox(height: tuval.height * 0.018),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: tuval.width * 0.07),
-                  child: Text(
-                    baslik,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    style: TextStyle(
-                      fontFamily: TayfamTypography.aile,
-                      fontWeight: FontWeight.w800,
-                      fontSize: hedef.baslikPuntosu,
-                      height: 1.1,
-                      color: r.markaYuzeyUstu,
+                Positioned.fill(
+                  child: CustomPaint(
+                    painter: _Izgara(
+                      renk: (mor ? Colors.white : r.marka).withValues(
+                        alpha: mor ? 0.06 : 0.05,
+                      ),
+                      aralik: w / 18,
                     ),
                   ),
                 ),
-                SizedBox(height: tuval.height * 0.03),
-                Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.only(bottom: tuval.height * 0.035),
-                    child: switch (tanitim) {
-                      final tanitim? => Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: tuval.width * 0.07,
-                        ),
-                        child: SizedBox.expand(
-                          key: icerikAlaniAnahtari,
-                          child: tanitim,
-                        ),
-                      ),
-                      null => FittedBox(
-                        child: _Telefon(
-                          hedef: hedef,
-                          durumCubuguAcik: durumCubuguAcik,
-                          durumCubuguZemini: durumCubuguZemini,
-                          child: uygulama!,
+                Positioned(
+                  top: tuval.height * 0.052,
+                  left: w * 0.07,
+                  right: w * 0.07,
+                  child: Column(
+                    children: [
+                      Text(
+                        etiket,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontFamily: TayfamTypography.aile,
+                          fontWeight: FontWeight.w800,
+                          fontSize: w * 0.034,
+                          letterSpacing: w * 0.034 * 0.22,
+                          color: etiketRengi,
                         ),
                       ),
-                    },
+                      SizedBox(height: w * 0.018),
+                      Text(
+                        baslik,
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        style: TextStyle(
+                          fontFamily: TayfamTypography.aile,
+                          fontWeight: FontWeight.w800,
+                          fontSize: w * 0.084,
+                          height: 1.04,
+                          letterSpacing: -w * 0.084 * 0.02,
+                          color: baslikRengi,
+                        ),
+                      ),
+                      SizedBox(height: w * 0.022),
+                      Text(
+                        altBaslik,
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        style: TextStyle(
+                          fontFamily: TayfamTypography.aile,
+                          fontWeight: FontWeight.w500,
+                          fontSize: w * 0.036,
+                          height: 1.3,
+                          color: altRengi,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Positioned(
+                  top: tuval.height * hedef.telefonUstu,
+                  left: (w - telefonGenisligi) / 2,
+                  width: telefonGenisligi,
+                  child: FittedBox(
+                    fit: BoxFit.fitWidth,
+                    alignment: Alignment.topCenter,
+                    child: _Telefon(
+                      hedef: hedef,
+                      durumCubuguAcik: durumCubuguAcik,
+                      durumCubuguZemini: durumCubuguZemini,
+                      child: uygulama,
+                    ),
+                  ),
+                ),
+                for (final kart in kartlar)
+                  Positioned(
+                    left: w * kart.x,
+                    top: tuval.height * kart.y,
+                    width: w * 0.5,
+                    child: Transform.rotate(
+                      angle: kart.aci * math.pi / 180,
+                      child: _KartGorunumu(kart: kart, w: w),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Google Play öne çıkan görseli (1024 × 500; tuval 512 × 250, oran 2):
+/// mor zemin, ortada logo, altında slogan ve dört hap (Hanio'nun öne çıkan
+/// görseli gibi; `tayfam/19-aso-ve-magaza-gorselleri.md` §4).
+class OneCikanGorsel extends StatelessWidget {
+  const OneCikanGorsel({super.key, required this.slogan, required this.haplar});
+
+  /// PNG boyutu.
+  static const Size cikti = Size(1024, 500);
+
+  /// Tuvalin mantıksal pikselinden PNG pikseline oran.
+  static const double oran = 2;
+
+  final String slogan;
+
+  /// Simge ve ad; dört tane.
+  final List<(IconData, String)> haplar;
+
+  @override
+  Widget build(BuildContext context) {
+    const r = TayfamColors.acik;
+    const tuval = Size(512, 250);
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      locale: const Locale('tr'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      theme: TayfamTheme.acik(),
+      home: MediaQuery(
+        data: const MediaQueryData(size: tuval, devicePixelRatio: oran),
+        child: Material(
+          color: r.markaYuzey,
+          child: SizedBox.fromSize(
+            size: tuval,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: CustomPaint(
+                    painter: _Izgara(
+                      renk: Colors.white.withValues(alpha: 0.06),
+                      aralik: tuval.width / 24,
+                    ),
+                  ),
+                ),
+                Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TayfamLogo.yazili(boyut: 52, zemin: r.markaYuzey),
+                      const SizedBox(height: 14),
+                      Text(
+                        slogan,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontFamily: TayfamTypography.aile,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 24,
+                          height: 1.1,
+                          color: r.markaYuzeyUstu,
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (final (i, (ikon, ad)) in haplar.indexed) ...[
+                            if (i > 0) const SizedBox(width: 8),
+                            DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(999),
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.22),
+                                ),
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 5,
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(ikon, size: 13, color: r.mango),
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      ad,
+                                      style: TextStyle(
+                                        fontFamily: TayfamTypography.aile,
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 11.5,
+                                        color: r.markaYuzeyUstu,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Zemindeki çok silik ızgara dokusu.
+class _Izgara extends CustomPainter {
+  const _Izgara({required this.renk, required this.aralik});
+
+  final Color renk;
+  final double aralik;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final kalem = Paint()
+      ..color = renk
+      ..strokeWidth = 0.5;
+    for (var x = aralik; x < size.width; x += aralik) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), kalem);
+    }
+    for (var y = aralik; y < size.height; y += aralik) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), kalem);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Izgara eski) =>
+      eski.renk != renk || eski.aralik != aralik;
+}
+
+class _KartGorunumu extends StatelessWidget {
+  const _KartGorunumu({required this.kart, required this.w});
+
+  final YuzenKart kart;
+  final double w;
+
+  @override
+  Widget build(BuildContext context) {
+    const r = TayfamColors.acik;
+    final (zemin, ikonRengi) = switch (kart.ton) {
+      KartTonu.marka => (r.tintMarka, r.marka),
+      KartTonu.teal => (r.tintTeal, r.tintTealUstu),
+      KartTonu.mango => (r.tintMango, r.tintMangoUstu),
+      KartTonu.nar => (r.tintNar, r.narMetin),
+    };
+    final karo = w * 0.085;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: r.kart,
+        borderRadius: BorderRadius.circular(w * 0.04),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x401B1036),
+            blurRadius: 28,
+            offset: Offset(0, 12),
+            spreadRadius: -6,
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: EdgeInsets.all(w * 0.03),
+        child: Row(
+          children: [
+            Container(
+              width: karo,
+              height: karo,
+              decoration: BoxDecoration(
+                color: zemin,
+                borderRadius: BorderRadius.circular(karo * 0.3),
+              ),
+              child: Icon(kart.ikon, size: karo * 0.55, color: ikonRengi),
+            ),
+            SizedBox(width: w * 0.028),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    kart.baslik,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: TayfamTypography.aile,
+                      fontWeight: FontWeight.w800,
+                      fontSize: w * 0.034,
+                      height: 1.2,
+                      color: r.metin,
+                    ),
+                  ),
+                  Text(
+                    kart.aciklama,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: TayfamTypography.aile,
+                      fontWeight: FontWeight.w500,
+                      fontSize: w * 0.026,
+                      height: 1.3,
+                      color: r.metinIkincil,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

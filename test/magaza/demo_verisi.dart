@@ -1,4 +1,8 @@
-// Mağaza görsellerinin demo verisi (T-22, T-11).
+// Mağaza görsellerinin demo verisi (T-22, T-11, T-78).
+//
+// T-78 (2026-12-12): ilk karelerde arkadaş grubu "Cuma Ekibi" (halı saha
+// maçı, okey akşamı, yılbaşı anketi, genel kanal) ve Keşfet akışı; tür
+// adları gerçek kataloğun Türkçe ve İngilizce etiketleriyle ([demoKatalogu]).
 //
 // Tayfam-Api'deki kapalı demo setiyle aynı ruhtadır
 // (`internal/identity/app/demo/data.go`, docs/runbooks/demo-verisi.md,
@@ -8,6 +12,9 @@
 // Hiçbiri kişisel veri değildir; araçlarda plaka yoktur.
 
 import 'package:flutter_riverpod/misc.dart';
+
+import 'package:tayfam/core/api/gen/models.dart';
+import 'package:tayfam/core/katalog/katalog.dart';
 
 import 'package:tayfam/core/degerlendirme/magaza_degerlendirmesi.dart';
 import 'package:tayfam/core/harita/osm_harita.dart';
@@ -30,6 +37,7 @@ import 'package:tayfam/features/etkinlik/application/etkinlik_zamani.dart';
 import 'package:tayfam/features/etkinlik/bilesenler/sozluk/sozluk_deposu.dart';
 import 'package:tayfam/features/etkinlik/data/dis_uygulamalar.dart';
 import 'package:tayfam/features/etkinlik/etkinlik.dart';
+import 'package:tayfam/features/kesfet/data/kesfet_deposu.dart';
 import 'package:tayfam/features/sikayet/data/sikayet_deposu.dart';
 import 'package:tayfam/features/sohbet/data/kanal_deposu.dart';
 import 'package:tayfam/features/sohbet/presentation/sohbet_ekrani.dart';
@@ -39,6 +47,8 @@ import 'package:tayfam/features/tayfa_yonetim/tayfa_yonetim.dart'
     show tayfaUstMenusu, tayfayaDavetEt;
 import 'package:tayfam/shell/kayitlar.dart' show etkinlikBilesenKaydi;
 
+import '../core/katalog/sahte_katalog.dart'
+    show katalogOverride, testKataloguJson;
 import '../features/bildirim/sahteler.dart' show bildirimOverridelari;
 import '../features/birebir/sahteler.dart'
     show birebirOverridelari, konusmaJson, konusmaListesiJson, konusmalarYolu;
@@ -63,10 +73,17 @@ import '../features/etkinlik/sahteler.dart'
         kontrolListesiJson,
         listeYolu,
         profilJson,
-        profilYolu;
+        profilYolu,
+        yazbozJson,
+        yazbozMasasiJson,
+        yazbozOnAyariJson,
+        yazbozYeriJson,
+        yazbozYolu;
+import '../features/kesfet/sahteler.dart' show akisYolu, kisiJson;
 import '../features/soru_cevap/sahteler.dart'
     show cevapJson, cevapListesiJson, etiketJson, soruJson, soruListesiJson;
-import '../features/sohbet/sahteler.dart' show kanalJson, sohbetUyeJson;
+import '../features/sohbet/sahteler.dart'
+    show kanalJson, mesajJson, sohbetUyeJson;
 import '../features/tayfa/sahteler.dart';
 import '../yardimcilar.dart' show ornekTayfaId;
 
@@ -126,17 +143,25 @@ const String egeId = ornekTayfaId;
 /// Kazdağı Kampçıları Demo (kamp, balık).
 final String kazdagiId = _kimlik(1, 2);
 
+/// Cuma Ekibi: arkadaş grubu (halı saha, oyun akşamı; T-78).
+final String cumaId = _kimlik(1, 3);
+
 final String konvoyId = _kimlik(2, 1);
 final String restorasyonId = _kimlik(2, 2);
 final String kampId = _kimlik(2, 3);
 final String balikId = _kimlik(2, 4);
+final String macId = _kimlik(2, 5);
+final String okeyId = _kimlik(2, 6);
+final String yuruyusId = _kimlik(2, 7);
 
 final String kurallarDuyuruId = _kimlik(3, 1);
 final String hosgeldinDuyuruId = _kimlik(3, 2);
 final String izDuyuruId = _kimlik(3, 3);
+final String formaDuyuruId = _kimlik(3, 4);
 
 final String rotaAnketiId = _kimlik(4, 1);
 final String aidatAnketiId = _kimlik(4, 2);
+final String yilbasiAnketiId = _kimlik(4, 3);
 
 final String karburatorSoruId = _kimlik(5, 1);
 final String contaSoruId = _kimlik(5, 2);
@@ -149,10 +174,27 @@ final String yonetimKanalId = _kimlik(6, 2);
 final String konvoyKanalId = _kimlik(6, 3);
 final String bakimKanalId = _kimlik(6, 4);
 final String parcaKanalId = _kimlik(6, 5);
+final String cumaGenelKanalId = _kimlik(6, 6);
+final String cumaMacKanalId = _kimlik(6, 7);
+final String cumaOyunKanalId = _kimlik(6, 8);
 
 // --- Tayfalar ----------------------------------------------------------------
 
 Map<String, Object?> _gorunum(String id) {
+  if (id == cumaId) {
+    final gorunum = gorunumJson(
+      cumaId,
+      ad: 'Cuma Ekibi',
+      uyeSayisi: 14,
+      rol: 'admin',
+      kod: sahteKod,
+    );
+    (gorunum['tayfa']! as Map<String, Object?>)
+      ..['description'] =
+          'Cuma akşamı halı saha, ayda bir kamp, arada okey ve tavla.'
+      ..['interests'] = ['sports', 'games', 'nature'];
+    return gorunum;
+  }
   final ege = id == egeId;
   final gorunum = gorunumJson(
     id,
@@ -171,6 +213,7 @@ Map<String, Object?> _gorunum(String id) {
 }
 
 Map<String, Object?> _tayfaListesi() => listeJson([
+  etkinJson(cumaId, ad: 'Cuma Ekibi', rol: 'admin', kod: sahteKod),
   etkinJson(egeId, ad: 'Ege Klasikleri Demo', rol: 'admin', kod: sahteKod),
   etkinJson(kazdagiId, ad: 'Kazdağı Kampçıları Demo'),
 ]);
@@ -182,6 +225,68 @@ DateTime _aralik(int gun, int saat, [int dakika = 0]) =>
     DateTime.utc(2026, 12, gun, saat - 3, dakika);
 
 Map<String, Object?> _etkinlik(String id) {
+  if (id == macId) {
+    return etkinlikJson(
+      id: macId,
+      tur: 'team_sport',
+      baslik: 'Cuma halı saha maçı',
+      aciklama: 'Yelekler sahada. Maç sonu dürüm.',
+      baslangic: _aralik(4, 21),
+      sure: const Duration(minutes: 90),
+      kontenjan: 10,
+      gelen: 9,
+      belki: 2,
+      cevap: 'going',
+      yonetebilir: true,
+      ayrinti: {'sport': 'football', 'venue_name': 'Moda Halı Saha'},
+    )..addAll({
+      'tayfa_id': cumaId,
+      'created_by_user_id': benId,
+      'meeting_point_name': 'Moda Halı Saha',
+      'meeting_point': {'lat': 40.9842, 'lng': 29.0275},
+      'city': 'İstanbul',
+      'district': 'Kadıköy',
+    });
+  }
+  if (id == yuruyusId) {
+    return etkinlikJson(
+      id: yuruyusId,
+      tur: 'hike',
+      baslik: 'Polonezköy kahvaltı ve yürüyüş',
+      aciklama: 'Önce köy kahvaltısı, sonra 8 km kolay parkur.',
+      baslangic: _aralik(13, 9),
+      sure: const Duration(hours: 5),
+      gelen: 7,
+      belki: 2,
+    )..addAll({
+      'tayfa_id': cumaId,
+      'created_by_user_id': denizId,
+      'meeting_point_name': 'Polonezköy girişi',
+      'meeting_point': {'lat': 41.1170, 'lng': 29.2010},
+      'city': 'İstanbul',
+      'district': 'Beykoz',
+    });
+  }
+  if (id == okeyId) {
+    return etkinlikJson(
+      id: okeyId,
+      tur: 'board_game_night',
+      baslik: 'Okey ve tavla akşamı',
+      aciklama: 'Kaybeden çayları ısmarlar.',
+      baslangic: DateTime.utc(2026, 11, 21, 17),
+      sure: const Duration(hours: 4),
+      gelen: 6,
+      belki: 0,
+      cevap: 'going',
+    )..addAll({
+      'tayfa_id': cumaId,
+      'created_by_user_id': burakId,
+      'meeting_point_name': "Moda'da bir kafe",
+      'meeting_point': {'lat': 40.9862, 'lng': 29.0262},
+      'city': 'İstanbul',
+      'district': 'Kadıköy',
+    });
+  }
   if (id == konvoyId) {
     return etkinlikJson(
       id: konvoyId,
@@ -262,6 +367,25 @@ Map<String, Object?> _etkinlik(String id) {
 }
 
 List<String> _gelenler(String etkinlikId) {
+  if (etkinlikId == macId) {
+    return [
+      benId,
+      burakId,
+      canId,
+      denizId,
+      mertId,
+      kaanId,
+      onurId,
+      barisId,
+      tolgaId,
+    ];
+  }
+  if (etkinlikId == yuruyusId) {
+    return [denizId, benId, eceId, kaanId, gizemId, mertId, barisId];
+  }
+  if (etkinlikId == okeyId) {
+    return [benId, burakId, eceId, gizemId, canId, denizId];
+  }
   if (etkinlikId == konvoyId) {
     return [benId, canId, kaanId, onurId, serkanId];
   }
@@ -336,10 +460,164 @@ Map<String, Object?> _malzemeListesi() => kontrolListesiJson(
   ustlenebilir: true,
 );
 
+// --- Okey akşamının yazbozu -----------------------------------------------------
+
+String _yer(int no) => _kimlik(10, no);
+
+/// Biten 101 okey masası: düşük toplam kazanır; Ece birinci.
+Map<String, Object?> _yazboz() {
+  const kural = {
+    'side': 'player',
+    'rounds': 'round',
+    'winner': 'low',
+    'result': 'points',
+  };
+  Map<String, Object?> el(int no, List<int> puanlar) => {
+    'number': no,
+    'scores': [
+      for (final (i, puan) in puanlar.indexed)
+        {'player_id': _yer(i + 1), 'points': puan},
+    ],
+  };
+  Map<String, Object?> sira(int yer, int sira, int toplam) => {
+    'player_id': _yer(yer),
+    'total': toplam,
+    'rounds_won': 0,
+    'rank': sira,
+  };
+  return yazbozJson(
+    kurallar: kural,
+    onAyarlar: [
+      yazbozOnAyariJson(
+        'okey_101',
+        '101 Okey',
+        enAz: 2,
+        enCok: 4,
+        kurallar: kural,
+      ),
+    ],
+    masalar: [
+      yazbozMasasiJson(
+        id: _kimlik(10, 100),
+        onAyar: 'okey_101',
+        kurallar: kural,
+        bitti: true,
+        yerler: [
+          yazbozYeriJson(_yer(1), 1, kisi: benId),
+          yazbozYeriJson(_yer(2), 2, kisi: burakId),
+          yazbozYeriJson(_yer(3), 3, kisi: eceId),
+          yazbozYeriJson(_yer(4), 4, kisi: gizemId),
+        ],
+        eller: [
+          el(1, [64, 101, 22, 87]),
+          el(2, [48, 56, 41, 121]),
+          el(3, [74, 83, 49, 93]),
+        ],
+        siralama: [
+          sira(3, 1, 112),
+          sira(1, 2, 186),
+          sira(2, 3, 240),
+          sira(4, 4, 301),
+        ],
+        kazananlar: [_yer(3)],
+      ),
+    ],
+  );
+}
+
+// --- Katalog -------------------------------------------------------------------
+
+/// Gerçek kataloğun (Tayfam-Api 00066, 00075) mağaza görsellerinde görünen
+/// tür ve ilgi alanı etiketleri, Türkçe ve İngilizce. Test fikstürünün
+/// üstüne yazılır; takım sporu gerçek tanımındaki "Dal" ve "Saha adı"
+/// alanlarıyla gelir (takım ve skor bileşenleri görselde yok).
+Override demoKatalogu() {
+  final json = testKataloguJson();
+  const turler = {
+    'convoy': 'Convoy',
+    'camp': 'Camping',
+    'hike': 'Hiking',
+    'fishing': 'Fishing',
+    'board_game_night': 'Board game night',
+    'team_sport': 'Team sports',
+    'running': 'Running',
+    'quiz_night': 'Quiz night',
+    'general': 'General',
+  };
+  const ilgiler = {
+    'nature': 'Nature',
+    'water': 'Water',
+    'sports': 'Sports',
+    'games': 'Games',
+    'general': 'General',
+  };
+  for (final tur
+      in (json['event_types']! as List<Object?>).cast<Map<String, Object?>>()) {
+    final en = turler[tur['key']];
+    if (en != null) (tur['labels']! as Map<String, Object?>)['en'] = en;
+    if (tur['key'] == 'camp') {
+      final liste =
+          ((tur['definition']! as Map<String, Object?>)['components']!
+                      as List<Object?>)
+                  .first
+              as Map<String, Object?>;
+      (liste['labels']! as Map<String, Object?>)['en'] = 'Gear list';
+    }
+    if (tur['key'] == 'team_sport') {
+      tur['definition'] = {
+        'fields': [
+          {
+            'key': 'sport',
+            'kind': 'choice',
+            'options': ['football', 'basketball', 'volleyball', 'handball'],
+            'option_labels': {
+              'football': {
+                'tr': 'Futbol / halısaha',
+                'en': 'Football / five-a-side',
+              },
+              'basketball': {'tr': 'Basketbol', 'en': 'Basketball'},
+              'volleyball': {'tr': 'Voleybol', 'en': 'Volleyball'},
+              'handball': {'tr': 'Hentbol', 'en': 'Handball'},
+            },
+            'labels': {'tr': 'Dal', 'en': 'Sport'},
+            'required': true,
+          },
+          {
+            'key': 'venue_name',
+            'kind': 'text',
+            'max_length': 120,
+            'labels': {'tr': 'Saha adı', 'en': 'Venue name'},
+          },
+        ],
+        'components': const <Object?>[],
+      };
+    }
+  }
+  for (final ilgi
+      in (json['interests']! as List<Object?>).cast<Map<String, Object?>>()) {
+    final en = ilgiler[ilgi['key']];
+    if (en != null) (ilgi['labels']! as Map<String, Object?>)['en'] = en;
+  }
+  return katalogOverride(Katalog(Catalog.fromJson(json)));
+}
+
 // --- Duyurular ---------------------------------------------------------------
 
 Map<String, Object?> _duyurular(String tayfaId) => duyuruListesiJson(
-  tayfaId == egeId
+  tayfaId == cumaId
+      ? [
+          duyuruJson(
+            formaDuyuruId,
+            baslik: 'Cuma maçları için',
+            govde:
+                'Açık renk tişört getirin, yelekler sahada. Gelemeyecekseniz '
+                'perşembe akşamına kadar katılımı güncelleyin.',
+            sabit: true,
+            zaman: '2026-11-20T09:00:00Z',
+            yazar: benId,
+          ),
+        ]
+      : tayfaId == egeId
       ? [
           duyuruJson(
             kurallarDuyuruId,
@@ -374,7 +652,35 @@ Map<String, Object?> _duyurular(String tayfaId) => duyuruListesiJson(
 
 // --- Anketler ----------------------------------------------------------------
 
+Map<String, Object?> _yilbasiAnketi() => {
+  'id': yilbasiAnketiId,
+  'tayfa_id': cumaId,
+  'created_by_user_id': burakId,
+  'question': 'Yılbaşı buluşması nerede olsun?',
+  'anonymous': false,
+  'multiple_choice': false,
+  'closes_at': '2026-12-05T18:00:00Z',
+  'closed': false,
+  'created_at': '2026-11-26T08:00:00Z',
+  'options': [
+    for (final (sira, (metin, oy)) in const [
+      ('Ağva\'da kamp', 6),
+      ('Evde parti', 3),
+      ('Bowling ve yemek', 2),
+    ].indexed)
+      {
+        'id': _kimlik(9, 33 + sira),
+        'text': metin,
+        'position': sira,
+        'vote_count': oy,
+      },
+  ],
+  'voter_count': 11,
+  'own_option_ids': [_kimlik(9, 33)],
+};
+
 Map<String, Object?> _anket(String id) {
+  if (id == yilbasiAnketiId) return _yilbasiAnketi();
   final rota = id == rotaAnketiId;
   final secenekler = rota
       ? [('Şirince', 4), ('Alaçatı', 1), ('Bozdağ', 0), ('Kozak Yaylası', 2)]
@@ -407,6 +713,16 @@ Map<String, Object?> _anket(String id) {
 
 Map<String, Object?> _anketOyVerenleri(String secenekId) {
   final kimler = switch (secenekId) {
+    final s when s == _kimlik(9, 33) => [
+      benId,
+      burakId,
+      denizId,
+      kaanId,
+      onurId,
+      eceId,
+    ],
+    final s when s == _kimlik(9, 34) => [canId, mertId, gizemId],
+    final s when s == _kimlik(9, 35) => [barisId, tolgaId],
     final s when s == _kimlik(9, 1) => [benId, canId, onurId, selinId],
     final s when s == _kimlik(9, 2) => [barisId],
     final s when s == _kimlik(9, 4) => [kaanId, serkanId],
@@ -520,6 +836,122 @@ Map<String, Object?> _cevaplar(String soruId) => cevapListesiJson([
 
 // --- Sohbet ------------------------------------------------------------------
 
+List<Map<String, Object?>> _cumaKanallari() => [
+  kanalJson(cumaGenelKanalId, ad: 'genel', okunmamis: 4, kisiSayisi: 14)
+    ..['tayfa_id'] = cumaId,
+  kanalJson(
+    cumaMacKanalId,
+    ad: 'Cuma halı saha maçı',
+    gorunurluk: 'event',
+    etkinlik: macId,
+    okunmamis: 2,
+    kisiSayisi: 9,
+  )..['tayfa_id'] = cumaId,
+  kanalJson(cumaOyunKanalId, ad: 'oyun-gecesi', kisiSayisi: 14)
+    ..['tayfa_id'] = cumaId,
+];
+
+/// Cuma Ekibi #genel kanalının son mesajları (en yeni önce).
+Map<String, Object?> _cumaMesajlari() {
+  final mesajlar = [
+    ('Ben yelekleri getiriyorum, top Deniz\'de.', benId, '06:38'),
+    ('Maç sonu dürüm kesin mi?', kaanId, '06:31'),
+    ('Saha 21:00\'de, 10 dakika önce orada olalım.', burakId, '06:24'),
+    ('Ben varım, Barış\'ı da yazdım.', denizId, '06:12'),
+    ('Bu cuma kaç kişiyiz?', mertId, '06:05'),
+    ('Yılbaşı anketine oy vermeyen kalmasın.', burakId, '05:40'),
+  ];
+  return {
+    'messages': [
+      for (final (i, (metin, yazar, saat)) in mesajlar.indexed)
+        mesajJson(
+          _kimlik(6, 200 + i),
+          kanal: cumaGenelKanalId,
+          metin: metin,
+          yazar: yazar,
+          zaman: '2026-11-28T$saat:00Z',
+        ),
+    ],
+  };
+}
+
+// --- Keşfet ------------------------------------------------------------------
+
+Map<String, Object?> _kesfetOgesi({
+  required int no,
+  required String tur,
+  required String baslik,
+  required DateTime baslangic,
+  required String ilce,
+  required String tayfa,
+  required String aciklama,
+  required List<(String, String)> arkadaslar,
+  required int etkinlikSayisi,
+  required int katilimSayisi,
+}) => {
+  'event': {
+    'id': _kimlik(11, no),
+    'type': tur,
+    'title': baslik,
+    'starts_at': baslangic.toIso8601String(),
+    'ends_at': baslangic.add(const Duration(hours: 3)).toIso8601String(),
+    'city': 'İstanbul',
+    'district': ilce,
+  },
+  'tayfa': {
+    'id': _kimlik(11, 100 + no),
+    'name': tayfa,
+    'description': aciklama,
+    'city': 'İstanbul',
+    'created_at': '2025-03-10T10:00:00Z',
+    'event_count': etkinlikSayisi,
+    'attendance_count': katilimSayisi,
+  },
+  'friends': [for (final (id, ad) in arkadaslar) kisiJson(id, ad)],
+  'friend_count': arkadaslar.length,
+};
+
+Map<String, Object?> _kesfetAkisi() => {
+  'items': [
+    _kesfetOgesi(
+      no: 1,
+      tur: 'hike',
+      baslik: 'Belgrad Ormanı sabah yürüyüşü',
+      baslangic: _aralik(6, 8, 30),
+      ilce: 'Sarıyer',
+      tayfa: 'Pazar Yürüyüşçüleri',
+      aciklama: 'Her pazar sabahı kolay ve orta parkurlar.',
+      arkadaslar: [(eceId, 'Ece B.'), (kaanId, 'Kaan E.')],
+      etkinlikSayisi: 42,
+      katilimSayisi: 318,
+    ),
+    _kesfetOgesi(
+      no: 2,
+      tur: 'quiz_night',
+      baslik: 'Moda bilgi yarışması gecesi',
+      baslangic: _aralik(3, 20),
+      ilce: 'Kadıköy',
+      tayfa: 'Moda Quiz Ekibi',
+      aciklama: 'Ayda iki kez, altı kişilik takımlar.',
+      arkadaslar: [(denizId, 'Deniz Ç.')],
+      etkinlikSayisi: 18,
+      katilimSayisi: 204,
+    ),
+    _kesfetOgesi(
+      no: 3,
+      tur: 'running',
+      baslik: 'Caddebostan sahil koşusu',
+      baslangic: _aralik(5, 9),
+      ilce: 'Kadıköy',
+      tayfa: 'Sahil Koşucuları',
+      aciklama: 'Her tempoya uygun 5 ve 10 km.',
+      arkadaslar: const [],
+      etkinlikSayisi: 64,
+      katilimSayisi: 731,
+    ),
+  ],
+};
+
 List<Map<String, Object?>> _kanallar() => [
   kanalJson(genelKanalId, ad: 'genel', okunmamis: 3, kisiSayisi: 9),
   kanalJson(
@@ -548,6 +980,10 @@ SahteTayfaTasima demoTasimasi() {
     'GET $etkinliklerYolu': (i) => etkinlikListesiJson(
       i.sorgu.containsKey('event_id')
           ? const []
+          : i.yolParametreleri['tayfa_id'] == cumaId
+          // Okey akşamı geçmiş etkinlik: listede yok, yalnızca adresiyle
+          // açılır (yazboz karesi).
+          ? [_etkinlik(macId), _etkinlik(yuruyusId)]
           : i.yolParametreleri['tayfa_id'] == egeId
           ? [_etkinlik(konvoyId), _etkinlik(restorasyonId)]
           : [_etkinlik(balikId), _etkinlik(kampId)],
@@ -559,6 +995,7 @@ SahteTayfaTasima demoTasimasi() {
     'GET $bilesenYolu/route': (_) => _rota(),
     'GET $bilesenYolu/vehicles': (_) => _araclar(),
     'GET $listeYolu': (_) => _malzemeListesi(),
+    'GET $yazbozYolu': (_) => _yazboz(),
     'GET $profilYolu': (i) {
       final id = i.yolParametreleri['user_id']!;
       return profilJson(id, demoAdlari[id] ?? 'Üye', ben: id == benId);
@@ -569,6 +1006,8 @@ SahteTayfaTasima demoTasimasi() {
     'GET /v1/tayfas/{tayfa_id}/polls': (i) => {
       'polls': i.sorgu.containsKey('event_id')
           ? const <Object?>[]
+          : i.yolParametreleri['tayfa_id'] == cumaId
+          ? [_yilbasiAnketi()]
           : [_anket(rotaAnketiId), _anket(aidatAnketiId)],
     },
     'GET /v1/tayfas/{tayfa_id}/polls/{poll_id}': (i) =>
@@ -586,14 +1025,51 @@ SahteTayfaTasima demoTasimasi() {
         etiketJson(_kimlik(5, 103), 'parça', sayi: 1),
       ],
     },
-    'GET /v1/tayfas/{tayfa_id}/channels': (_) => {'channels': _kanallar()},
-    'GET /v1/tayfas/{tayfa_id}/members': (_) => {
-      'members': [
-        sohbetUyeJson(benId, rol: 'admin'),
-        sohbetUyeJson(canId, rol: 'moderator'),
-        for (final id in [kaanId, onurId, barisId, serkanId, tolgaId, selinId])
-          sohbetUyeJson(id),
-      ],
+    'GET /v1/tayfas/{tayfa_id}/channels': (i) => {
+      'channels': i.yolParametreleri['tayfa_id'] == cumaId
+          ? _cumaKanallari()
+          : _kanallar(),
+    },
+    'GET /v1/tayfas/{tayfa_id}/channels/{channel_id}': (i) =>
+        _cumaKanallari().firstWhere(
+          (k) => k['id'] == i.yolParametreleri['channel_id'],
+          orElse: () => _cumaKanallari().first,
+        ),
+    'GET /v1/tayfas/{tayfa_id}/channels/{channel_id}/messages': (_) =>
+        _cumaMesajlari(),
+    'PUT /v1/tayfas/{tayfa_id}/channels/{channel_id}/read': (_) => null,
+    'GET $akisYolu': (_) => _kesfetAkisi(),
+    'GET /v1/tayfas/{tayfa_id}/members': (i) => {
+      'members': i.yolParametreleri['tayfa_id'] == cumaId
+          ? [
+              sohbetUyeJson(benId, rol: 'admin'),
+              sohbetUyeJson(burakId, rol: 'moderator'),
+              for (final id in [
+                canId,
+                denizId,
+                mertId,
+                eceId,
+                kaanId,
+                gizemId,
+                onurId,
+                barisId,
+                tolgaId,
+              ])
+                sohbetUyeJson(id),
+            ]
+          : [
+              sohbetUyeJson(benId, rol: 'admin'),
+              sohbetUyeJson(canId, rol: 'moderator'),
+              for (final id in [
+                kaanId,
+                onurId,
+                barisId,
+                serkanId,
+                tolgaId,
+                selinId,
+              ])
+                sohbetUyeJson(id),
+            ],
     },
     'GET $konusmalarYolu': (_) => konusmaListesiJson([
       konusmaJson(
@@ -621,7 +1097,7 @@ List<String> tanimsizIstekler(SahteTayfaTasima tasima) => {
 /// `uygulamayiAc`'ın `tayfa` override'ları: demo taşımasına bağlı depolar,
 /// sabit saat, demo adları, uygulamanın gerçek modül ve bileşen kayıtları.
 List<Override> demoOverridelari(SahteTayfaTasima t) => [
-  ...tayfaOverridelari(tasima: t),
+  ...tayfaOverridelari(tasima: t, katalog: demoKatalogu()),
   duyuruDeposuProvider.overrideWithValue(DuyuruDeposu(t)),
   etkinlikDeposuProvider.overrideWithValue(EtkinlikDeposu(t)),
   sozlukDeposuProvider.overrideWithValue(SozlukDeposu(t)),
@@ -665,6 +1141,9 @@ List<Override> demoOverridelari(SahteTayfaTasima t) => [
     (ref) => ref.watch(birebirOkunmamisBilinenProvider),
   ),
 ];
+
+/// Keşfet akışı (aynı taşıma).
+KesfetDeposu demoKesfetDeposu(SahteTayfaTasima t) => KesfetDeposu(t);
 
 /// Bildirim ve birebir override'ları (aynı taşıma).
 List<Override> demoBildirimOverridelari(SahteTayfaTasima t) =>
