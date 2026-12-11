@@ -29,4 +29,36 @@ void main() {
       expect(akis, contains('dexdump'));
     },
   );
+
+  test('proguard-rules.pro libsignal sınıflarını ve üyelerini tutar', () {
+    // 0.8.1: R8 libsignal'in JNI ile adıyla aradığı sınıfları bozunca
+    // birebir mesaj paket işlemede "bilinmeyen" hatayla düşüyordu.
+    final kurallar = File('android/app/proguard-rules.pro').readAsStringSync();
+    expect(
+      kurallar,
+      contains('-keep class org.signal.libsignal.** { *; }'),
+    );
+  });
+
+  test('FCM kaydı Firebase Installation ID ile açılır (Android ve iOS)', () {
+    // Bayrak yoksa register() eski token akışında kalır, onRegistered hiç
+    // gelmez ve sunucuya push kaydı gitmez (0.8.1 tanı derlemesi).
+    final manifest = File(
+      'android/app/src/main/AndroidManifest.xml',
+    ).readAsStringSync();
+    expect(
+      RegExp(
+        r'android:name="firebase_messaging_installation_id_enabled"\s*'
+        r'android:value="true"',
+      ).hasMatch(manifest),
+      isTrue,
+    );
+    final plist = File('ios/Runner/Info.plist').readAsStringSync();
+    expect(
+      RegExp(
+        r'<key>FirebaseMessagingInstallationIdEnabled</key>\s*<true/>',
+      ).hasMatch(plist),
+      isTrue,
+    );
+  });
 }

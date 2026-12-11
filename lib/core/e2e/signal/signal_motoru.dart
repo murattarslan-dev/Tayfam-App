@@ -436,10 +436,16 @@ enum SignalHatasiTuru {
 
 /// Motorun tek hata türü. Mesajda anahtar ya da içerik yoktur.
 final class SignalHatasi implements Exception {
-  const SignalHatasi(this.tur);
+  const SignalHatasi(this.tur, {this.ayrinti});
 
   final SignalHatasiTuru tur;
 
+  /// Yalnızca `bilinmeyen`de, platformdaki beklenmeyen istisnanın sınıf adı
+  /// (içerik yok; teşhis için, istemci ADR-0039).
+  final String? ayrinti;
+
   @override
-  String toString() => 'SignalHatasi(${tur.name})';
+  String toString() => ayrinti == null
+      ? 'SignalHatasi(${tur.name})'
+      : 'SignalHatasi(${tur.name}: $ayrinti)';
 }

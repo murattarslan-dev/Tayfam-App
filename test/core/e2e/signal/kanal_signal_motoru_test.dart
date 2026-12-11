@@ -301,6 +301,34 @@ void main() {
       );
     });
 
+    test('bilinmeyen hatada yalnızca sınıf adı ayrıntı olarak taşınır', () async {
+      cevap = (_) => throw PlatformException(
+        code: 'bilinmeyen',
+        message: 'java.lang.NoSuchMethodError',
+      );
+      await expectLater(
+        KanalSignalMotoru().kimlikUret(),
+        throwsA(
+          isA<SignalHatasi>()
+              .having((h) => h.ayrinti, 'ayrinti', 'java.lang.NoSuchMethodError')
+              .having(
+                (h) => h.toString(),
+                'toString',
+                'SignalHatasi(bilinmeyen: java.lang.NoSuchMethodError)',
+              ),
+        ),
+      );
+      // Sınıf adı biçiminde olmayan metin (içerik olabilir) taşınmaz.
+      cevap = (_) => throw PlatformException(
+        code: 'bilinmeyen',
+        message: 'gizli içerik 123',
+      );
+      await expectLater(
+        KanalSignalMotoru().kimlikUret(),
+        throwsA(isA<SignalHatasi>().having((h) => h.ayrinti, 'ayrinti', isNull)),
+      );
+    });
+
     test('beklenmeyen dönüş biçimi bilinmeyen hatadır', () async {
       cevap = (_) => {'kayit': 'metin'};
       await expectLater(

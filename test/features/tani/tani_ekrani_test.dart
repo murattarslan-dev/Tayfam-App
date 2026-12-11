@@ -220,6 +220,28 @@ void main() {
       });
     }
 
+    testWidgets('parola penceresi dışarı dokununca kapanmaz', (tester) async {
+      var simdi = DateTime.utc(2026, 12, 10);
+      await widgetAc(
+        tester,
+        sarilmis(),
+        overrides: _overrides(
+          saat: () => simdi = simdi.add(const Duration(milliseconds: 200)),
+        ),
+      );
+      await dokun(tester, 7);
+      await tester.pumpAndSettle();
+      expect(find.text(arbMetni('tani_parola_baslik')), findsOneWidget);
+      // Pencerenin dışına (sol üst köşe, perde) dokun.
+      await tester.tapAt(const Offset(4, 4));
+      await tester.pumpAndSettle();
+      expect(find.text(arbMetni('tani_parola_baslik')), findsOneWidget);
+      // "Vazgeç" kapatır.
+      await tester.tap(find.text(arbMetni('tani_vazgec')));
+      await tester.pumpAndSettle();
+      expect(find.text(arbMetni('tani_parola_baslik')), findsNothing);
+    });
+
     testWidgets('dokunuşlar 2 sn\'ye yayılırsa açılmaz', (tester) async {
       var simdi = DateTime.utc(2026, 12, 10);
       await widgetAc(

@@ -11,7 +11,8 @@ import io.flutter.plugin.common.StandardMethodCodec
  * İnce ve durumsuz: her çağrı [SignalIslemleri]'ne gider. Çağrılar
  * Flutter'ın arka plan görev kuyruğunda çalışır; ana iş parçacığı
  * bloklanmaz. Hiçbir şey log'lanmaz; hata yalnızca türünü taşır
- * (kod = `SignalHatasiTuru` adı, mesaj ve ayrıntı yok).
+ * (kod = `SignalHatasiTuru` adı; `bilinmeyen`de mesaj yalnızca istisnanın
+ * sınıf adı, içerik yok).
  */
 class SignalKoprusu private constructor(private val kanal: MethodChannel) :
     MethodChannel.MethodCallHandler {
@@ -41,7 +42,7 @@ class SignalKoprusu private constructor(private val kanal: MethodChannel) :
         try {
             result.success(SignalIslemleri.calistir(call.method, arg))
         } catch (e: SignalHatasi) {
-            result.error(e.tur.name, null, null)
+            result.error(e.tur.name, e.sinif, null)
         }
     }
 

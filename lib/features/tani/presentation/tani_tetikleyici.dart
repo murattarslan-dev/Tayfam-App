@@ -56,6 +56,8 @@ Future<void> taniAc(BuildContext context, WidgetRef ref) async {
   if (!ref.read(taniKilidiProvider).acik) {
     final acildi = await showDialog<bool>(
       context: context,
+      // Dışarı dokunmak pencereyi kapatmaz; yalnızca "Vazgeç" (PS, 2026-12-11).
+      barrierDismissible: false,
       builder: (_) => const ParolaPenceresi(),
     );
     if (acildi != true) return;

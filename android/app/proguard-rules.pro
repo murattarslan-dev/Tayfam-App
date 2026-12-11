@@ -10,3 +10,11 @@
 -keep class * extends androidx.room.RoomDatabase {
     <init>();
 }
+
+# libsignal (birebir mesaj E2E, ADR-0010): native kod Java sınıflarını,
+# alanlarını ve yöntemlerini JNI ile ADIYLA arar (depo arayüzleri, kayıt
+# sınıfları, fırlatılan istisnalar). R8 bunları yeniden adlandırınca ya da
+# silince paket işleme "bilinmeyen" hatayla düşüyordu (0.8.1 tanı derlemesi,
+# e2e.paketIsle.motor). Debug derlemede R8 olmadığı için testler yakalamadı.
+-keep class org.signal.libsignal.** { *; }
+-keepclassmembers class org.signal.libsignal.** { *; }
