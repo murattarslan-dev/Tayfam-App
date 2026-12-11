@@ -6,6 +6,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import 'package:tayfam/core/push/push_platformu.dart';
+import 'package:tayfam/core/tani/tani_bayragi.dart';
+import 'package:tayfam/core/tani/tani_kaydi.dart';
 
 /// Yerel taraftaki küçük platform kanalı: Android'de (`MainActivity.kt`)
 /// bildirim kanallarını kurar ve uygulamanın bildirim ayarlarını açar;
@@ -86,8 +88,10 @@ final class FirebasePushPlatformu implements PushPlatformu {
       // akışından gelir (firebase_messaging 17; Tayfam-Api ADR-0036).
       await fcm.setAutoInitEnabled(true);
       await fcm.register();
-    } on Exception {
+      if (taniEtkin) TaniKaydi.adim('push.register', 'tamam');
+    } on Exception catch (h, y) {
       // Kayıt olmadı; bir sonraki açılışta ya da izin verilince yeniden.
+      if (taniEtkin) TaniKaydi.adimHatasi('push.register', h, y);
     }
   }
 

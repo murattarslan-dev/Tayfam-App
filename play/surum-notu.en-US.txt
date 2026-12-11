@@ -3,7 +3,7 @@
 # Every merge to main sends this text with the new release, next to
 # surum-notu.tr-TR.txt; update both when something user-facing changes.
 # No personal data, internal addresses or technical details.
-Tayfam 0.8.1
-• Fix: Notification registration and message sending could get stuck after some errors.
-• Improvement: Small behind-the-scenes changes to help us find problems faster.
+Tayfam 0.8.2
+• Fix: Direct messages could not be sent.
+• Fix: Notifications were not delivered to the phone.
 You can send your feedback to the test group.

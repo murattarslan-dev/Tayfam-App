@@ -28,7 +28,7 @@ final class KanalSignalMotoru implements SignalMotoru {
     try {
       sonuc = await _kanal.invokeMapMethod<Object?, Object?>(yontem, arg);
     } on PlatformException catch (e) {
-      throw SignalHatasi(_tur(e.code));
+      throw SignalHatasi(_tur(e.code), ayrinti: _sinifAdi(e.message));
     } on MissingPluginException {
       throw UnsupportedError('E2E bu platformda yok');
     }
@@ -37,6 +37,11 @@ final class KanalSignalMotoru implements SignalMotoru {
     }
     return sonuc;
   }
+
+  /// Platformun gönderdiği sınıf adı; yalnızca Java/Kotlin sınıf adı
+  /// biçimindeyse kabul edilir (başka metin taşınmaz).
+  static String? _sinifAdi(String? m) =>
+      m != null && RegExp(r'^[A-Za-z_$][\w$.]{0,200}$').hasMatch(m) ? m : null;
 
   static SignalHatasiTuru _tur(String kod) {
     for (final t in SignalHatasiTuru.values) {

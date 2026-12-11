@@ -53,7 +53,11 @@ enum class SignalHatasiTuru {
 }
 
 /** Köprünün tek hata türü. Mesajında anahtar ya da içerik yoktur. */
-class SignalHatasi(val tur: SignalHatasiTuru) : Exception(tur.name)
+/**
+ * [sinif]: yalnızca `bilinmeyen` hatada, beklenmeyen istisnanın sınıf adı
+ * (içerik ya da mesaj değil; teşhis için, istemci ADR-0039).
+ */
+class SignalHatasi(val tur: SignalHatasiTuru, val sinif: String? = null) : Exception(tur.name)
 
 /**
  * Durumsuz Signal işlemleri (ADR-0010, güncelleme 2026-11-11).
@@ -103,7 +107,11 @@ object SignalIslemleri {
         } catch (e: IllegalArgumentException) {
             throw SignalHatasi(SignalHatasiTuru.gecersizAnahtar)
         } catch (e: Exception) {
-            throw SignalHatasi(SignalHatasiTuru.bilinmeyen)
+            throw SignalHatasi(SignalHatasiTuru.bilinmeyen, e.javaClass.name)
+        } catch (e: LinkageError) {
+            // NoClassDefFoundError / UnsatisfiedLinkError vb. (ör. R8 bir
+            // sınıfı sildiyse): uygulamayı düşürmek yerine hata türüyle dön.
+            throw SignalHatasi(SignalHatasiTuru.bilinmeyen, e.javaClass.name)
         }
 
     private fun yonlendir(yontem: String, a: Map<String, Any?>): Map<String, Any?> =

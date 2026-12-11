@@ -2,7 +2,7 @@
 # `#` ile başlayan satırlar gitmez. Her main birleşmesinde bu dosyadaki metin
 # yeni sürümle birlikte gönderilir; kullanıcıya yönelik bir değişiklik olunca
 # güncelleyin. Kişisel veri, iç adres ya da teknik ayrıntı yazmayın.
-Tayfam 0.8.1
-• Düzeltme: Bildirim kaydı ve mesaj gönderimi bazı hatalardan sonra takılı kalabiliyordu.
-• İyileştirme: Sorunları daha hızlı bulabilmemiz için arka planda küçük geliştirmeler.
+Tayfam 0.8.2
+• Düzeltme: Birebir mesajlar gönderilemiyordu.
+• Düzeltme: Bildirimler telefona düşmüyordu.
 Geri bildirimini test grubuna iletebilirsin.
