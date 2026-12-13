@@ -27,6 +27,12 @@ env:
   # Flutter sürümü yalnızca burada (ADR-0009). Yükseltme bu satır ve
   # pubspec.lock ile birlikte tek PR'da yapılır.
   FLUTTER_VERSION: 3.47.9
+  # iOS: geolocator_apple'daki requestAlwaysAuthorization çağrısını derleme
+  # dışı bırakır (paketin SPM bayrağı, geolocator_apple 2.3.15+). Uygulama
+  # konumu yalnızca "kullanırken" ister (ADR-0015 §5); bu bayrak olmadan App
+  # Store Connect ITMS-90683 ile NSLocationAlwaysAndWhenInUseUsageDescription
+  # ister. testflight.yml'de de aynı değer. Android'i etkilemez.
+  BYPASS_PERMISSION_LOCATION_ALWAYS: "1"
 
 jobs:
   kaynak-dal:
@@ -669,6 +675,19 @@ jobs:
           PY
       - name: iOS simülatör derlemesi (imzasız)
         run: flutter build ios --simulator --debug --dart-define=TAYFAM_SURUM="$TAYFAM_SURUM"
+      - name: Arka plan konumu isteği derlemede yok
+        # ITMS-90683 (ADR-0015 §5): "Her zaman" konum izni istenmez. Seçici
+        # derlenen uygulamada görünürse BYPASS_PERMISSION_LOCATION_ALWAYS
+        # paketlere ulaşmamış ya da başka bir paket bu izni istiyordur.
+        run: |
+          set -euo pipefail
+          uygulama=build/ios/iphonesimulator/Runner.app
+          if bulunan=$(grep -rlaF requestAlwaysAuthorization "$uygulama"); then
+            echo "$bulunan"
+            echo "::error title=Konum::requestAlwaysAuthorization derlenen uygulamada var; App Store Connect ITMS-90683 verir."
+            exit 1
+          fi
+          echo "requestAlwaysAuthorization yok."
       - name: AdMob uygulama kimliği ve izleme beyanı
         # İstemci ADR-0037 §6: Info.plist'teki GADApplicationIdentifier
         # xcconfig'ten açılır (CI'da Google'ın test kimliği); izleme

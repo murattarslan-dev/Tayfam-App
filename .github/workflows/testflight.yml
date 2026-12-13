@@ -65,6 +65,9 @@ env:
   FLUTTER_VERSION: 3.47.9
   # ci.yml'deki ios işiyle aynı Xcode (ADR-0034 §2).
   XCODE_UYGULAMASI: /Applications/Xcode_26.6.app
+  # ci.yml ile aynı: geolocator_apple'daki "her zaman" konum isteğini
+  # derleme dışı bırakır (ITMS-90683, ADR-0015 §5).
+  BYPASS_PERMISSION_LOCATION_ALWAYS: "1"
   TAYFAM_API: https://api.tayfam.app
   PAKET: com.murattarslan.tayfam
   # play-dahili.yml ile aynı taban; değiştirilmez.
@@ -217,6 +220,11 @@ jobs:
           [ "$kimlik" = "$PAKET" ] || { echo "::error::Bundle kimliği $PAKET değil: $kimlik"; exit 1; }
           [ "$ad" = "$SURUM_ADI" ] || { echo "::error::Sürüm adı $SURUM_ADI değil: $ad"; exit 1; }
           [ "$kod" = "$SURUM_KODU" ] || { echo "::error::Derleme numarası $SURUM_KODU değil: $kod"; exit 1; }
+          # "Her zaman" konum isteği arşivde olmamalı (ITMS-90683, ci.yml).
+          if grep -rlaF requestAlwaysAuthorization "$arsiv/Products/Applications/Runner.app"; then
+            echo "::error title=Konum::requestAlwaysAuthorization arşivde var; App Store Connect ITMS-90683 verir."
+            exit 1
+          fi
           # Yetkiler arşive işlenir (yukarıda "Yetkiler"). Önce iç
           # framework'ler, sonra uygulama; ad-hoc imza sertifika ve secret
           # gerektirmez, dağıtım imzası `yukle` işinde bunun yerine geçer.

@@ -412,3 +412,13 @@ Platform sahibinin kararı (2026-11-11):
   yeniden okunur. Yönetimin listede başkasını atama ya da atamasını
   kaldırma düğmesi tasarımda yoktur; yönetim atamayı ekleme formundaki
   "Kişi seç" ile yapar.
+- **2026-12-13 (App Store Connect ITMS-90683, 0.8.2 derleme 1136): iOS'ta
+  "her zaman" konum isteği derlenmez.** 5. maddedeki "uygulamayı
+  kullanırken" kuralı değişmedi. `geolocator_apple`, Info.plist'te
+  `NSLocationWhenInUseUsageDescription` olmasa `requestAlwaysAuthorization`
+  çağırabilen kodu taşır; App Store Connect bu yüzden
+  `NSLocationAlwaysAndWhenInUseUsageDescription` istedi. Bu metni eklemek
+  yerine paketin kendi bayrağı `BYPASS_PERMISSION_LOCATION_ALWAYS=1`
+  (geolocator_apple 2.3.15+, SPM) iOS derlemelerinde (ci.yml, testflight.yml)
+  açıktır; "her zaman" metni bilerek yoktur. CI, derlenen uygulamada ve
+  arşivde `requestAlwaysAuthorization` seçicisinin olmadığını denetler.
