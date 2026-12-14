@@ -16,7 +16,7 @@ dependencies:
   # seçici (ADR-0015 §4); yayıncı fleaflet.dev, izin gerektirmez, saf
   # Flutter (Android/iOS). Yerleşik karo önbelleği kapalı kullanılır
   # (ADR-0006).
-  flutter_map: ^8.2.2
+  flutter_map: ^8.4.0
   # Push bildirimleri (istemci ADR-0019; Tayfam-Api ADR-0019): FCM. Yayıncı
   # firebase.google.com (FlutterFire, Google). Yalnızca firebase_core ve
   # firebase_messaging; Analytics/Crashlytics yok, otomatik veri toplama
@@ -37,11 +37,11 @@ dependencies:
   # kullanırken" izniyle tek seferlik konum (getCurrentPosition). Konum
   # akışı, arka plan konumu ve son bilinen konum kullanılmaz. Yayıncı
   # baseflow.com; Android'de ACCESS_FINE/COARSE_LOCATION.
-  geolocator: ^14.1.2
-  go_router: ^18.1.4
+  geolocator: ^14.2.0
+  go_router: ^18.2.0
   # Google ile giriş (ADR-0012 §2); yayıncı flutter.dev.
   google_sign_in: ^7.2.0
-  http: ^1.6.0
+  http: ^1.7.0
   # QR ile cihaz eşleştirmede kamera önizlemesi ve görüntü akışı (ADR-0020
   # §7); yayıncı flutter.dev, BSD-3. Android CameraX, iOS AVFoundation. İzin:
   # CAMERA (yalnızca "Cihaz bağla" ekranında istenir); paketin getirdiği
@@ -91,7 +91,7 @@ dependencies:
   # Google-Mobile-Ads-SDK (SPM). Yalnızca NativeAd + yerel fabrika; istek
   # kişiselleştirilmemiş, içerik derecesi T. Getirdiği AD_ID ve Privacy
   # Sandbox izinleri manifestte kaldırılır; webview_flutter'ı geçişli getirir.
-  google_mobile_ads: ^9.2.0
+  google_mobile_ads: ^9.3.0
 
 dev_dependencies:
   # QR tarayıcının testlerinde sahte kamera platformu (ADR-0020 §7);
