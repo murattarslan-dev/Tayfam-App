@@ -39,44 +39,107 @@ class KatilimDugmeleri extends StatelessWidget {
     final m = AppLocalizations.of(context);
     final secili = seciliKatilim(cevap);
     final onSecildi = this.onSecildi;
+    final seciliEtiket = switch (secili) {
+      RsvpRequestStatus.going => m.etkinlik_cevap_going,
+      RsvpRequestStatus.maybe => m.etkinlik_cevap_maybe,
+      RsvpRequestStatus.notGoing => m.etkinlik_cevap_not_going,
+      _ => null,
+    };
     return Semantics(
       container: true,
       label: m.etkinlik_ana_katilim_grubu,
-      // Üç düğme aynı yükseklikte; büyük yazıda etiket iki satıra inebilir.
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final (sira, (durum, etiket)) in [
-              (RsvpRequestStatus.going, m.etkinlik_cevap_going),
-              (RsvpRequestStatus.maybe, m.etkinlik_cevap_maybe),
-              (RsvpRequestStatus.notGoing, m.etkinlik_cevap_not_going),
-            ].indexed) ...[
-              if (sira > 0) const SizedBox(width: TayfamSpacing.s8),
-              Expanded(
-                child: _KatilimDugmesi(
-                  etiket: etiket,
-                  secili: secili == durum,
-                  onPressed: onSecildi == null ? null : () => onSecildi(durum),
-                ),
-              ),
-            ],
-          ],
+      // Ölçüm IntrinsicHeight'ın dışında yapılır (LayoutBuilder içsel boyut
+      // sorgusunu desteklemez).
+      child: LayoutBuilder(
+        builder: (context, kisit) => _satir(
+          context,
+          secili: secili,
+          onSecildi: onSecildi,
+          onayIkonu:
+              seciliEtiket != null &&
+              _onayIkonuSigar(context, seciliEtiket, kisit.maxWidth),
         ),
+      ),
+    );
+  }
+
+  /// Seçili düğmenin onay ikonu, [etiket] ile birlikte tek satıra sığıyorsa
+  /// gösterilir. Sığmıyorsa gizlenir: dar ekranda (ör. 412 dp'de "Sıradaki"
+  /// kartı) kelime "Geliyoru / m" diye bölünmez, büyük yazı ölçeğinde etiket
+  /// düğmenin tüm genişliğinde sarılır. Seçili olduğu dolgu ve ekran
+  /// okuyucunun "seçili" bilgisiyle anlaşılmaya devam eder (T-79).
+  static bool _onayIkonuSigar(
+    BuildContext context,
+    String etiket,
+    double satirGenisligi,
+  ) {
+    if (!satirGenisligi.isFinite) return true;
+    final icerikGenisligi =
+        (satirGenisligi - 2 * TayfamSpacing.s8) / 3 - _bosluk.horizontal;
+    final boyaci = TextPainter(
+      text: TextSpan(text: etiket, style: context.yazi.labelLarge),
+      textScaler: MediaQuery.textScalerOf(context),
+      textDirection: Directionality.of(context),
+      maxLines: 1,
+    )..layout();
+    final etiketGenisligi = boyaci.width;
+    boyaci.dispose();
+    return etiketGenisligi + TayfamSizes.ikon + TayfamSpacing.s8 <=
+        icerikGenisligi;
+  }
+
+  Widget _satir(
+    BuildContext context, {
+    required RsvpRequestStatus? secili,
+    required ValueChanged<RsvpRequestStatus>? onSecildi,
+    required bool onayIkonu,
+  }) {
+    final m = AppLocalizations.of(context);
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (sira, (durum, etiket)) in [
+            (RsvpRequestStatus.going, m.etkinlik_cevap_going),
+            (RsvpRequestStatus.maybe, m.etkinlik_cevap_maybe),
+            (RsvpRequestStatus.notGoing, m.etkinlik_cevap_not_going),
+          ].indexed) ...[
+            if (sira > 0) const SizedBox(width: TayfamSpacing.s8),
+            Expanded(
+              child: _KatilimDugmesi(
+                etiket: etiket,
+                secili: secili == durum,
+                onayIkonu: onayIkonu,
+                onPressed: onSecildi == null ? null : () => onSecildi(durum),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
 }
 
+/// Düğmelerin iç boşluğu; onay ikonunun sığıp sığmadığı hesabında da
+/// kullanılır.
+const EdgeInsets _bosluk = EdgeInsets.symmetric(
+  horizontal: TayfamSpacing.s4,
+  vertical: TayfamSpacing.s8,
+);
+
 class _KatilimDugmesi extends StatelessWidget {
   const _KatilimDugmesi({
     required this.etiket,
     required this.secili,
+    required this.onayIkonu,
     required this.onPressed,
   });
 
   final String etiket;
   final bool secili;
+
+  /// Seçiliyken onay ikonu gösterilsin mi (yer varsa).
+  final bool onayIkonu;
   final VoidCallback? onPressed;
 
   @override
@@ -84,10 +147,6 @@ class _KatilimDugmesi extends StatelessWidget {
     final r = context.renkler;
     const sekil = RoundedRectangleBorder(
       borderRadius: TayfamRadii.dugmeKoseleri,
-    );
-    const bosluk = EdgeInsets.symmetric(
-      horizontal: TayfamSpacing.s4,
-      vertical: TayfamSpacing.s8,
     );
     return OdakCercevesi(
       koseler: TayfamRadii.dugmeKoseleri,
@@ -102,12 +161,15 @@ class _KatilimDugmesi extends StatelessWidget {
                   disabledBackgroundColor: r.marka,
                   disabledForegroundColor: r.markaUstu,
                   minimumSize: const Size.square(TayfamSizes.dokunmaMin),
-                  padding: bosluk,
+                  padding: _bosluk,
                   shape: sekil,
                   side: BorderSide.none,
                   textStyle: context.yazi.labelLarge,
                 ),
-                child: EylemIcerigi(etiket: etiket, ikon: Icons.check),
+                child: EylemIcerigi(
+                  etiket: etiket,
+                  ikon: onayIkonu ? Icons.check : null,
+                ),
               )
             : OutlinedButton(
                 onPressed: onPressed,
@@ -115,7 +177,7 @@ class _KatilimDugmesi extends StatelessWidget {
                   foregroundColor: r.metin,
                   disabledForegroundColor: r.pasifUstu,
                   minimumSize: const Size.square(TayfamSizes.dokunmaMin),
-                  padding: bosluk,
+                  padding: _bosluk,
                   shape: sekil,
                   side: BorderSide(
                     color: r.girisKenari,
