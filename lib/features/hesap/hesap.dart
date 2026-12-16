@@ -1,6 +1,7 @@
 /// Hesap özelliğinin dışa açık dosyası (ADR-0002): açılış, güncelleme
 /// gerekli, giriş, kayıt sihirbazı, kayıt sonrası hoş geldin, yaş engeli
-/// ve yeniden onay ekranları (ADR-0012). Yönlendirici hoş geldin ve yaş
+/// ve yeniden onay ekranları (ADR-0012); önerilen güncelleme için
+/// kapatılabilir "Yeni sürüm" kartı (T-67). Yönlendirici hoş geldin ve yaş
 /// engeli durumunu, kabuk kayıt sonrası davet işlemini
 /// ([KayitDavetNotifier]) buradan alır. Google ve Apple
 /// kimlik sağlayıcıları, giriş ucu, hukuki metin sürümleri ve dış bağlantı
@@ -55,3 +56,4 @@ export 'package:tayfam/features/hesap/presentation/kayit_ekrani.dart';
 export 'package:tayfam/features/hesap/presentation/kayit_hosgeldin_ekrani.dart';
 export 'package:tayfam/features/hesap/presentation/onay_ekrani.dart';
 export 'package:tayfam/features/hesap/presentation/yas_engeli_ekrani.dart';
+export 'package:tayfam/features/hesap/presentation/yeni_surum_karti.dart';
