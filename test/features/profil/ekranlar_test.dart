@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tayfam/core/api/gen/problem_type.dart';
 import 'package:tayfam/core/ceviri/dil_tercihi.dart';
 import 'package:tayfam/core/medya/jpeg.dart';
+import 'package:tayfam/core/surum/guncelleme.dart';
+import 'package:tayfam/core/surum/yeni_surum_karti.dart';
 import 'package:tayfam/core/tema/tema_tercihi.dart';
 import 'package:tayfam/features/profil/presentation/gorunurluk_satiri.dart';
 import 'package:tayfam/features/profil/presentation/hesabi_sil_ekrani.dart';
@@ -300,6 +302,38 @@ void main() {
   });
 
   group('profil ekranı', () {
+    testWidgets('mağazada yeni sürüm varsa kart en üstte, kapatılabilir '
+        '(T-67)', (tester) async {
+      final depo = BellekYeniSurumKartiDeposu();
+      await _Ortam().ac(
+        tester,
+        const ProfilEkrani(),
+        ek: [
+          surumDenetleyiciProvider.overrideWithValue(
+            SahteSurumDenetleyici(yeniSurum: '0.9.0'),
+          ),
+          yeniSurumKartiDeposuProvider.overrideWithValue(depo),
+        ],
+      );
+
+      final baslik = _metin('hesap_yeni_surum_baslik');
+      expect(baslik, findsOneWidget);
+      // Kart referans kodu kartının üstünde.
+      expect(
+        tester.getTopLeft(baslik).dy,
+        lessThan(tester.getTopLeft(find.text(ornekKod)).dy),
+      );
+      await tester.tap(_metin('hesap_yeni_surum_simdi_degil'));
+      await tester.pumpAndSettle();
+      expect(baslik, findsNothing);
+      expect(depo.kayit, '0.9.0');
+    });
+
+    testWidgets('yeni sürüm yoksa kart yok', (tester) async {
+      await _Ortam().ac(tester, const ProfilEkrani());
+      expect(_metin('hesap_yeni_surum_baslik'), findsNothing);
+    });
+
     testWidgets('kendi adın hesaptan (`GET /v1/me/account`) gösteriliyor', (
       tester,
     ) async {

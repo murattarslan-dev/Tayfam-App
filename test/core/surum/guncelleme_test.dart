@@ -11,6 +11,7 @@ import 'package:tayfam/core/api/gen/apis/client_config_api.dart';
 import 'package:tayfam/core/api/gen/transport.dart';
 import 'package:tayfam/core/api/http_tasima.dart';
 import 'package:tayfam/core/surum/guncelleme.dart';
+import 'package:tayfam/core/surum/surum.dart';
 
 /// `GET /v1/client-config` sahtesi; gerçek ağ yok.
 final class _SahteYapilandirma implements ApiTransport {
@@ -44,7 +45,7 @@ Map<String, Object?> _yapilandirma({
   'platforms': {'android': android, 'ios': ios},
 };
 
-Future<bool> _denetle(
+Future<SurumDenetimi> _denetim(
   Object? Function() yanit, {
   String surum = '1.2.0',
   String istemciAdi = 'android',
@@ -53,8 +54,28 @@ Future<bool> _denetle(
     api: ClientConfigApi(_SahteYapilandirma(yanit)),
     surum: surum,
     istemciAdi: istemciAdi,
-  ).guncellemeGerekliMi();
+  ).denetle();
 }
+
+Future<bool> _denetle(
+  Object? Function() yanit, {
+  String surum = '1.2.0',
+  String istemciAdi = 'android',
+}) async => (await _denetim(
+  yanit,
+  surum: surum,
+  istemciAdi: istemciAdi,
+)).guncellemeGerekli;
+
+Future<String?> _yeni(
+  Object? Function() yanit, {
+  String surum = '1.2.0',
+  String istemciAdi = 'android',
+}) async => (await _denetim(
+  yanit,
+  surum: surum,
+  istemciAdi: istemciAdi,
+)).yeniSurum?.toString();
 
 void main() {
   group('ClientConfigSurumDenetleyici', () {
@@ -101,6 +122,66 @@ void main() {
       }, surum: '');
       expect(sonuc, isFalse);
       expect(cagri, 0);
+    });
+  });
+
+  group('onerilenSurum', () {
+    Surum? oner(String uygulama, String? enSon) =>
+        onerilenSurum(uygulama: Surum.coz(uygulama), enSon: enSon);
+
+    test('uygulama en son sürümün altındaysa en son sürüm', () {
+      expect(oner('0.8.2', '0.9.0'), Surum.coz('0.9.0'));
+      expect(oner('0.8.2', '0.8.10'), Surum.coz('0.8.10'));
+      expect(oner('0.9.0-rc.1', '0.9.0'), Surum.coz('0.9.0'));
+      expect(oner('1.9.9', '10.0.0'), Surum.coz('10.0.0'));
+    });
+
+    test('aynı ya da daha yeniyse öneri yok', () {
+      expect(oner('0.9.0', '0.9.0'), isNull);
+      expect(oner('0.9.0+12', '0.9.0+3'), isNull);
+      expect(oner('0.10.0', '0.9.0'), isNull);
+      expect(oner('0.9.0', '0.9.0-rc.1'), isNull);
+    });
+
+    test('sürümlerden biri bilinmiyor ya da bozuksa öneri yok', () {
+      expect(oner('0.8.2', null), isNull);
+      expect(oner('0.8.2', ''), isNull);
+      expect(oner('0.8.2', 'v0.9.0'), isNull);
+      expect(oner('0.8.2', '0.9'), isNull);
+      expect(oner('0.8.2', '9' * 80), isNull);
+      expect(onerilenSurum(uygulama: null, enSon: '0.9.0'), isNull);
+    });
+  });
+
+  group('ClientConfigSurumDenetleyici yeni sürüm', () {
+    test('platformun latest_version değeri kullanılıyor', () async {
+      final yanit = _yapilandirma(
+        android: {'min_supported_version': '1.0.0', 'latest_version': '1.4.0'},
+        ios: {'latest_version': '1.2.0'},
+      );
+      expect(await _yeni(() => yanit), '1.4.0');
+      expect(await _yeni(() => yanit, surum: '1.4.0'), isNull);
+      expect(await _yeni(() => yanit, istemciAdi: 'ios'), isNull);
+      expect(await _yeni(() => yanit, istemciAdi: 'web'), isNull);
+    });
+
+    test('zorunlu güncellemeyle birlikte de bildiriliyor', () async {
+      final d = await _denetim(
+        () => _yapilandirma(
+          android: {
+            'min_supported_version': '1.3.0',
+            'latest_version': '1.4.0',
+          },
+        ),
+      );
+      expect(d.guncellemeGerekli, isTrue);
+      expect(d.yeniSurum, Surum.coz('1.4.0'));
+    });
+
+    test('uç yoksa ya da sürüm bilinmiyorsa yeni sürüm yok', () async {
+      final yanit = _yapilandirma(android: {'latest_version': '9.0.0'});
+      expect(await _yeni(() => const ApiOffline()), isNull);
+      expect(await _yeni(() => yanit, surum: ''), isNull);
     });
   });
 
@@ -152,7 +233,8 @@ final class _Sabit implements SurumDenetleyici {
   final bool gerekli;
 
   @override
-  Future<bool> guncellemeGerekliMi() async => gerekli;
+  Future<SurumDenetimi> denetle() async =>
+      SurumDenetimi(guncellemeGerekli: gerekli);
 }
 
 http.Response _bos() => http.Response('', 204);

@@ -234,3 +234,20 @@ iskeleti (#14) main'de; oturum durumu henüz SessionStore'a bağlı değil.
   - Davet linkiyle gelen kullanıcının hoş geldini değişmedi.
   - İlk sürümde (#411) iki düğme kaldırılıp yerine tek "Başlayalım"
     konmuştu; platform sahibinin isteğiyle iki düğme geri geldi.
+- **2026-12-16 (T-67, önerilen güncelleme kartı):** Açılıştaki
+  `GET /v1/client-config` denetimi artık platformun `latest_version`'ını da
+  okur (sözleşmede "yalnızca bilgi"); uç yine bir kez çağrılır
+  (`surumDenetimiProvider`, zorunlu güncelleme ile ortak). Uygulamanın
+  sürümü bunun altındaysa Profil sekmesinin en üstünde kapatılabilir
+  "Yeni sürüm" kartı görünür: başlık, mağazadaki sürüm numarası, "Şimdi
+  değil" ve mağaza düğmesi (zorunlu güncelleme ekranıyla aynı kural:
+  Android'de Google Play, iOS'ta App Store, `magazaSayfasi`; mağaza sayfası
+  olmayan derlemede kart yok). Kullanıcıyı durdurmaz; zorunlu güncelleme
+  (`min_supported_version`) değişmedi. "Şimdi değil", kartın kapatıldığı
+  **sürüm numarasını** güvenli depoya bir cihaz ayarı olarak yazar
+  (`tayfam.cihaz.yeni_surum_karti_kapatildi`; ADR-0006'nın "kullanıcı
+  ayarları" istisnası, bildirim izni kartı bayrağıyla aynı türden: herkese
+  aynı bir sürüm numarasıdır, kişiye ya da içeriğe dair bilgi taşımaz;
+  oturum kapanınca silinmez). Mağazaya daha yeni bir sürüm gelince kart
+  yeniden görünür. Depo okunamazsa kart görünür, yazılamazsa yalnızca o
+  süreçte kapalı kalır. Web geliştirme derlemesinde yalnızca bellek.

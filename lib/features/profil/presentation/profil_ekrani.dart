@@ -36,7 +36,8 @@ import 'package:tayfam/features/tani/tani.dart';
 import 'package:tayfam/l10n/app_localizations.dart';
 
 /// Profil sekmesi (ADR-0018 §2; 2026-11-13 tasarım: Profil-Ana,
-/// Profil-Koyu): "Başkaları nasıl görüyor" (kendi kişi profilin), fotoğraf
+/// Profil-Koyu): "Başkaları nasıl görüyor" (kendi kişi profilin), mağazada
+/// yeni sürüm varsa kapatılabilir "Yeni sürüm" kartı (T-67), fotoğraf
 /// (ADR-0021) ve ad, mor referans kodu kartı, arkadaşlar (ADR-0018 §7),
 /// garaj, kendi rozetlerin ve kişisel istatistiklerin (issue #300), son
 /// katılımlar ve görünürlük çipi, Uygulama (bildirimler, tema,
@@ -72,6 +73,8 @@ class ProfilEkrani extends ConsumerWidget {
               ),
               children: [
                 _Baslik(kendiId: hesap?.userId),
+                // Mağazada yeni sürüm varsa kapatılabilir kart (T-67).
+                const YeniSurumKarti(),
                 const _UstBolum(),
                 // Arkadaşlar, istekler ve tayfa davetleri (ADR-0018 §7).
                 const ArkadaslikGirisleri(),

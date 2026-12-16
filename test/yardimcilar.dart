@@ -15,6 +15,7 @@ import 'package:tayfam/core/gezinme/bildirim_zili.dart';
 import 'package:tayfam/core/moduller/tayfa_module.dart';
 import 'package:tayfam/core/oturum/oturum_durumu.dart';
 import 'package:tayfam/core/surum/guncelleme.dart';
+import 'package:tayfam/core/surum/surum.dart';
 import 'package:tayfam/core/tema/tayfam_theme.dart';
 import 'package:tayfam/features/kesfet/data/kesfet_deposu.dart';
 import 'package:tayfam/features/arkadas/presentation/kisi_profili_ekrani.dart';
@@ -83,15 +84,22 @@ class SabitTanitimDurumu extends TanitimNotifier {
 
 /// Açılıştaki sürüm denetiminin sahtesi; ağ yok.
 final class SahteSurumDenetleyici implements SurumDenetleyici {
-  SahteSurumDenetleyici({this.gerekli = false});
+  SahteSurumDenetleyici({this.gerekli = false, this.yeniSurum});
 
   final bool gerekli;
+
+  /// Mağazadaki yeni sürüm ("Yeni sürüm" kartı); `null` ise kart yok.
+  final String? yeniSurum;
   int cagri = 0;
 
   @override
-  Future<bool> guncellemeGerekliMi() async {
+  Future<SurumDenetimi> denetle() async {
     cagri++;
-    return gerekli;
+    final yeni = yeniSurum;
+    return SurumDenetimi(
+      guncellemeGerekli: gerekli,
+      yeniSurum: yeni == null ? null : Surum.coz(yeni),
+    );
   }
 }
 

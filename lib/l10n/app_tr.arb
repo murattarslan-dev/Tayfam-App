@@ -6319,6 +6319,32 @@
   "@hesap_guncelleme_app_store": {
     "description": "Güncelleme gerekli ekranında uygulamanın App Store sayfasını açan düğme (yalnızca iOS)."
   },
+  "hesap_yeni_surum_baslik": "Tayfam'ın yeni sürümü çıktı",
+  "@hesap_yeni_surum_baslik": {
+    "description": "Profil sekmesinin üstündeki kapatılabilir \"Yeni sürüm\" kartının başlığı. Mağazada uygulamanınkinden yeni bir sürüm varken görünür; güncelleme zorunlu değildir."
+  },
+  "hesap_yeni_surum_aciklama": "{surum} sürümü mağazada. Güncelleyip en yeni hâlini kullanabilirsin.",
+  "@hesap_yeni_surum_aciklama": {
+    "description": "\"Yeni sürüm\" kartında başlığın altındaki açıklama. surum mağazadaki en son sürüm numarasıdır.",
+    "placeholders": {
+      "surum": {
+        "type": "String",
+        "example": "0.9.0"
+      }
+    }
+  },
+  "hesap_yeni_surum_magaza": "Google Play'de güncelle",
+  "@hesap_yeni_surum_magaza": {
+    "description": "\"Yeni sürüm\" kartında uygulamanın Google Play sayfasını açan düğme (yalnızca Android)."
+  },
+  "hesap_yeni_surum_app_store": "App Store'da güncelle",
+  "@hesap_yeni_surum_app_store": {
+    "description": "\"Yeni sürüm\" kartında uygulamanın App Store sayfasını açan düğme (yalnızca iOS)."
+  },
+  "hesap_yeni_surum_simdi_degil": "Şimdi değil",
+  "@hesap_yeni_surum_simdi_degil": {
+    "description": "\"Yeni sürüm\" kartını kapatan düğme. Kart, mağazaya daha yeni bir sürüm gelene kadar bir daha görünmez."
+  },
   "hesap_baglanti_acilamadi": "Sayfa açılamadı. Tekrar dene.",
   "@hesap_baglanti_acilamadi": {
     "description": "Hukuki metin veya mağaza sayfası tarayıcıda açılamadığında ekranın altında kısa süre görünen bildirim."
