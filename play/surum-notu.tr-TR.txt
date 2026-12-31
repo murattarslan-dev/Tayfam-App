@@ -2,7 +2,6 @@
 # `#` ile başlayan satırlar gitmez. Her main birleşmesinde bu dosyadaki metin
 # yeni sürümle birlikte gönderilir; kullanıcıya yönelik bir değişiklik olunca
 # güncelleyin. Kişisel veri, iç adres ya da teknik ayrıntı yazmayın.
-Tayfam 0.8.2
-• Düzeltme: Birebir mesajlar gönderilemiyordu.
-• Düzeltme: Bildirimler telefona düşmüyordu.
+Tayfam 0.8.3
+• Aydınlatma Metni güncellendi: sunucularımız Hollanda'ya taşınıyor.
 Geri bildirimini test grubuna iletebilirsin.
