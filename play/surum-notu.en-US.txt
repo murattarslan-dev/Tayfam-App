@@ -3,7 +3,6 @@
 # Every merge to main sends this text with the new release, next to
 # surum-notu.tr-TR.txt; update both when something user-facing changes.
 # No personal data, internal addresses or technical details.
-Tayfam 0.8.2
-• Fix: Direct messages could not be sent.
-• Fix: Notifications were not delivered to the phone.
+Tayfam 0.8.3
+• The Privacy Notice has been updated: our servers are moving to the Netherlands.
 You can send your feedback to the test group.
